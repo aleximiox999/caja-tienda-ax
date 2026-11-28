@@ -4076,6 +4076,15 @@ function configurarEditorFila(p,compra,superficie,movil){
    // COSTOS es de solo lectura hasta que se pulse el lapicito y se elija qué editar.
    input.readOnly=true;input.tabIndex=-1;input.setAttribute('aria-readonly','true');
    input.dataset.ampCampo=clave;inputs[clave]=input;
+   // Cantidades: negro sobre el mismo fondo plateado, incluso en solo lectura.
+   if(clave==='unidades'){
+    input.style.setProperty('color','#000000','important');
+    input.style.setProperty('-webkit-text-fill-color','#000000','important');
+    input.style.setProperty('caret-color','#000000','important');
+    input.style.setProperty('text-shadow','none','important');
+    input.style.setProperty('opacity','1','important');
+    input.style.setProperty('background','linear-gradient(125deg,#a3a3a3 0%,#ece8e1 55%,#a3a3a3 100%)','important');
+   }
    // La moneda se presenta a la derecha sin afectar valores numericos ni guardado.
    if(clave==='compra'||clave==='venta'){
     const monto=document.createElement('span');monto.className='amp-monto-campo';

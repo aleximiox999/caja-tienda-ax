@@ -2775,7 +2775,7 @@ html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-r
 }
 html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row:not(.sheet-provider-row)>label{
  background:linear-gradient(125deg,#a6a9ad,#eceef0 48%,#b3b6bb)!important;
- color:#101010!important;-webkit-text-fill-color:#101010!important;
+ color:#102C40!important;-webkit-text-fill-color:#102C40!important;
  border-radius:6px;padding:4px 6px;box-sizing:border-box;
 }
 html body main.wrap section#listado #tarjetas article.sheet-card h3.sheet-card-title,
@@ -4061,7 +4061,14 @@ function configurarEditorFila(p,compra,superficie,movil){
  };
  function incluirCampo(clave,titulo){
   const cell=document.createElement(movil?'div':'td');if(movil)cell.className='sheet-mobile-row'+(clave==='proveedor'?' sheet-provider-row':'');
-  if(movil){const lbl=document.createElement('label');lbl.textContent=titulo;cell.append(lbl);}
+  if(movil){
+   const lbl=document.createElement('label');lbl.textContent=titulo;
+   const colorTitulo=clave==='proveedor'?'#ffffff':'#102C40';
+   lbl.style.setProperty('color',colorTitulo,'important');
+   lbl.style.setProperty('-webkit-text-fill-color',colorTitulo,'important');
+   lbl.style.setProperty('text-shadow','none','important');
+   cell.append(lbl);
+  }
   if(['compra','unidades','venta','proveedor'].includes(clave)){
    cell.classList.add('amp-campo-titanio');
    cell.dataset.ampCampo=clave;

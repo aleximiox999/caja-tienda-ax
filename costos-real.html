@@ -2768,7 +2768,37 @@ html body main.wrap section#listado #tarjetas article.sheet-card:not(.amp-card-v
 html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row.amp-campo-titanio,html body main.wrap section#listado #tarjetas article.sheet-card .sheet-provider-row.amp-campo-titanio,html body main.wrap section#listado #tarjetas article.sheet-card .amp-monto-campo{background:var(--amp-negro-celda)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#81858a!important}
 html body main.wrap section#listado #tarjetas article.sheet-card .amp-monto-campo>input.sheet-input,html body main.wrap section#listado #tarjetas article.sheet-card .amp-monto-campo>.amp-monto-sufijo{color:#f5f6f7!important;-webkit-text-fill-color:#f5f6f7!important}
 html body main.wrap section#listado #tarjetas article.sheet-card .amp-margen-etiqueta{color:#d3d6da!important;-webkit-text-fill-color:#d3d6da!important}
-</style></head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
+</style><style id="amphx-costos-contraste-20261128">
+/* Contraste de cifras y rótulos, sin alterar los datos ni la estructura. */
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row>label{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row:not(.sheet-provider-row)>label{
+ background:linear-gradient(125deg,#a6a9ad,#eceef0 48%,#b3b6bb)!important;
+ color:#101010!important;-webkit-text-fill-color:#101010!important;
+ border-radius:6px;padding:4px 6px;box-sizing:border-box;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card h3.sheet-card-title,
+html body main.wrap section#listado #tarjetas article.sheet-card h3.sheet-card-title button.nombre-con-foto,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row:not(.sheet-provider-row)>input.sheet-input,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-historial-trigger,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-historial-trigger *,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-utilidad-recuadro,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-utilidad-recuadro *,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-utilidad-recuadro .amp-margen-porcentaje.sheet-negative>.amp-margen-valor,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row:not(.amp-historial-celda):not(.amp-utilidad-celda)>strong.sheet-result{
+ color:#101010!important;-webkit-text-fill-color:#101010!important;text-shadow:none!important;caret-color:#101010!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row.sheet-provider-row label,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row.sheet-provider-row input{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html body main.wrap section#listado .amp-monto-campo>input.sheet-input,
+html body main.wrap section#listado .amp-monto-campo>.amp-monto-sufijo{
+ color:#101010!important;-webkit-text-fill-color:#101010!important;caret-color:#101010!important;text-shadow:none!important;
+}
+</style>
+</head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">
   <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
   <a class="amp-cabecera-control amp-modulo-nuevo" href="./historial-ventas.html">HISTORIAL DE VENTAS</a>
@@ -4001,7 +4031,7 @@ function configurarEditorFila(p,compra,superficie,movil){
  };
  function incluirCampo(clave,titulo){
   const cell=document.createElement(movil?'div':'td');if(movil)cell.className='sheet-mobile-row'+(clave==='proveedor'?' sheet-provider-row':'');
-  if(movil){const lbl=document.createElement('label');lbl.textContent=titulo;lbl.style.setProperty('color','#171717','important');lbl.style.setProperty('-webkit-text-fill-color','#171717','important');cell.append(lbl);}
+  if(movil){const lbl=document.createElement('label');lbl.textContent=titulo;cell.append(lbl);}
   if(['compra','unidades','venta','proveedor'].includes(clave)){
    cell.classList.add('amp-campo-titanio');
    cell.dataset.ampCampo=clave;

@@ -2798,6 +2798,36 @@ html body main.wrap section#listado .amp-monto-campo>.amp-monto-sufijo{
  color:#101010!important;-webkit-text-fill-color:#101010!important;caret-color:#101010!important;text-shadow:none!important;
 }
 </style>
+<style id="amphx-costos-rotulos-contraste-final-20261128">
+/* Solo presentación de fichas: rótulos compactos y contraste por superficie. */
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row:is([data-amp-campo="compra"],[data-amp-campo="venta"])>label{
+ white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
+ font-size:clamp(8px,2.65vw,11px)!important;letter-spacing:-.15px!important;padding-inline:4px!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-historial-trigger,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-utilidad-recuadro,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row:not(.amp-historial-celda):not(.amp-utilidad-celda)>strong.sheet-result,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row[data-amp-campo="unidades"]>input.sheet-input{
+ background:linear-gradient(125deg,#a3a3a3 0%,#ece8e1 55%,#a3a3a3 100%)!important;
+ color:#101010!important;-webkit-text-fill-color:#101010!important;text-shadow:none!important;caret-color:#101010!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-historial-trigger .sheet-result,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-utilidad-recuadro .sheet-result,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-utilidad-recuadro .amp-margen-porcentaje,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-utilidad-recuadro .amp-margen-porcentaje>*{
+ color:#101010!important;-webkit-text-fill-color:#101010!important;text-shadow:none!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-historial-trigger .amp-historial-badge{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;background:#252525!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card h3.sheet-card-title,
+html body main.wrap section#listado #tarjetas article.sheet-card h3.sheet-card-title button.nombre-con-foto,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-card-details,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-provider-row label,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-provider-row input{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+</style>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">
   <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
@@ -4017,11 +4047,11 @@ document.addEventListener('scroll',e=>{
 function configurarEditorFila(p,compra,superficie,movil){
  const lista=[
   ['compra','PRECIO DE COMPRA'],
-  ['unidades',p.unidad_medida==='kg'?'KILOS X PAQ. O BOLSA':'UNID. X PAQ. O BOLSA'],
+  ['unidades',p.unidad_medida==='kg'?'KG X PAQ.':'UNID. X PAQ.'],
   ['costo','COSTO UNIT. · KG'],
-  ['utilidad','UTILIDADES'],
+  ['utilidad','UTILIDAD'],
   ['total','UTILIDAD TOTAL'],
-  ['venta','PRECIO DE VENTA EN TIENDA'],
+  ['venta','PRECIO EN TIENDA'],
   ['proveedor','PROVEEDOR']
  ];
  const inputs={},derivados={};

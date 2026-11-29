@@ -3117,6 +3117,41 @@ function configurarEditorFila(p,compra,superficie,movil){
   if(!guardando&&!err.classList.contains('sheet-error'))err.textContent=!valid?'Ingresá precio de compra, unidades o kg, precio de venta y proveedor válidos.':dif?'Cambios sin guardar.':'';
   return {valid,dif,comp,unid,vent,prov};
  }
+
+ // Edición rápida exclusivamente del precio de venta: doble clic o doble toque.
+ // Enter utiliza el guardado transaccional existente, no solo cambia la pantalla.
+ const ventaRapida=inputs.venta;
+ let ultimoToque=0;
+ function activarVentaRapida(){
+  if(guardando)return;
+  edicionAutorizada=true;
+  ventaRapida.readOnly=false;ventaRapida.tabIndex=0;
+  ventaRapida.removeAttribute('aria-readonly');
+  ventaRapida.closest('.amp-campo-titanio')?.classList.add('amp-campo-habilitado');
+  ventaRapida.focus();ventaRapida.select();estadoFila();
+ }
+ ventaRapida.addEventListener('dblclick',activarVentaRapida);
+ ventaRapida.closest('.amp-monto-campo')?.addEventListener('dblclick',activarVentaRapida);
+ ventaRapida.addEventListener('touchend',()=>{
+  const ahora=Date.now();
+  if(ahora-ultimoToque<380){ultimoToque=0;activarVentaRapida();}
+  else ultimoToque=ahora;
+ },{passive:true});
+ ventaRapida.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+   e.preventDefault();ventaRapida.value=original.venta.toFixed(2);
+   ventaRapida.readOnly=true;ventaRapida.tabIndex=-1;
+   ventaRapida.setAttribute('aria-readonly','true');
+   ventaRapida.closest('.amp-campo-titanio')?.classList.remove('amp-campo-habilitado');
+   estadoFila();ventaRapida.blur();
+  }else if(e.key==='Enter'&&!ventaRapida.readOnly){
+   e.preventDefault();
+   const valores=estadoFila();
+   if(valores.valid&&valores.dif&&!guardando)save.click();
+   else if(!valores.valid){err.classList.add('sheet-error');err.textContent='Ingresá un precio válido en bolivianos.';}
+   else ventaRapida.blur();
+  }
+ });
  Object.values(inputs).forEach(input=>{for(const ev of ['input','change'])input.addEventListener(ev,()=>{err.classList.remove('sheet-error');estadoFila();});});
  save.onclick=async()=>{
   const valores=estadoFila();

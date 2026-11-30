@@ -5,6 +5,8 @@ let lectorPend = null;
 let abriendoLectorPend = false;
 let grabandoPend = false;
 let fotosNuevas = [];
+let editorPendActual = null;
+let moduloRecortePend = null;
 const $p = id => document.getElementById(id);
 const BUCKET = 'fotos-productos-amphx';
 const TABLA = 'productos_pendientes_amphx';
@@ -20,14 +22,144 @@ function limpiarFotosNuevas(){
  pintarFotosNuevas();
 }
 function pintarFotosNuevas(){
- const zona=$p('ampPendPreviews'); if(!zona)return;
+ const zona=$p('ampPendPreviews');if(!zona)return;
  zona.replaceChildren();
  for(const item of fotosNuevas){
+  const card=document.createElement('div');card.className='amp-pend-foto-card';
   const img=document.createElement('img');img.src=item.url;img.alt='Fotografía nueva del producto';
-  zona.append(img);
+  const botones=document.createElement('div');botones.className='amp-pend-foto-card-actions';
+  const editar=document.createElement('button');editar.type='button';editar.textContent='✂ EDITAR FONDO';
+  editar.onclick=()=>void editarFotoPend(item).catch(e=>avisoPend(e.message,true));
+  const borrar=document.createElement('button');borrar.type='button';borrar.className='alt';borrar.textContent='🗑 ELIMINAR FOTO';
+  borrar.onclick=()=>{
+   if(grabandoPend)return;
+   fotosNuevas=fotosNuevas.filter(f=>f!==item);
+   URL.revokeObjectURL(item.url);pintarFotosNuevas();
+  };
+  botones.append(editar,borrar);card.append(img,botones);zona.append(card);
  }
  const cuenta=$p('ampPendCuentaFotos');if(cuenta)cuenta.textContent=fotosNuevas.length+' de '+maxFotos+' fotos seleccionadas';
 }
+
+/* Edición opcional de fotos: nunca modifica inventario, precios ni fotos persistentes. */
+function prepararEditorPend(){
+ let d=$p('ampPendFotoEditor');
+ if(d)return d;
+ const css=document.createElement('style');
+ css.textContent=
+ '#ampPendFotoEditor{box-sizing:border-box;width:min(96vw,540px);max-height:94dvh;overflow:auto;border:1px solid #606060;border-radius:16px;padding:17px;background:linear-gradient(145deg,#202020,#090909);color:#fff;box-shadow:0 15px 55px #0009}'+
+ '#ampPendFotoEditor::backdrop{background:#000c}'+
+ '#ampPendFotoEditor img{display:block;max-width:100%;width:100%;height:min(53dvh,510px);object-fit:contain;background:white;border-radius:11px;border:1px solid #777}'+
+ '#ampPendFotoEditor h3{margin:3px 0 10px;color:white}'+
+ '#ampPendFotoEditor p{font-size:13px;color:#f0f0f0;line-height:1.4}'+
+ '#ampPendFotoEditor .amp-foto-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}'+
+ '#ampPendFotoEditor .amp-foto-editor-actions button{width:100%;min-width:0;min-height:45px;padding:9px 7px;white-space:normal;color:white;border:1px solid #555;background:#191919;border-radius:10px;font-size:12px}'+
+ '#ampPendFotoEditor button:disabled{opacity:.55}'+
+ '#ampPendPreviews .amp-pend-foto-card{min-width:0;max-width:100%;border:1px solid #555;border-radius:12px;padding:8px;background:#171717}'+
+ '#ampPendPreviews .amp-pend-foto-card img{display:block;width:100%;height:185px;object-fit:contain;background:white;border-radius:8px}'+
+ '#ampPendPreviews .amp-pend-foto-card-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}'+
+ '#ampPendPreviews .amp-pend-foto-card-actions button{flex:1 1 110px;min-width:0;min-height:40px;font-size:12px;padding:8px 6px;white-space:normal}';
+ document.head.append(css);
+ d=document.createElement('dialog');
+ d.id='ampPendFotoEditor';
+ d.setAttribute('aria-label','Editar fotografía del producto');
+ d.innerHTML='<h3>EDITAR FOTOGRAFÍA</h3>'+
+  '<p>Podés dejar la foto como está o quitar lo que aparece detrás y poner un fondo blanco.</p>'+
+  '<img id="ampPendEditorVista" alt="Vista previa de la fotografía, antes de guardarla">'+
+  '<p id="ampPendEditorEstado" role="status" aria-live="polite">Elegí una opción.</p>'+
+  '<div class="amp-foto-editor-actions">'+
+  '<button type="button" id="ampPendEditorRecortar">✂ QUITAR FONDO · BLANCO</button>'+
+  '<button type="button" id="ampPendEditorOriginal">VER ORIGINAL</button>'+
+  '<button type="button" id="ampPendEditorGuardar">GUARDAR ESTA FOTO</button>'+
+  '<button type="button" id="ampPendEditorCancelar">CANCELAR</button>'+
+  '</div>';
+ document.body.append(d);
+ $p('ampPendEditorRecortar').onclick=()=>void recortarFondoPend();
+ $p('ampPendEditorOriginal').onclick=()=>{
+  const ed=editorPendActual;if(!ed||ed.trabajando)return;
+  cambiarPreviaEditorPend(ed,ed.item.originalBlob||ed.item.blob);
+  $p('ampPendEditorEstado').textContent='Foto original seleccionada. Podés guardarla sin recorte.';
+ };
+ $p('ampPendEditorGuardar').onclick=()=>finalizarEditorPend(true);
+ $p('ampPendEditorCancelar').onclick=()=>finalizarEditorPend(false);
+ d.addEventListener('cancel',e=>{e.preventDefault();finalizarEditorPend(false);});
+ return d;
+}
+function cambiarPreviaEditorPend(ed,blob){
+ if(ed.previewUrl)URL.revokeObjectURL(ed.previewUrl);
+ ed.previewUrl=URL.createObjectURL(blob);
+ ed.blob=blob;
+ $p('ampPendEditorVista').src=ed.previewUrl;
+}
+function finalizarEditorPend(guardar){
+ const ed=editorPendActual;
+ if(!ed||ed.trabajando)return;
+ editorPendActual=null;
+ if(guardar&&ed.blob!==ed.item.blob){
+  URL.revokeObjectURL(ed.item.url);
+  ed.item.blob=ed.blob;
+  ed.item.url=URL.createObjectURL(ed.blob);
+ }
+ if(ed.previewUrl)URL.revokeObjectURL(ed.previewUrl);
+ $p('ampPendFotoEditor').close();
+ pintarFotosNuevas();
+ ed.resolve(guardar);
+}
+function editarFotoPend(item){
+ if(editorPendActual)return Promise.reject(new Error('Terminá de editar la fotografía anterior.'));
+ prepararEditorPend();
+ return new Promise(resolve=>{
+  const ed={item,blob:item.blob,previewUrl:null,trabajando:false,resolve};
+  editorPendActual=ed;
+  cambiarPreviaEditorPend(ed,item.blob);
+  $p('ampPendEditorEstado').textContent='Podés quitar el fondo, usar la original o guardar sin editar.';
+  for(const id of ['ampPendEditorRecortar','ampPendEditorOriginal','ampPendEditorGuardar','ampPendEditorCancelar'])$p(id).disabled=false;
+  $p('ampPendFotoEditor').showModal();
+ });
+}
+async function fondoBlancoPend(transparente){
+ let bitmap=null,img=null,url=null;
+ try{
+  if('createImageBitmap' in window)bitmap=await createImageBitmap(transparente);
+  else{url=URL.createObjectURL(transparente);img=new Image();img.src=url;await img.decode();}
+  const w=bitmap?.width||img?.naturalWidth,h=bitmap?.height||img?.naturalHeight;
+  if(!w||!h)throw new Error('El recorte no generó una imagen válida.');
+  const escala=Math.min(1,1400/Math.max(w,h));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(w*escala);canvas.height=Math.round(h*escala);
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('No se pudo generar el fondo blanco.');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(bitmap||img,0,0,canvas.width,canvas.height);
+  const webp=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.88));
+  if(!webp)throw new Error('No se pudo terminar la edición.');
+  return reducirFoto(webp);
+ }finally{bitmap?.close?.();if(url)URL.revokeObjectURL(url);}
+}
+async function recortarFondoPend(){
+ const ed=editorPendActual;if(!ed||ed.trabajando)return;
+ ed.trabajando=true;
+ for(const id of ['ampPendEditorRecortar','ampPendEditorOriginal','ampPendEditorGuardar','ampPendEditorCancelar'])$p(id).disabled=true;
+ $p('ampPendEditorEstado').textContent='Recortando el producto con IA… La primera vez se descarga el modelo y puede requerir conexión a Internet.';
+ try{
+  if(!moduloRecortePend)moduloRecortePend=import('https://esm.sh/@imgly/background-removal@1.7.0?bundle').catch(e=>{moduloRecortePend=null;throw e;});
+  const modulo=await moduloRecortePend;
+  const quitar=modulo.removeBackground||modulo.default;
+  if(typeof quitar!=='function')throw new Error('La herramienta de recorte no está disponible.');
+  const recorte=await quitar(ed.item.originalBlob||ed.item.blob,{output:{format:'image/png'}});
+  const blanco=await fondoBlancoPend(recorte);
+  if(editorPendActual!==ed)return;
+  cambiarPreviaEditorPend(ed,blanco);
+  $p('ampPendEditorEstado').textContent='Recorte listo. Revisá los bordes del producto y pulsá GUARDAR ESTA FOTO, o VER ORIGINAL si preferís.';
+ }catch(error){
+  if(editorPendActual===ed)$p('ampPendEditorEstado').textContent='No se pudo quitar el fondo ('+(error?.message||'error de conexión o memoria')+'). Podés guardar la foto original.';
+ }finally{
+  if(editorPendActual===ed){
+   ed.trabajando=false;
+   for(const id of ['ampPendEditorRecortar','ampPendEditorOriginal','ampPendEditorGuardar','ampPendEditorCancelar'])$p(id).disabled=false;
+  }
+ }
+}
+
 async function reducirFoto(file){
  if(!file.type.startsWith('image/'))throw new Error('Seleccioná una imagen.');
  let bitmap=null,src=null,uri=null;
@@ -56,13 +188,20 @@ async function reducirFoto(file){
  }
 }
 async function agregarFotosArchivos(files){
- const lista=[...files||[]];
+ const lista=[...(files||[])];
  for(const file of lista){
   if(fotosNuevas.length>=maxFotos){avisoPend('Máximo cuatro fotografías por producto.',true);break;}
+  let item=null;
   try{
    const blob=await reducirFoto(file);
-   fotosNuevas.push({blob,url:URL.createObjectURL(blob)});
-  }catch(error){avisoPend('Fotografía no añadida: '+error.message,true);}
+   item={originalBlob:blob,blob,url:URL.createObjectURL(blob)};
+   const confirmada=await editarFotoPend(item);
+   if(confirmada)fotosNuevas.push(item);
+   else URL.revokeObjectURL(item.url);
+  }catch(error){
+   if(item)URL.revokeObjectURL(item.url);
+   avisoPend('Fotografía no añadida: '+error.message,true);
+  }
  }
  pintarFotosNuevas();
 }
@@ -173,7 +312,14 @@ async function agregarFotoAFila(fila,files){
   const existentes=fila.fotos||[],capacidad=Math.max(0,maxFotos-existentes.length);
   if(!capacidad){avisoPend('Ese producto ya tiene cuatro fotos.',true);return;}
   const list=[];
-  for(const file of [...files].slice(0,capacidad))list.push({blob:await reducirFoto(file)});
+  for(const file of [...files].slice(0,capacidad)){
+   const blob=await reducirFoto(file);
+   const item={originalBlob:blob,blob,url:URL.createObjectURL(blob)};
+   try{
+    if(await editarFotoPend(item))list.push({blob:item.blob});
+   }finally{URL.revokeObjectURL(item.url);}
+  }
+  if(!list.length)return;
   const rutas=await subirFotosDePendiente(fila,list);
   const {error}=await pendientesDB.from(TABLA).update({fotos:[...existentes,...rutas],actualizado_en:new Date().toISOString()}).eq('id',fila.id);
   if(error)throw error;

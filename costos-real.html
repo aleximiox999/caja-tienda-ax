@@ -2951,6 +2951,7 @@ html body main.wrap section#listado #tarjetas article.sheet-card .sheet-provider
 <div class="foto-botones">
 <button type="button" id="elegirGaleriaFoto" class="alt">🖼️ Elegir de galería</button>
 <button type="button" id="tomarCamaraFoto" class="alt">📷 Tomar fotografía</button>
+<button type="button" id="editarFotoExistente" class="alt" hidden>✂ EDITAR FOTO ACTUAL</button>
 <button type="button" id="abrirBusquedaFotoWeb" class="alt">🌐 BUSCAR EN GOOGLE IMÁGENES</button>
 </div>
 <div id="fotoWebPanel" class="foto-web-panel hidden">
@@ -3025,7 +3026,7 @@ html body main.wrap section#listado #tarjetas article.sheet-card .sheet-provider
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 import {iniciarEtiquetasAmphx} from './amp-etiquetas-word.js?v=20261125-publicado-dev-1';
-import {iniciarPendientesAmphx,finalizarPendienteAmphx} from './amp-pendientes.js?v=20261130-editor-compacto-1';
+import {iniciarPendientesAmphx,finalizarPendienteAmphx,editarFotoParaFichaAmphx} from './amp-pendientes.js?v=20261130-editor-fichas-1';
 const db=createClient('https://tdentkkksydawctcezrs.supabase.co','sb_publishable_WJJH9gIvf7vb-fMrVtz5Cw_MzHGK4wh',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sb-tdentkkksydawctcezrs-auth-token'}});
 iniciarPendientesAmphx(db);
 window.dispatchEvent(new Event('amphx-costos-ready'));
@@ -4661,7 +4662,7 @@ window.addEventListener('resize',()=>{
  if(ampVistaFotoActual?.modo==='pc')ampOcultarVistaFotoTarjeta();
 });
 
-let fotoProductoActivo=null,fotoGuardando=false,fotoSolicitud=0;
+let fotoProductoActivo=null,fotoGuardando=false,fotoEditando=false,fotoSolicitud=0;
 let fotoWebImportando=false,fotoWebSolicitud=0;
 function crearBotonGestionFoto(p){
  const b=document.createElement('button');b.type='button';b.textContent='📷';b.className='gestionar-foto';
@@ -4754,7 +4755,7 @@ async function cargarImagenFoto(p,solicitud){
  ponerImagenFoto(data.signedUrl,'Fotografía de '+p.detalles);marcarEstadoFoto('');
 }
 function abrirFotoProducto(p,modo='ver'){
- if(fotoGuardando||fotoWebImportando)return;
+ if(fotoGuardando||fotoWebImportando||fotoEditando)return;
  // El nombre abre la imagen limpia; el ícono de cámara mantiene el gestor completo.
  const soloImagen=Boolean(p.foto_path&&modo!=='gestionar');
  $('fotoProductoDialog').classList.toggle('amp-solo-imagen',soloImagen);
@@ -4770,11 +4771,12 @@ function abrirFotoProducto(p,modo='ver'){
  $('mensajeSinFoto').textContent='Este producto todavía no tiene fotografía. Podés agregarla desde tu cámara o galería.';
  $('mensajeSinFoto').classList.remove('hidden');
  $('nombreFotoProducto').textContent=p.detalles;
+ $('editarFotoExistente').hidden=!Boolean(p.foto_path);
  marcarEstadoFoto('');if(!d.open){if(d.showModal)d.showModal();else d.setAttribute('open','');}
  void cargarImagenFoto(p,solicitud);
 }
 function cerrarFotoDialogo(){
- if(fotoGuardando||fotoWebImportando)return;
+ if(fotoGuardando||fotoWebImportando||fotoEditando)return;
  const d=$('fotoProductoDialog');if(d.open){if(d.close)d.close();else d.removeAttribute('open');}
  fotoProductoActivo=null;fotoSolicitud++;fotoWebSolicitud++;
 }
@@ -4782,8 +4784,8 @@ $('cerrarFotoProducto').onclick=cerrarFotoDialogo;
 $('ampCerrarSoloFoto').onclick=cerrarFotoDialogo;
 // No cerrar por toques sobre el fondo del diálogo: un gesto de dos dedos no debe cerrarlo.
 // Se cierra únicamente con el botón Cerrar o Escape.
-$('fotoProductoDialog').addEventListener('cancel',e=>{if(fotoGuardando||fotoWebImportando){e.preventDefault();return;}fotoProductoActivo=null;fotoSolicitud++;fotoWebSolicitud++;});
-$('fotoProductoDialog').addEventListener('close',()=>{if(!fotoGuardando&&!fotoWebImportando){fotoProductoActivo=null;fotoSolicitud++;fotoWebSolicitud++;}});
+$('fotoProductoDialog').addEventListener('cancel',e=>{if(fotoGuardando||fotoWebImportando||fotoEditando){e.preventDefault();return;}fotoProductoActivo=null;fotoSolicitud++;fotoWebSolicitud++;});
+$('fotoProductoDialog').addEventListener('close',()=>{if(!fotoGuardando&&!fotoWebImportando&&!fotoEditando){fotoProductoActivo=null;fotoSolicitud++;fotoWebSolicitud++;}});
 $('elegirGaleriaFoto').onclick=()=>$('archivoGaleriaFoto').click();
 $('tomarCamaraFoto').onclick=()=>$('archivoCamaraFoto').click();
 
@@ -4892,8 +4894,11 @@ async function importarFotoProductoWeb(item,boton){
   const mime=jpg?'image/jpeg':png?'image/png':webp?'image/webp':gif?'image/gif':'';
   if(!mime)throw Error('La fuente no entregó JPG, PNG, WebP ni GIF.');
   const archivo=new File([data],'foto-de-producto.'+(jpg?'jpg':png?'png':webp?'webp':'gif'),{type:mime});
-  estadoBusquedaFoto('Encuadrando, optimizando el peso y guardando la foto en Supabase…');
-  await guardarFotoProducto(archivo,true);
+  estadoBusquedaFoto('Fotografía encontrada. Editala antes de guardarla…');
+  const editado=await editarFotoParaFichaAmphx(archivo);
+  if(!editado){estadoBusquedaFoto('Edición cancelada; imagen anterior conservada.');return;}
+  await guardarFotoProducto(editado.blob,false,true);
+  estadoBusquedaFoto('Fotografía editada y guardada para '+p.detalles+'.');
  }catch(error){
   estadoBusquedaFoto('No se pudo importar: '+(error?.message||String(error))+'. Probá otra fotografía.',true);
  }finally{
@@ -4959,17 +4964,19 @@ async function comprimirFoto(file,mejoraWeb=false){
   return blob;
  }finally{URL.revokeObjectURL(uri);}
 }
-async function guardarFotoProducto(file,mejoraWeb=false){
+async function guardarFotoProducto(file,mejoraWeb=false,editado=false){
  const p=fotoProductoActivo;if(!p||!file||fotoGuardando)return;
  fotoGuardando=true;
  $('elegirGaleriaFoto').disabled=true;$('tomarCamaraFoto').disabled=true;$('cerrarFotoProducto').disabled=true;
  marcarEstadoFoto('Preparando fotografía…');
  let rutaNueva='';
  try{
-  const blob=await comprimirFoto(file,mejoraWeb);
-  rutaNueva=String(p.id)+'/'+crypto.randomUUID()+'.jpg';
+  // Los fondos transparentes se conservan en WebP, sin aplanar a blanco.
+  const blob=editado?file:await comprimirFoto(file,mejoraWeb);
+  if(editado&&(blob.type!=='image/webp'||blob.size>2000000))throw Error('La foto editada no tiene el formato o tamaño permitido.');
+  rutaNueva=String(p.id)+'/'+crypto.randomUUID()+(editado?'.webp':'.jpg');
   marcarEstadoFoto('Subiendo foto de '+p.detalles+'…');
-  const {error:upError}=await db.storage.from(FOTOS_BUCKET).upload(rutaNueva,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'3600'});
+  const {error:upError}=await db.storage.from(FOTOS_BUCKET).upload(rutaNueva,blob,{contentType:editado?'image/webp':'image/jpeg',upsert:false,cacheControl:'3600'});
   if(upError)throw Error('No se pudo subir la imagen: '+upError.message);
   const {data,error:dbError}=await db.from('productos').update({foto_path:rutaNueva}).eq('id',p.id).select('id,foto_path').single();
   if(dbError||data?.foto_path!==rutaNueva){
@@ -4984,17 +4991,69 @@ async function guardarFotoProducto(file,mejoraWeb=false){
   marcarEstadoFoto('Fotografía guardada correctamente para '+p.detalles+'.');
   if(mejoraWeb)estadoBusquedaFoto('Imagen optimizada y guardada para '+p.detalles+'.');
   estado('Fotografía guardada para «'+p.detalles+'». Solo el administrador puede cambiarla.');
+  $('editarFotoExistente').hidden=false;
   if(fotoAnterior&&fotoAnterior!==rutaNueva){void db.storage.from(FOTOS_BUCKET).remove([fotoAnterior]);}
  }catch(e){
   marcarEstadoFoto((e.message||String(e))+'. Revisá la conexión antes de volver a intentar.',true);
-  if(mejoraWeb)throw e;
+  if(mejoraWeb||editado)throw e;
  }finally{
   fotoGuardando=false;
   $('elegirGaleriaFoto').disabled=false;$('tomarCamaraFoto').disabled=false;$('cerrarFotoProducto').disabled=false;
  }
 }
-$('archivoGaleriaFoto').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)void guardarFotoProducto(f);};
-$('archivoCamaraFoto').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)void guardarFotoProducto(f);};
+/* Cámara y galería originales: primero editar, luego guardar voluntariamente. */
+async function editarYGuardarFotoFicha(archivo){
+ if(!archivo||!fotoProductoActivo||fotoEditando||fotoGuardando||fotoWebImportando)return;
+ const p=fotoProductoActivo;
+ fotoEditando=true;
+ const ids=['elegirGaleriaFoto','tomarCamaraFoto','editarFotoExistente','abrirBusquedaFotoWeb','cerrarFotoProducto'];
+ for(const id of ids)$(id).disabled=true;
+ try{
+  const resultado=await editarFotoParaFichaAmphx(archivo);
+  if(!resultado){
+   marcarEstadoFoto('Edición cancelada. Se conserva la fotografía anterior.');
+   return;
+  }
+  if(String(fotoProductoActivo?.id)!==String(p.id))throw Error('La ficha cambió mientras editabas.');
+  await guardarFotoProducto(resultado.blob,false,true);
+ }catch(error){
+  marcarEstadoFoto('No se pudo guardar la foto editada: '+(error?.message||String(error)),true);
+ }finally{
+  fotoEditando=false;
+  for(const id of ids)$(id).disabled=false;
+ }
+}
+async function editarFotoActualFicha(){
+ const p=fotoProductoActivo;
+ if(!p?.foto_path||fotoGuardando||fotoEditando||fotoWebImportando)return;
+ fotoEditando=true;
+ const ids=['elegirGaleriaFoto','tomarCamaraFoto','editarFotoExistente','abrirBusquedaFotoWeb','cerrarFotoProducto'];
+ for(const id of ids)$(id).disabled=true;
+ try{
+  marcarEstadoFoto('Cargando fotografía actual para editar…');
+  const {data,error}=await db.storage.from(FOTOS_BUCKET).createSignedUrl(p.foto_path,600);
+  if(error||!data?.signedUrl)throw Error(error?.message||'No se pudo acceder a la fotografía actual.');
+  const respuesta=await fetch(data.signedUrl);
+  if(!respuesta.ok)throw Error('No se pudo descargar la fotografía actual para editar.');
+  const blob=await respuesta.blob();
+  const archivo=new File([blob],'foto-actual.'+(blob.type==='image/webp'?'webp':'jpg'),{type:blob.type||'image/jpeg'});
+  const resultado=await editarFotoParaFichaAmphx(archivo);
+  if(!resultado){
+   marcarEstadoFoto('Edición cancelada. Tu fotografía sigue igual.');
+   return;
+  }
+  if(String(fotoProductoActivo?.id)!==String(p.id))throw Error('La ficha cambió mientras editabas.');
+  await guardarFotoProducto(resultado.blob,false,true);
+ }catch(error){
+  marcarEstadoFoto('No se pudo editar la foto actual: '+(error?.message||String(error)),true);
+ }finally{
+  fotoEditando=false;
+  for(const id of ids)$(id).disabled=false;
+ }
+}
+$('editarFotoExistente').onclick=()=>void editarFotoActualFicha();
+$('archivoGaleriaFoto').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)void editarYGuardarFotoFicha(f);};
+$('archivoCamaraFoto').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)void editarYGuardarFotoFicha(f);};
 
 function crearBotonGestionKg(p){
  const b=document.createElement('button');b.type='button';b.textContent='⚖️ Cambiar a kg';b.className='convert-kg';b.style.fontSize='12px';b.style.whiteSpace='nowrap';

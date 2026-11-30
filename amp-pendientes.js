@@ -36,7 +36,14 @@ function pintarFotosNuevas(){
    fotosNuevas=fotosNuevas.filter(f=>f!==item);
    URL.revokeObjectURL(item.url);pintarFotosNuevas();
   };
-  botones.append(editar,borrar);card.append(img,botones);zona.append(card);
+  const descargar=document.createElement('button');descargar.type='button';descargar.className='alt';descargar.textContent='⬇ GUARDAR EN CELULAR';
+  descargar.onclick=async()=>{
+   descargar.disabled=true;
+   try{await descargarFotoPend(item.blob,nombreArchivoPend(item.mode||'original'));}
+   catch(e){avisoPend('No se pudo descargar la foto: '+(e?.message||e),true);}
+   finally{descargar.disabled=false;}
+  };
+  botones.append(editar,descargar,borrar);card.append(img,botones);zona.append(card);
  }
  const cuenta=$p('ampPendCuentaFotos');if(cuenta)cuenta.textContent=fotosNuevas.length+' de '+maxFotos+' fotos seleccionadas';
 }
@@ -49,14 +56,14 @@ function prepararEditorPend(){
  css.textContent=
  '#ampPendFotoEditor{box-sizing:border-box;width:min(96vw,540px);max-height:94dvh;overflow:auto;border:1px solid #606060;border-radius:16px;padding:17px;background:linear-gradient(145deg,#202020,#090909);color:#fff;box-shadow:0 15px 55px #0009}'+
  '#ampPendFotoEditor::backdrop{background:#000c}'+
- '#ampPendFotoEditor img{display:block;max-width:100%;width:100%;height:min(53dvh,510px);object-fit:contain;background:white;border-radius:11px;border:1px solid #777}'+
+ '#ampPendFotoEditor img{display:block;max-width:100%;width:100%;height:min(53dvh,510px);object-fit:contain;background-color:#fff;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0;border-radius:11px;border:1px solid #777}'+
  '#ampPendFotoEditor h3{margin:3px 0 10px;color:white}'+
  '#ampPendFotoEditor p{font-size:13px;color:#f0f0f0;line-height:1.4}'+
  '#ampPendFotoEditor .amp-foto-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}'+
  '#ampPendFotoEditor .amp-foto-editor-actions button{width:100%;min-width:0;min-height:45px;padding:9px 7px;white-space:normal;color:white;border:1px solid #555;background:#191919;border-radius:10px;font-size:12px}'+
  '#ampPendFotoEditor button:disabled{opacity:.55}'+
  '#ampPendPreviews .amp-pend-foto-card{min-width:0;max-width:100%;border:1px solid #555;border-radius:12px;padding:8px;background:#171717}'+
- '#ampPendPreviews .amp-pend-foto-card img{display:block;width:100%;height:185px;object-fit:contain;background:white;border-radius:8px}'+
+ '#ampPendPreviews .amp-pend-foto-card img{display:block;width:100%;height:185px;object-fit:contain;background-color:#fff;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;border-radius:8px}'+
  '#ampPendPreviews .amp-pend-foto-card-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}'+
  '#ampPendPreviews .amp-pend-foto-card-actions button{flex:1 1 110px;min-width:0;min-height:40px;font-size:12px;padding:8px 6px;white-space:normal}';
  document.head.append(css);
@@ -64,20 +71,32 @@ function prepararEditorPend(){
  d.id='ampPendFotoEditor';
  d.setAttribute('aria-label','Editar fotografía del producto');
  d.innerHTML='<h3>EDITAR FOTOGRAFÍA</h3>'+
-  '<p>Podés dejar la foto como está o quitar lo que aparece detrás y poner un fondo blanco.</p>'+
+  '<p>Elegí fondo transparente para usar el producto sobre otros diseños, fondo blanco o foto original. Los cuadros grises de la vista previa indican transparencia.</p>'+
   '<img id="ampPendEditorVista" alt="Vista previa de la fotografía, antes de guardarla">'+
   '<p id="ampPendEditorEstado" role="status" aria-live="polite">Elegí una opción.</p>'+
   '<div class="amp-foto-editor-actions">'+
-  '<button type="button" id="ampPendEditorRecortar">✂ QUITAR FONDO · BLANCO</button>'+
+  '<button type="button" id="ampPendEditorRecortar">✂ FONDO TRANSPARENTE</button>'+
+  '<button type="button" id="ampPendEditorBlanco">□ FONDO BLANCO</button>'+
   '<button type="button" id="ampPendEditorOriginal">VER ORIGINAL</button>'+
-  '<button type="button" id="ampPendEditorGuardar">GUARDAR ESTA FOTO</button>'+
+  '<button type="button" id="ampPendEditorDescargar">⬇ GUARDAR EN CELULAR</button>'+
+  '<button type="button" id="ampPendEditorGuardar">GUARDAR ESTA FOTO EN LA FICHA</button>'+
   '<button type="button" id="ampPendEditorCancelar">CANCELAR</button>'+
   '</div>';
  document.body.append(d);
- $p('ampPendEditorRecortar').onclick=()=>void recortarFondoPend();
+ $p('ampPendEditorRecortar').onclick=()=>void recortarFondoPend('transparente');
+ $p('ampPendEditorBlanco').onclick=()=>void recortarFondoPend('blanco');
+ $p('ampPendEditorDescargar').onclick=async()=>{
+  const ed=editorPendActual;if(!ed||ed.trabajando)return;
+  const boton=$p('ampPendEditorDescargar');boton.disabled=true;
+  try{
+   await descargarFotoPend(ed.blob,nombreArchivoPend(ed.mode||'original'));
+   $p('ampPendEditorEstado').textContent='Descarga solicitada. En Android, buscá la imagen en Descargas o en la Galería.';
+  }catch(e){$p('ampPendEditorEstado').textContent='No se pudo descargar la foto: '+(e?.message||e);}
+  finally{if(editorPendActual===ed)boton.disabled=false;}
+ };
  $p('ampPendEditorOriginal').onclick=()=>{
   const ed=editorPendActual;if(!ed||ed.trabajando)return;
-  cambiarPreviaEditorPend(ed,ed.item.originalBlob||ed.item.blob);
+  cambiarPreviaEditorPend(ed,ed.item.originalBlob||ed.item.blob,'original');
   $p('ampPendEditorEstado').textContent='Foto original seleccionada. Podés guardarla sin recorte.';
  };
  $p('ampPendEditorGuardar').onclick=()=>finalizarEditorPend(true);
@@ -85,10 +104,11 @@ function prepararEditorPend(){
  d.addEventListener('cancel',e=>{e.preventDefault();finalizarEditorPend(false);});
  return d;
 }
-function cambiarPreviaEditorPend(ed,blob){
+function cambiarPreviaEditorPend(ed,blob,mode){
  if(ed.previewUrl)URL.revokeObjectURL(ed.previewUrl);
  ed.previewUrl=URL.createObjectURL(blob);
  ed.blob=blob;
+ ed.mode=mode||ed.mode||'original';
  $p('ampPendEditorVista').src=ed.previewUrl;
 }
 function finalizarEditorPend(guardar){
@@ -100,6 +120,7 @@ function finalizarEditorPend(guardar){
   ed.item.blob=ed.blob;
   ed.item.url=URL.createObjectURL(ed.blob);
  }
+ if(guardar)ed.item.mode=ed.mode;
  if(ed.previewUrl)URL.revokeObjectURL(ed.previewUrl);
  $p('ampPendFotoEditor').close();
  pintarFotosNuevas();
@@ -109,11 +130,11 @@ function editarFotoPend(item){
  if(editorPendActual)return Promise.reject(new Error('Terminá de editar la fotografía anterior.'));
  prepararEditorPend();
  return new Promise(resolve=>{
-  const ed={item,blob:item.blob,previewUrl:null,trabajando:false,resolve};
+  const ed={item,blob:item.blob,mode:item.mode||'original',previewUrl:null,trabajando:false,resolve,recorteTransparente:null,blanco:null};
   editorPendActual=ed;
-  cambiarPreviaEditorPend(ed,item.blob);
-  $p('ampPendEditorEstado').textContent='Podés quitar el fondo, usar la original o guardar sin editar.';
-  for(const id of ['ampPendEditorRecortar','ampPendEditorOriginal','ampPendEditorGuardar','ampPendEditorCancelar'])$p(id).disabled=false;
+  cambiarPreviaEditorPend(ed,item.blob,item.mode||'original');
+  $p('ampPendEditorEstado').textContent='Elegí transparente, blanco o foto original; después guardá en la ficha y/o descargá al celular.';
+  for(const id of ['ampPendEditorRecortar','ampPendEditorBlanco','ampPendEditorOriginal','ampPendEditorDescargar','ampPendEditorGuardar','ampPendEditorCancelar'])$p(id).disabled=false;
   $p('ampPendFotoEditor').showModal();
  });
 }
@@ -135,27 +156,71 @@ async function fondoBlancoPend(transparente){
   return reducirFoto(webp);
  }finally{bitmap?.close?.();if(url)URL.revokeObjectURL(url);}
 }
-async function recortarFondoPend(){
+/* Archivo PNG para la galería: conserva la transparencia incluso si la ficha almacena WebP. */
+async function convertirAPngPend(blob){
+ let bitmap=null,img=null,uri=null;
+ try{
+  if('createImageBitmap' in window)bitmap=await createImageBitmap(blob);
+  else{
+   uri=URL.createObjectURL(blob);img=new Image();img.src=uri;await img.decode();
+  }
+  const width=bitmap?.width||img?.naturalWidth;
+  const height=bitmap?.height||img?.naturalHeight;
+  if(!width||!height)throw new Error('No se pudo preparar la descarga.');
+  const canvas=document.createElement('canvas');
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('No se pudo abrir la imagen.');
+  ctx.clearRect(0,0,width,height);
+  ctx.drawImage(bitmap||img,0,0,width,height);
+  const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!png)throw new Error('No se pudo convertir la imagen a PNG.');
+  return png;
+ }finally{bitmap?.close?.();if(uri)URL.revokeObjectURL(uri);}
+}
+function nombreArchivoPend(modo){
+ const referencia=$p('ampPendReferencia')?.value||'PRODUCTO';
+ const limpio=referencia.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'PRODUCTO';
+ return 'AMPHX-'+limpio+'-'+modo+'.png';
+}
+async function descargarFotoPend(blob,nombre){
+ const png=blob.type==='image/png'?blob:await convertirAPngPend(blob);
+ const url=URL.createObjectURL(png);
+ const enlace=document.createElement('a');enlace.href=url;enlace.download=nombre||'AMPHX-PRODUCTO.png';
+ enlace.style.display='none';document.body.append(enlace);enlace.click();enlace.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function recortarFondoPend(modo='transparente'){
  const ed=editorPendActual;if(!ed||ed.trabajando)return;
  ed.trabajando=true;
- for(const id of ['ampPendEditorRecortar','ampPendEditorOriginal','ampPendEditorGuardar','ampPendEditorCancelar'])$p(id).disabled=true;
- $p('ampPendEditorEstado').textContent='Recortando el producto con IA… La primera vez se descarga el modelo y puede requerir conexión a Internet.';
+ const botones=['ampPendEditorRecortar','ampPendEditorBlanco','ampPendEditorOriginal','ampPendEditorDescargar','ampPendEditorGuardar','ampPendEditorCancelar'];
+ for(const id of botones)$p(id).disabled=true;
+ $p('ampPendEditorEstado').textContent='Recortando con IA… La primera vez puede necesitar Internet.';
  try{
-  if(!moduloRecortePend)moduloRecortePend=import('https://esm.sh/@imgly/background-removal@1.7.0?bundle').catch(e=>{moduloRecortePend=null;throw e;});
-  const modulo=await moduloRecortePend;
-  const quitar=modulo.removeBackground||modulo.default;
-  if(typeof quitar!=='function')throw new Error('La herramienta de recorte no está disponible.');
-  const recorte=await quitar(ed.item.originalBlob||ed.item.blob,{output:{format:'image/png'}});
-  const blanco=await fondoBlancoPend(recorte);
+  if(!ed.recorteTransparente){
+   if(!moduloRecortePend)moduloRecortePend=import('https://esm.sh/@imgly/background-removal@1.7.0?bundle').catch(e=>{moduloRecortePend=null;throw e;});
+   const modulo=await moduloRecortePend;
+   const quitar=modulo.removeBackground||modulo.default;
+   if(typeof quitar!=='function')throw new Error('La herramienta de recorte no está disponible.');
+   // Aplicar siempre sobre la fotografía original, no sobre una foto ya editada.
+   const recorte=await quitar(ed.item.originalBlob||ed.item.blob,{output:{format:'image/png'}});
+   // El almacenamiento tiene límite de 2 MB: WebP mantiene alfa sin superar ese límite.
+   ed.recorteTransparente=await reducirFoto(recorte);
+  }
   if(editorPendActual!==ed)return;
-  cambiarPreviaEditorPend(ed,blanco);
-  $p('ampPendEditorEstado').textContent='Recorte listo. Revisá los bordes del producto y pulsá GUARDAR ESTA FOTO, o VER ORIGINAL si preferís.';
+  if(modo==='blanco'){
+   if(!ed.blanco)ed.blanco=await fondoBlancoPend(ed.recorteTransparente);
+   cambiarPreviaEditorPend(ed,ed.blanco,'blanco');
+   $p('ampPendEditorEstado').textContent='Fondo blanco listo. Podés descargarlo o guardarlo en la ficha.';
+  }else{
+   cambiarPreviaEditorPend(ed,ed.recorteTransparente,'transparente');
+   $p('ampPendEditorEstado').textContent='Fondo transparente listo. Los cuadros grises indican transparencia; al descargar se guarda como PNG.';
+  }
  }catch(error){
-  if(editorPendActual===ed)$p('ampPendEditorEstado').textContent='No se pudo quitar el fondo ('+(error?.message||'error de conexión o memoria')+'). Podés guardar la foto original.';
+  if(editorPendActual===ed)$p('ampPendEditorEstado').textContent='No se pudo quitar el fondo ('+(error?.message||'error de conexión o memoria')+'). Podés conservar la original.';
  }finally{
   if(editorPendActual===ed){
    ed.trabajando=false;
-   for(const id of ['ampPendEditorRecortar','ampPendEditorOriginal','ampPendEditorGuardar','ampPendEditorCancelar'])$p(id).disabled=false;
+   for(const id of botones)$p(id).disabled=false;
   }
  }
 }
@@ -300,8 +365,19 @@ async function guardarPendiente(){
 }
 async function fotosFirmadas(contenedor,paths){
  for(const path of paths.slice(0,maxFotos)){
+  const cont=document.createElement('div');cont.className='amp-pend-foto-card';
   const img=document.createElement('img');img.alt='Foto del producto pendiente';img.loading='lazy';
-  contenedor.append(img);
+  const descarga=document.createElement('button');descarga.type='button';descarga.className='alt';descarga.textContent='⬇ GUARDAR EN CELULAR';
+  descarga.onclick=async()=>{
+   descarga.disabled=true;
+   try{
+    const {data,error}=await pendientesDB.storage.from(BUCKET).download(path);
+    if(error)throw error;
+    await descargarFotoPend(data,'AMPHX-PRODUCTO-'+path.split('/').pop().replace(/\.[^.]+$/,'')+'.png');
+   }catch(e){avisoPend('No se pudo descargar la foto: '+(e?.message||e),true);}
+   finally{descarga.disabled=false;}
+  };
+  cont.append(img,descarga);contenedor.append(cont);
   const {data,error}=await pendientesDB.storage.from(BUCKET).createSignedUrl(path,600);
   if(!error&&data?.signedUrl)img.src=data.signedUrl;
  }

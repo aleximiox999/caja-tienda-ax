@@ -39,7 +39,7 @@ body #ampPendientesPanel .amp-pend-acciones button{min-width:0;font-size:12px;pa
 }
 
 /* Barra nueva de una sola línea, inmediatamente bajo Administrador/Configuración/Salir */
-html body main.wrap>header #ampPendientesZona{display:block;flex:0 0 100%;grid-column:1/-1;order:0;min-width:0;width:100%;align-self:stretch}
+html body main.wrap>header #ampPendientesZona{display:block;box-sizing:border-box!important;flex:0 0 calc(100% - 34px)!important;grid-column:1/-1;order:0;min-width:0!important;width:calc(100% - 34px)!important;max-width:calc(100% - 34px)!important;margin-left:0!important;margin-right:34px!important;align-self:flex-start!important}
 html body main.wrap>header #ampPendientesZona.hidden{display:none!important}
 html body main.wrap>header #ampPendientesPanel{overflow:visible;max-width:100%}
 /* Evitar recorte de dígitos y ceros finales de la ficha de COSTOS */

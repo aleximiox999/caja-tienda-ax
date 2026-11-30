@@ -590,6 +590,19 @@ async function cargarPendientes(){
   lista.append(card);
  }
 }
+/* Editor compartido: fichas de COSTOS y productos pendientes usan las mismas herramientas. */
+export async function editarFotoParaFichaAmphx(file){
+ if(!file||!file.type?.startsWith('image/'))throw new Error('Elegí una fotografía válida.');
+ const original=await reducirFoto(file);
+ const item={originalBlob:original,blob:original,url:URL.createObjectURL(original),mode:'original'};
+ try{
+  const guardada=await editarFotoPend(item);
+  if(!guardada)return null;
+  return {blob:item.blob,modo:item.mode};
+ }finally{
+  URL.revokeObjectURL(item.url);
+ }
+}
 export function iniciarPendientesAmphx(db){
  pendientesDB=db;
  const panel=$p('ampPendientesPanel'),boton=$p('ampPendientesAbrir');

@@ -363,23 +363,123 @@ async function guardarPendiente(){
  }catch(err){avisoPend('No se pudo guardar: '+(err?.message||err),true);}
  finally{grabandoPend=false;$p('ampPendGuardar').disabled=false;}
 }
-async function fotosFirmadas(contenedor,paths){
- for(const path of paths.slice(0,maxFotos)){
+/* Acciones de fotos ya guardadas. Conservan el registro hasta confirmar cada cambio. */
+function verFotoGrandePend(src,descripcion){
+ const dialog=document.createElement('dialog');
+ dialog.setAttribute('aria-label','Fotografía ampliada del producto');
+ dialog.style.cssText='box-sizing:border-box;width:min(96vw,780px);max-height:95dvh;padding:12px;border:1px solid #666;border-radius:14px;background:#111;color:white;box-shadow:0 18px 65px #000a';
+ const img=document.createElement('img');
+ img.alt=descripcion||'Fotografía ampliada';img.src=src;
+ img.style.cssText='display:block;width:100%;height:auto;max-height:82dvh;object-fit:contain;background:#202020;border-radius:9px';
+ const cerrar=document.createElement('button');
+ cerrar.type='button';cerrar.textContent='CERRAR';
+ cerrar.style.cssText='display:block;margin:10px 0 0 auto;padding:10px 22px;border:1px solid #777;border-radius:9px;background:#292929;color:white;font:inherit';
+ cerrar.onclick=()=>dialog.close();
+ dialog.append(img,cerrar);document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+ dialog.showModal();
+}
+async function sustituirFotoGuardadaPend(fila,path,archivo){
+ // Primero subir la nueva imagen; luego enlazarla al pendiente y por último borrar la anterior.
+ const nuevaRuta=(await subirFotosDePendiente(fila,[{blob:archivo}]))[0];
+ const rutas=[...(fila.fotos||[])],indice=rutas.indexOf(path);
+ if(indice<0){
+  await pendientesDB.storage.from(BUCKET).remove([nuevaRuta]);
+  throw new Error('La foto cambió mientras se editaba. Volvé a abrir el pendiente.');
+ }
+ rutas[indice]=nuevaRuta;
+ const {data,error}=await pendientesDB.from(TABLA)
+  .update({fotos:rutas,actualizado_en:new Date().toISOString()})
+  .eq('id',fila.id).eq('estado','pendiente').select('id').single();
+ if(error||!data){
+  await pendientesDB.storage.from(BUCKET).remove([nuevaRuta]);
+  throw new Error('No se pudo reemplazar la foto: '+(error?.message||'registro no disponible'));
+ }
+ const {error:limpieza}=await pendientesDB.storage.from(BUCKET).remove([path]);
+ avisoPend(limpieza?'Foto reemplazada; no se pudo borrar el archivo anterior.':'Fotografía reemplazada correctamente.',!!limpieza);
+ await cargarPendientes();
+}
+async function editarFotoGuardadaPend(fila,path,archivoOriginal){
+ let archivo=archivoOriginal;
+ if(!archivo){
+  const {data,error}=await pendientesDB.storage.from(BUCKET).download(path);
+  if(error||!data)throw new Error('No se pudo abrir la foto guardada: '+(error?.message||'imagen no disponible'));
+  archivo=data;
+ }
+ const item={originalBlob:archivo,blob:archivo,url:URL.createObjectURL(archivo)};
+ try{
+  const confirmada=await editarFotoPend(item);
+  if(confirmada)await sustituirFotoGuardadaPend(fila,path,item.blob);
+ }finally{URL.revokeObjectURL(item.url);}
+}
+async function eliminarFotoGuardadaPend(fila,path){
+ if(!window.confirm('¿Eliminar esta fotografía del producto «'+fila.nombre_referencia+'»? Se conservará el pendiente y su código.'))return;
+ const rutas=(fila.fotos||[]).filter(p=>p!==path);
+ const {data,error}=await pendientesDB.from(TABLA)
+  .update({fotos:rutas,actualizado_en:new Date().toISOString()})
+  .eq('id',fila.id).eq('estado','pendiente').select('id').single();
+ if(error||!data)throw new Error('No se pudo eliminar la fotografía: '+(error?.message||'registro no disponible'));
+ const {error:limpieza}=await pendientesDB.storage.from(BUCKET).remove([path]);
+ avisoPend(limpieza?'Foto quitada del pendiente; quedó un archivo pendiente de limpieza.':'Fotografía eliminada; el producto pendiente se conserva.',!!limpieza);
+ await cargarPendientes();
+}
+async function eliminarPendienteCompletoPend(fila){
+ const confirmar=window.confirm('¿Eliminar TODO el pendiente «'+fila.nombre_referencia+'» y sus fotos? También se quitará el código de esta lista. Esta acción no se puede deshacer.');
+ if(!confirmar)return;
+ const {data,error}=await pendientesDB.from(TABLA).delete().eq('id',fila.id).eq('estado','pendiente').select('id').single();
+ if(error||!data)throw new Error('No se pudo eliminar el producto pendiente: '+(error?.message||'registro no disponible'));
+ if(pendienteSeleccionado?.id===fila.id)pendienteSeleccionado=null;
+ const rutas=fila.fotos||[];
+ const {error:limpieza}=rutas.length?await pendientesDB.storage.from(BUCKET).remove(rutas):{error:null};
+ avisoPend(limpieza?'Pendiente eliminado. Algunas fotos requieren limpieza del almacenamiento.':'Producto pendiente eliminado por completo.',!!limpieza);
+ await cargarPendientes();
+}
+async function fotosFirmadas(contenedor,fila){
+ for(const path of (fila.fotos||[]).slice(0,maxFotos)){
   const cont=document.createElement('div');cont.className='amp-pend-foto-card';
-  const img=document.createElement('img');img.alt='Foto del producto pendiente';img.loading='lazy';
-  const descarga=document.createElement('button');descarga.type='button';descarga.className='alt';descarga.textContent='⬇ GUARDAR EN CELULAR';
-  descarga.onclick=async()=>{
-   descarga.disabled=true;
-   try{
-    const {data,error}=await pendientesDB.storage.from(BUCKET).download(path);
-    if(error)throw error;
-    await descargarFotoPend(data,'AMPHX-PRODUCTO-'+path.split('/').pop().replace(/\.[^.]+$/,'')+'.png');
-   }catch(e){avisoPend('No se pudo descargar la foto: '+(e?.message||e),true);}
-   finally{descarga.disabled=false;}
+  cont.style.cssText='min-width:0;border:1px solid #555;border-radius:12px;padding:8px;background:#171717';
+  const img=document.createElement('img');
+  img.alt='Foto de '+fila.nombre_referencia+'. Tocá para ampliar.';img.loading='lazy';
+  img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Ampliar fotografía de '+fila.nombre_referencia);
+  img.style.cssText='display:block;width:100%;max-height:220px;object-fit:contain;cursor:zoom-in;background:#272727;border-radius:9px';
+  const acciones=document.createElement('div');acciones.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px';
+  const boton=(texto,accion)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=texto;b.className='alt';
+   b.style.cssText='flex:1 1 105px;min-width:0;min-height:40px;white-space:normal';
+   b.onclick=async()=>{
+    b.disabled=true;
+    try{await accion();}catch(e){avisoPend(e?.message||String(e),true);}
+    finally{b.disabled=false;}
+   };
+   acciones.append(b);return b;
   };
-  cont.append(img,descarga);contenedor.append(cont);
+  img.onclick=()=>{if(img.src)verFotoGrandePend(img.src,img.alt);};
+  img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click();}};
+  boton('🔍 AMPLIAR',async()=>{if(img.src)verFotoGrandePend(img.src,img.alt);});
+  boton('✂ EDITAR FOTO',()=>editarFotoGuardadaPend(fila,path));
+  const reemplazar=document.createElement('input');
+  reemplazar.type='file';reemplazar.accept='image/*';reemplazar.style.display='none';
+  reemplazar.setAttribute('aria-label','Elegir nueva fotografía de '+fila.nombre_referencia);
+  boton('↻ REEMPLAZAR',async()=>reemplazar.click());
+  reemplazar.onchange=async()=>{
+   const archivo=reemplazar.files?.[0];if(!archivo)return;
+   try{
+    const reducida=await reducirFoto(archivo);
+    await editarFotoGuardadaPend(fila,path,reducida);
+   }catch(e){avisoPend('No se pudo reemplazar la fotografía: '+(e?.message||e),true);}
+   finally{reemplazar.value='';}
+  };
+  boton('⬇ GUARDAR EN CELULAR',async()=>{
+   const {data,error}=await pendientesDB.storage.from(BUCKET).download(path);
+   if(error||!data)throw new Error(error?.message||'Foto no disponible');
+   await descargarFotoPend(data,'AMPHX-PRODUCTO-'+path.split('/').pop().replace(/\.[^.]+$/,'')+'.png');
+  });
+  boton('🗑 ELIMINAR FOTO',()=>eliminarFotoGuardadaPend(fila,path));
+  cont.append(img,acciones,reemplazar);contenedor.append(cont);
   const {data,error}=await pendientesDB.storage.from(BUCKET).createSignedUrl(path,600);
   if(!error&&data?.signedUrl)img.src=data.signedUrl;
+  else{img.alt='No se pudo cargar la foto';avisoPend('No se pudo obtener la fotografía guardada: '+(error?.message||''),true);}
  }
 }
 async function agregarFotoAFila(fila,files){
@@ -414,7 +514,7 @@ async function cargarPendientes(){
   const titulo=document.createElement('strong');titulo.textContent=fila.nombre_referencia;card.append(titulo);
   const codigo=document.createElement('small');codigo.textContent='Código: '+fila.codigo_barras;card.append(codigo);
   const fotos=document.createElement('div');fotos.className='amp-pend-fotos';card.append(fotos);
-  void fotosFirmadas(fotos,fila.fotos||[]);
+  void fotosFirmadas(fotos,fila);
   const crear=document.createElement('button');crear.type='button';crear.textContent='CREAR FICHA CON ESTE CÓDIGO';
   crear.onclick=()=>{
    pendienteSeleccionado=fila;
@@ -434,6 +534,16 @@ async function cargarPendientes(){
    input.onchange=async()=>{await agregarFotoAFila(fila,input.files);input.value='';};
    card.append(agregar,input);
   }
+  const eliminar=document.createElement('button');eliminar.type='button';eliminar.className='alt';
+  eliminar.textContent='🗑 ELIMINAR PENDIENTE COMPLETO';
+  eliminar.setAttribute('aria-label','Eliminar todo el producto pendiente '+fila.nombre_referencia);
+  eliminar.style.cssText='display:block;margin-top:10px;width:100%;min-height:44px;border:1px solid #955;background:#251619;color:#fff;border-radius:9px';
+  eliminar.onclick=async()=>{
+   eliminar.disabled=true;
+   try{await eliminarPendienteCompletoPend(fila);}catch(e){avisoPend(e?.message||String(e),true);}
+   finally{eliminar.disabled=false;}
+  };
+  card.append(eliminar);
   lista.append(card);
  }
 }

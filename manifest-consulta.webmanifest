@@ -1,0 +1,20 @@
+{
+  "name": "AMPHX · Consultar precios",
+  "short_name": "Consultar precio",
+  "description": "Lector rápido de productos con precios y total informativo, sin ventas ni inventario",
+  "id": "./consulta-precios.html",
+  "start_url": "./consulta-precios.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070707",
+  "theme_color": "#090909",
+  "lang": "es-BO",
+  "icons": [
+    {
+      "src": "./icono-consulta.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

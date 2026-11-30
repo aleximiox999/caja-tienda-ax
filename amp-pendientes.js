@@ -95,11 +95,23 @@ async function iniciarLectorPend(){
   await detenerPend();
  }finally{abriendoLectorPend=false;}
 }
+function codigoEANValido(c){
+ if(!/^(?:\\d{8}|\\d{12,14})$/.test(c)||/^0+$/.test(c))return false;
+ let suma=0;
+ for(let i=c.length-2,j=0;i>=0;i--,j++)suma+=Number(c[i])*(j%2?1:3);
+ return (10-suma%10)%10===Number(c.at(-1));
+}
+function versionesMismoCodigo(codigo){
+ if(!codigoEANValido(codigo))return [codigo];
+ const canon=codigo.padStart(14,'0');
+ return [...new Set([codigo,canon,...[8,12,13,14].map(n=>canon.slice(-n)).filter(x=>codigoEANValido(x)&&x.padStart(14,'0')===canon)])];
+}
 async function verificarCodigo(codigo){
- const prod=await pendientesDB.from('productos').select('id,detalles').eq('codigo_barras',codigo).limit(1);
+ const codigos=versionesMismoCodigo(codigo);
+ const prod=await pendientesDB.from('productos').select('id,detalles,codigo_barras').in('codigo_barras',codigos).limit(1);
  if(prod.error)throw prod.error;
  if(prod.data?.length)throw new Error('El código ya pertenece a la ficha «'+prod.data[0].detalles+'». No se guardó duplicado.');
- const pend=await pendientesDB.from(TABLA).select('id,nombre_referencia,estado').eq('codigo_barras',codigo).limit(1);
+ const pend=await pendientesDB.from(TABLA).select('id,nombre_referencia,estado').in('codigo_barras',codigos).limit(1);
  if(pend.error)throw pend.error;
  if(pend.data?.length)throw new Error('Este código ya está guardado en pendientes como «'+pend.data[0].nombre_referencia+'».');
 }

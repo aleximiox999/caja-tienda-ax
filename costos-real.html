@@ -2860,7 +2860,7 @@ html body main.wrap section#listado #tarjetas article.sheet-card .sheet-provider
 
 <section id="accesoCargando" aria-live="polite"><p class="muted">Abriendo fichas de productos…</p><button id="reintentarAcceso" type="button" class="alt hidden">REINTENTAR ACCESO</button></section><section id="login" class="hidden"><h2>Acceso de administrador</h2><p class="muted">Inicia sesión con tu cuenta de TIENDA AMPHX. Esta no es la contraseña de GitHub.</p><form id="loginForm"><div class="field"><label>Correo electrónico</label><input name="email" type="email" autocomplete="username" required></div><div class="field"><label>Contraseña</label><input name="password" type="password" autocomplete="current-password" required minlength="6"></div><button>Ingresar</button></form><div class="actions"><button id="registro" class="alt">Crear mi cuenta</button><button id="recuperar" type="button" class="alt">Olvidé mi contraseña</button></div><p class="muted">Después del registro, tu cuenta debe ser autorizada como administrador para acceder a COSTOS.</p></section>
 <section id="restablecer" class="hidden" style="max-width:460px;margin:30px auto"><h2>Crear nueva contraseña</h2><p class="muted">Escribe tu nueva contraseña para TIENDA AMPHX.</p><form id="resetForm"><div class="field"><label>Nueva contraseña</label><input type="password" name="nueva" minlength="8" required autocomplete="new-password"></div><div class="actions"><button type="submit">Guardar nueva contraseña</button></div></form></section><!-- COSTOS primero; alertas y formulario de producto al final -->
-<section id="listado" class="hidden"><h2 id="tituloListadoCostos">COSTOS · Fichas de productos <small id="ampVerificacionEstilos" style="display:inline-block;font-size:10px;font-weight:600;color:#6f665c;-webkit-text-fill-color:#6f665c;vertical-align:middle;white-space:nowrap">VISUAL V3</small></h2><div class="actions"><div class="busqueda-wrap"><input id="buscar" placeholder="Buscar producto, código o proveedor (ej.: FINI)" autocomplete="off" aria-controls="sugerencias" aria-expanded="false" aria-autocomplete="list"><div id="sugerencias" class="sugerencias hidden" style="display:none" role="listbox" aria-label="Sugerencias de productos y proveedores"></div><div class="filtro-proveedor-costos"><label for="filtrarCategoriaCostos">FILTRAR POR CATEGORÍA</label><select id="filtrarCategoriaCostos"><option value="">TODAS LAS CATEGORÍAS</option></select></div><div class="filtro-proveedor-costos"><label for="filtrarMarcaCostos">FILTRAR POR MARCA</label><select id="filtrarMarcaCostos"><option value="">TODAS LAS MARCAS</option></select></div><div class="filtro-proveedor-costos"><label for="filtrarProveedorCostos">FILTRAR POR PROVEEDOR</label><select id="filtrarProveedorCostos" aria-label="Filtrar productos por proveedor"><option value="">TODOS LOS PROVEEDORES</option></select></div><div class="amp-filtro-vista-costos"><label for="ampVistaCostos">FILTRO</label><select id="ampVistaCostos" aria-label="Filtrar fichas de COSTOS"><option value="fichas">FICHAS DE PRODUCTOS</option><option value="recientes">RECIÉN INGRESADOS</option><option value="alfabetico">ORDEN ALFABÉTICO (A-Z)</option></select></div></div><div id="resultadoBusqueda" role="status" aria-live="polite" style="margin:8px 0;font-weight:600"></div><button class="alt" id="recargar">Actualizar</button></div><div class="listado-con-indice-costos"><nav id="indiceAlfabeticoCostos" class="indice-alfabetico-costos" aria-label="Navegar por letras del catálogo"></nav><div class="listado-contenido-costos"><div class="scroll"><table><thead><tr><th>PRODUCTOS</th><th>PRECIO DE COMPRA</th><th>UNIDADES O KILOS X PAQ. O BOLSA</th><th>COSTO UNIT. · KG</th><th>UTILIDADES</th><th>UTILIDAD TOTAL</th><th>PRECIO DE VENTA EN TIENDA</th><th>PROVEEDOR</th><th>ACCIONES</th></tr></thead><tbody id="filas"></tbody></table></div><div id="tarjetas" class="cards"></div></div></div></section>
+<section id="listado" class="hidden"><h2 id="tituloListadoCostos">COSTOS · Fichas de productos <small id="ampVerificacionEstilos" style="display:inline-block;font-size:10px;font-weight:600;color:#6f665c;-webkit-text-fill-color:#6f665c;vertical-align:middle;white-space:nowrap">VISUAL V3</small></h2><div class="actions"><div class="busqueda-wrap"><input id="buscar" placeholder="Buscar producto, código o proveedor (ej.: FINI)" autocomplete="off" aria-controls="sugerencias" aria-expanded="false" aria-autocomplete="list"><div id="sugerencias" class="sugerencias hidden" style="display:none" role="listbox" aria-label="Sugerencias de productos y proveedores"></div><div class="filtro-proveedor-costos"><label for="filtrarCategoriaCostos">FILTRAR POR CATEGORÍA</label><select id="filtrarCategoriaCostos"><option value="">TODAS LAS CATEGORÍAS</option></select></div><div class="filtro-proveedor-costos"><label for="filtrarMarcaCostos">FILTRAR POR MARCA</label><select id="filtrarMarcaCostos"><option value="">TODAS LAS MARCAS</option></select></div><div class="filtro-proveedor-costos"><label for="filtrarProveedorCostos">FILTRAR POR PROVEEDOR</label><select id="filtrarProveedorCostos" aria-label="Filtrar productos por proveedor"><option value="">TODOS LOS PROVEEDORES</option></select></div><div class="amp-filtro-vista-costos"><label for="ampVistaCostos">FILTRO</label><select id="ampVistaCostos" aria-label="Filtrar fichas de COSTOS"><option value="fichas">FICHAS DE PRODUCTOS</option><option value="recientes">RECIÉN INGRESADOS</option><option value="sin_codigo">PRODUCTOS SIN CÓDIGO DE BARRAS</option><option value="alfabetico">ORDEN ALFABÉTICO (A-Z)</option></select></div></div><div id="resultadoBusqueda" role="status" aria-live="polite" style="margin:8px 0;font-weight:600"></div><button class="alt" id="recargar">Actualizar</button><button class="alt" id="ampBuscarCodigosBolivia" type="button">BUSCAR CÓDIGO DE BARRAS AUTOMÁTICAMENTE</button></div><div class="listado-con-indice-costos"><nav id="indiceAlfabeticoCostos" class="indice-alfabetico-costos" aria-label="Navegar por letras del catálogo"></nav><div class="listado-contenido-costos"><div class="scroll"><table><thead><tr><th>PRODUCTOS</th><th>PRECIO DE COMPRA</th><th>UNIDADES O KILOS X PAQ. O BOLSA</th><th>COSTO UNIT. · KG</th><th>UTILIDADES</th><th>UTILIDAD TOTAL</th><th>PRECIO DE VENTA EN TIENDA</th><th>PROVEEDOR</th><th>ACCIONES</th></tr></thead><tbody id="filas"></tbody></table></div><div id="tarjetas" class="cards"></div></div></div></section>
 <section id="alertasInventario" class="hidden" aria-live="polite"><h2>⚠️ Alertas de inventario <span id="contadorAlertas"></span></h2><p class="muted">Productos que llegaron al stock mínimo o tienen menos existencias. Se actualiza al cargar o actualizar los datos.</p><div id="listaAlertas"></div></section>
 <section id="app" class="hidden"><h2>Registrar producto y compra</h2><p class="muted">La primera compra crea existencias. Si vuelves a comprar el mismo producto, utiliza su botón «Registrar otra compra».</p><form id="productoForm"><div class="fields"><div class="field wide"><label>Producto</label><div class="busqueda-wrap" style="width:100%;max-width:none"><input name="detalles" required placeholder="Ej. Pipoca" autocomplete="off" aria-controls="sugerenciasRegistro" aria-autocomplete="list" aria-expanded="false"><div id="sugerenciasRegistro" class="sugerencias hidden" role="listbox" aria-label="Productos ya registrados"></div></div><small id="avisoProductoExistente" class="muted" role="status"></small><button id="comprarProductoExistente" type="button" class="alt hidden">Registrar otra compra de este producto</button></div><div class="field"><label>Código de barras (opcional)</label><input name="codigo_barras" inputmode="numeric" autocomplete="off"><button type="button" id="abrirEscaner" class="alt" style="margin-top:8px;width:100%">📷 Escanear código</button><div id="zonaEscaner" class="hidden" style="margin-top:10px"><div id="lectorCodigo" style="width:100%;max-width:440px;margin:auto"></div><div id="controlesEnfoqueEscaner" class="hidden" style="margin:8px auto;max-width:440px"><label for="zoomEscaner">Ampliar código: <output id="zoomEscanerValor">1×</output></label><input type="range" id="zoomEscaner" min="1" max="2" step="0.1" value="1" style="width:100%;touch-action:auto"><small id="ayudaEnfoqueEscaner">Alejá un poco la cámara si las barras quedan borrosas; ampliá desde aquí.</small></div><p id="mensajeEscaner" class="muted" role="status">Preparando cámara…</p><button type="button" id="cerrarEscaner" class="alt" style="width:100%">Cerrar cámara</button></div></div><div class="field"><label>Categoría</label><input name="categoria" placeholder="Ej. HELADOS, GASEOSAS, LÁCTEOS"></div><div class="field"><label>Marca</label><input name="marca" placeholder="Ej. PIL, DELIZIA, COCA-COLA"></div><div class="field"><label for="unidadMedidaRegistro">¿CÓMO SE VENDE ESTE PRODUCTO?</label><select id="unidadMedidaRegistro" name="unidad_medida"><option value="unidad">UNIDADES</option><option value="kg">KILOGRAMOS (KG)</option></select></div><div class="field"><label id="labelPrecioVentaRegistro">Precio venta por unidad (Bs)</label><input name="precio_venta" type="number" min="0" step=".01" required></div><div class="field"><label>Precio compra del paquete (Bs)</label><input name="precio_compra" type="number" min="0" step=".01" required></div><div class="field"><label id="labelCantidadRegistro">Unidades compradas</label><input name="unidades" type="number" min="1" step="1" inputmode="numeric" required></div><div class="field"><label id="labelCostoUnitarioRegistro">Costo calculado por unidad</label><output id="costoUnitarioPrevio" class="calculo" aria-live="polite">Introduce el costo total y las unidades</output></div><div class="field"><label id="labelGananciaUnitarioRegistro">Ganancia estimada por unidad</label><output id="gananciaUnidadPrevia" class="calculo">—</output></div><div class="field"><label>Ganancia total estimada del paquete</label><output id="gananciaTotalPrevia" class="calculo">—</output></div><div class="field"><label>Proveedor</label><input name="proveedor"></div><div class="field"><label>Fecha de compra</label><input name="fecha" type="date" required></div><div class="field"><label>Stock mínimo</label><input name="stock_minimo" type="number" min="0" step="any" value="0"></div><div class="field"><label>Stock ideal</label><input name="stock_ideal" type="number" min="0" step="any" value="0"></div></div><div class="actions"><button type="submit" id="guardar">Guardar producto y compra</button></div></form></section>
 <section id="ampPersonalCostos" class="hidden" aria-labelledby="ampPersonalTitulo">
@@ -2890,6 +2890,22 @@ html body main.wrap section#listado #tarjetas article.sheet-card .sheet-provider
  </div>
  <p id="ampEmpleadoEstadoCostos" role="status" aria-live="polite"></p>
 </section>
+<dialog id="ampCodigosBolivia" aria-labelledby="ampCodigosTitulo" style="width:min(94vw,760px);max-width:94vw;max-height:88vh;overflow:auto;background:linear-gradient(145deg,#303030,#101010);color:white;border:1px solid #777;border-radius:14px;padding:18px">
+<h2 id="ampCodigosTitulo">BUSCAR CÓDIGO DE BARRAS AUTOMÁTICAMENTE</h2>
+<p>Se consultan códigos comerciales directamente en Open Food Facts y, si cargaste uno, en el catálogo local. Revisá la marca, variedad y presentación antes de asociarlos. No se reemplazan códigos existentes.</p>
+<p style="font-size:12px">Datos: colaboradores de <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener" style="color:white">Open Food Facts</a> (ODbL). Catálogo CSV local opcional. <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:white">Licencia ODbL</a>.</p>
+<label for="ampCodigosAlcance">PRODUCTOS PARA BUSCAR</label>
+<select id="ampCodigosAlcance"><option value="todos">TODOS LOS PRODUCTOS SIN CÓDIGO</option><option value="individual" hidden>SOLO ESTA FICHA</option></select>
+<div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">
+<button id="ampCodigosBuscar" type="button">BUSCAR</button><button id="ampCodigosDetener" class="alt" type="button" hidden>DETENER BÚSQUEDA</button>
+<button id="ampCodigosImportar" class="alt" type="button">CARGAR CATÁLOGO CSV / GZ</button>
+<a href="https://shelfpedia.com/es-bo/datos/" target="_blank" rel="noopener" style="color:white;align-self:center">Descargar catálogo boliviano</a>
+<input type="file" id="ampCodigosArchivo" accept=".csv,.gz,application/gzip,text/csv" hidden>
+</div>
+<p id="ampCodigosEstado" role="status" aria-live="polite"></p>
+<div id="ampCodigosResultados"></div>
+<div class="actions" style="margin-top:12px"><button id="ampCodigosGuardar" type="button" disabled>ASOCIAR CÓDIGOS REVISADOS</button><button id="ampCodigosCerrar" class="alt" type="button">CERRAR</button></div>
+</dialog>
 <dialog id="fotoProductoDialog" aria-labelledby="tituloFotoProducto">
 <button id="ampCerrarSoloFoto" type="button" aria-label="Cerrar fotografía" title="Cerrar fotografía">×</button>
 <h2 id="tituloFotoProducto">Fotografía del producto</h2>
@@ -4272,17 +4288,22 @@ function ampRecientesCostos(limite=30){
  }).slice(0,limite);
  return {lista,registros};
 }
+function ampBotonBuscarCodigoOnline(p){
+ const b=document.createElement('button');b.type='button';b.className='alt';b.textContent='BUSCAR CÓDIGO DE BARRAS';b.style.cssText='margin:6px 0;max-width:100%;white-space:normal';b.setAttribute('aria-label','Buscar código de barras en línea para '+p.detalles);
+ b.onclick=()=>document.getElementById('ampBuscarCodigosBolivia').dispatchEvent(new CustomEvent('ampBuscarIndividual',{detail:p.id}));return b;
+}
 function dibujar(){
  dibujarAlertas();mostrarSugerencias();
  const vistaCostos=$('ampVistaCostos').value;
- const recientes=vistaCostos==='recientes';
- $('tituloListadoCostos').textContent=recientes?'COSTOS · Recién ingresados':vistaCostos==='alfabetico'?'COSTOS · Orden alfabético (A–Z)':'COSTOS · Fichas de productos';
+ const recientes=vistaCostos==='recientes', sinCodigo=vistaCostos==='sin_codigo';
+ $('tituloListadoCostos').textContent=sinCodigo?'COSTOS · Productos sin código de barras':recientes?'COSTOS · Recién ingresados':vistaCostos==='alfabetico'?'COSTOS · Orden alfabético (A–Z)':'COSTOS · Fichas de productos';
  $('indiceAlfabeticoCostos').hidden=false; // Atajos siempre visibles, incluso en recién ingresados.
  const registroReciente=recientes?ampRecientesCostos(30):null;
  const idsRecientes=registroReciente?new Set(registroReciente.lista.map(p=>Number(p.id))):null;
  const campo=$('buscar').value.trim(),q=normalizarBusqueda(campo),proveedorFiltro=$('filtrarProveedorCostos').value,categoriaFiltro=$('filtrarCategoriaCostos').value,marcaFiltro=$('filtrarMarcaCostos').value;
  const base=(normalizarFlexible(q).length<2?productos:buscarCoincidenciasCostos(q));
  const encontrados=base.filter(p=>{
+  if(sinCodigo&&String(p.codigo_barras??'').trim())return false;
   if(idsRecientes&&!idsRecientes.has(Number(p.id)))return false;
   // El abecedario no filtra productos: únicamente ayuda a navegar por el listado.
   const nombres=proveedoresProducto(p),categoria=normalizarFlexible(p.categoria||''),marca=normalizarFlexible(p.marca||'');
@@ -4309,7 +4330,7 @@ function dibujar(){
   if(categoriaFiltro)filtros.push('categoría: '+$('filtrarCategoriaCostos').selectedOptions[0]?.textContent);
   if(marcaFiltro)filtros.push('marca: '+$('filtrarMarcaCostos').selectedOptions[0]?.textContent);
   if(proveedorFiltro)filtros.push('proveedor: '+$('filtrarProveedorCostos').selectedOptions[0]?.textContent);
-  const totalVista=recientes?registroReciente.lista.length:productos.length;
+  const totalVista=sinCodigo?productos.filter(p=>!String(p.codigo_barras??'').trim()).length:recientes?registroReciente.lista.length:productos.length;
   aviso.textContent=encontrados.length+' de '+totalVista+' productos'+(recientes?' · últimos ingresos al sistema':filtros.length?' · '+filtros.join(' · '):' registrados')+'.';
  }
  for(const p of encontrados){
@@ -4320,7 +4341,7 @@ function dibujar(){
   tdNombre.append(nombreFilaHoja(p));
   const existencia=document.createElement('small');existencia.className='sheet-stock-note';
   existencia.textContent='Existencias: '+conMedida(d.stock,p)+' · '+(p.codigo_barras?'Código: '+p.codigo_barras:'Sin código de barras');
-  tdNombre.append(existencia,botonEditarMarca(p));tr.append(tdNombre);
+  tdNombre.append(existencia,botonEditarMarca(p));if(!String(p.codigo_barras??'').trim())tdNombre.append(ampBotonBuscarCodigoOnline(p));tr.append(tdNombre);
   if(compra){configurarEditorFila(p,compra,tr,false);}
   else{
    const empty=document.createElement('td');empty.colSpan=7;empty.textContent='Este producto no tiene una compra registrada. Registrá una para editar los costos de su paquete.';
@@ -4345,7 +4366,7 @@ function dibujar(){
     dato.textContent+=' · Ingresado: '+fecha.toLocaleDateString('es-BO')+' '+fecha.toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'});
    }
   }
-  card.append(dato);
+  card.append(dato);if(!String(p.codigo_barras??'').trim())card.append(ampBotonBuscarCodigoOnline(p));
   if(compra)configurarEditorFila(p,compra,card,true);
   else{
    const note=document.createElement('p');note.className='muted';note.textContent='Sin compra registrada. Añadí una compra para habilitar esta fila.';
@@ -5486,6 +5507,82 @@ $('ampEmpleadoCopiarCostos').onclick=async()=>{
 
 
 if(location.hash.includes('type=recovery')){recuperando=true;mostrar(false);$('login').classList.add('hidden');$('restablecer').classList.remove('hidden');estado('Establece tu nueva contraseña.')}else{try{await revisar()}catch(err){mostrar(false);estado('No se pudo verificar el acceso. Revisá la conexión y volvé a intentar.',true)}}
+
+/* Catálogo público separado del inventario; solo se escribe codigo_barras
+   después de revisión explícita, con RLS y restricción única existentes. */
+(function(){
+ const d=$('ampCodigosBolivia'), out=$('ampCodigosResultados'), msg=$('ampCodigosEstado');
+ const buscar=$('ampCodigosBuscar'), importar=$('ampCodigosImportar'), archivo=$('ampCodigosArchivo'), guardar=$('ampCodigosGuardar'), cerrar=$('ampCodigosCerrar'), alcance=$('ampCodigosAlcance');
+ const cacheKey='amphx-shelfpedia-bo-v1', detener=$('ampCodigosDetener');
+ let catalogo=[], filas=[], ocupado=false, individual=null, parar=false, ultimaConsulta=0;const cacheOnline=new Map();
+ function normal(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*(KILOGRAMOS?|KGS?|GRAMOS?|GRS?|G|MILILITROS?|MLS?|LITROS?|LTS?|L)\b/g,(_,n,u)=>' '+(Number(n)*(/^(KG|KILO|L$|LT|LITRO)/.test(u)?1000:1)) + (/^(L|ML|MILI)/.test(u)?'ML':'G')+' ').replace(/[^A-Z0-9.]+/g,' ').trim().replace(/\s+/g,' ');}
+ function valido(c){if(!/^(?:\d{8}|\d{12,14})$/.test(c)||/^0+$/.test(c))return false;let suma=0;for(let i=c.length-2,j=0;i>=0;i--,j++)suma+=Number(c[i])*(j%2?1:3);return (10-suma%10)%10===Number(c.at(-1));}
+ function canon(c){return valido(String(c??''))?String(c).padStart(14,'0'):String(c??'');}
+ function csv(t){const rows=[];let row=[],v='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){let c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++;}else q=false;}else v+=c;}else if(c==='"'&&v==='')q=true;else if(c===','){row.push(v);v='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(v);if(row.some(Boolean))rows.push(row);row=[];v='';}else v+=c;}if(q)throw Error('CSV incompleto o dañado.');if(v||row.length){row.push(v);rows.push(row);}return rows;}
+ async function leer(blob){if(blob.size>15000000)throw Error('El archivo es demasiado grande para el catálogo de Bolivia.');let b=new Uint8Array(await blob.arrayBuffer());if(b[0]===31&&b[1]===139){if(!window.DecompressionStream)throw Error('Abrí el archivo GZ y cargá el CSV descomprimido.');b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());}if(b.length>60000000)throw Error('CSV demasiado grande.');const rows=csv(new TextDecoder().decode(b));const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase().replace(/[- ]/g,'_'));const col=(...names)=>names.map(n=>h.indexOf(n)).find(i=>i>=0)??-1;const ic=col('code','barcode','ean','gtin','barcode_number','ean13','product_code'),inm=col('product_name','name','product_name_es','product','title','product_title'),im=col('brands','brand','brand_name'),iq=col('quantity','product_quantity','quantity_text','size','net_quantity','pack_size');if(ic<0||inm<0)throw Error('No se reconocen las columnas de código y nombre. Usá el archivo es-bo-products.csv.gz de Shelfpedia.');const m=new Map();for(const r of rows){const c=String(r[ic]??'').trim(),n=String(r[inm]??'').trim(),marca=String(r[im]??'').trim(),cantidad=String(r[iq]??'').trim();if(valido(c)&&n)m.set(c,{c,n,marca,cantidad});}if(!m.size)throw Error('No se encontraron productos con GTIN válido en el archivo.');catalogo=[...m.values()];try{localStorage.setItem(cacheKey,JSON.stringify(catalogo));}catch(e){} }
+ function obtenerLocal(){if(catalogo.length)return;try{const data=JSON.parse(localStorage.getItem(cacheKey)||'[]');if(Array.isArray(data)&&data.length&&data.every(x=>valido(x.c)&&typeof x.n==='string'))catalogo=data;}catch(e){}}
+ async function consultarOnline(p){
+  const nombre=String(p.detalles||'').trim(), marca=String(p.marca||'').trim();
+  const consulta=[nombre,marca&&!normal(nombre).includes(normal(marca))?marca:''].filter(Boolean).join(' ');
+  if(!consulta)return [];
+  const clave=normal(consulta);if(cacheOnline.has(clave))return cacheOnline.get(clave);
+  const espera=Math.max(0,6800-(Date.now()-ultimaConsulta));if(espera)await new Promise(r=>setTimeout(r,espera));if(parar)return [];
+  ultimaConsulta=Date.now();
+  const url=new URL('https://world.openfoodfacts.org/cgi/search.pl');
+  const params={search_terms:consulta,search_simple:'1',action:'process',json:'1',page_size:'50',fields:'code,product_name,product_name_es,brands,quantity'};
+  Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{const r=await fetch(url,{signal:controller.signal,credentials:'omit',headers:{Accept:'application/json'}});if(!r.ok)throw Error('Open Food Facts respondió '+r.status);const j=await r.json();if(!Array.isArray(j.products))throw Error('Respuesta inesperada de Open Food Facts.');
+   const datos=j.products.map(x=>({c:String(x.code??'').trim(),n:String(x.product_name_es||x.product_name||'').trim(),marca:String(x.brands||''),cantidad:String(x.quantity||''),fuente:'Open Food Facts'})).filter(x=>valido(x.c)&&x.n);
+   cacheOnline.set(clave,datos);return datos;
+  }finally{clearTimeout(timer);}
+ }
+
+ function tokens(s){return new Set(normal(s).split(' ').filter(Boolean));}
+ function medidas(s){return [...tokens(s)].filter(t=>/^\d+(?:\.\d+)?(?:G|ML)$/.test(t));}
+ function candidatos(p,fuentes=catalogo){const objetivo=normal(p.detalles),marca=normal(p.marca),t=tokens(p.detalles),med=medidas(p.detalles);
+ return fuentes.map(x=>{const n=normal(x.n),m=normal(x.marca),q=normal(x.cantidad),texto=[n,m,q].join(' '),u=tokens(texto),inter=[...t].filter(a=>u.has(a)).length,ratio=inter/Math.max(t.size,1);const marcaOk=!marca||marca.split(' ').every(a=>u.has(a));const mq=medidas(texto),medOk=!med.length||med.every(a=>mq.includes(a));const exact=[n,normal(x.n+' '+x.cantidad),normal(x.marca+' '+x.n),normal(x.marca+' '+x.n+' '+x.cantidad),normal(x.n+' '+x.marca+' '+x.cantidad)].includes(objetivo)&&marcaOk&&medOk;return {...x,exact,score:(exact?10:0)+ratio+(marcaOk&&marca?0.3:0)+(medOk&&med.length?0.3:0),ratio,marcaOk,medOk};}).filter(x=>x.ratio>=0.6&&x.marcaOk&&x.medOk).sort((a,b)=>b.score-a.score).slice(0,5);}
+ function bloquear(v){ocupado=v;buscar.disabled=importar.disabled=alcance.disabled=cerrar.disabled=v;for(const f of filas)if(f.sel)f.sel.disabled=v;actualizarGuardar();}
+ function actualizarGuardar(){guardar.disabled=ocupado||!filas.some(f=>f.sel?.value);}
+ function limpiar(){filas=[];out.replaceChildren();actualizarGuardar();}
+ function pendientes(){return productos.filter(p=>!String(p.codigo_barras??'').trim()&&(alcance.value!=='individual'||String(p.id)===String(individual)));}
+ function agregarFila(p,opciones,nota){
+  const box=document.createElement('div');box.style.cssText='padding:12px 0;border-bottom:1px solid #666';const nombre=document.createElement('strong');nombre.textContent=p.detalles;box.append(nombre);
+  const detalle=document.createElement('p');detalle.style.margin='6px 0';detalle.textContent=nota;box.append(detalle);
+  const fila={p,opciones,sel:null,detalle};if(opciones.length){const sel=document.createElement('select');sel.style.width='100%';sel.setAttribute('aria-label','Código para '+p.detalles);sel.add(new Option('SIN ASOCIAR — elegir después de revisar',''));for(const x of opciones)sel.add(new Option((x.exact?'Nombre coincidente · ':'Revisar · ')+[x.n,x.marca,x.cantidad,x.c,x.fuente||'CSV local'].filter(Boolean).join(' | '),x.c));sel.onchange=actualizarGuardar;sel.disabled=ocupado;box.append(sel);fila.sel=sel;}out.append(box);filas.push(fila);
+ }
+ async function ejecutar(){
+  if(ocupado)return;limpiar();bloquear(true);parar=false;detener.hidden=false;detener.disabled=false;msg.textContent='Actualizando fichas sin código…';
+  let revisados=0,encontrados=0,fallos=0,total=0;
+  try{
+   if(!await cargar())throw Error('No se pudo actualizar el inventario.');obtenerLocal();const sin=pendientes();total=sin.length;
+   const usados=new Set(productos.filter(p=>p.codigo_barras).map(p=>canon(p.codigo_barras)));
+   for(const p of sin){
+    if(parar)break;
+    msg.textContent='Buscando '+(revisados+1)+' de '+total+' fichas sin código: '+p.detalles;
+    let online=[],error='';
+    if(p.unidad_medida!=='kg'){try{online=await consultarOnline(p);}catch(e){error=e?.message||String(e);fallos++;}}
+    if(parar)break;
+    const unicos=new Map([...catalogo,...online].map(x=>[canon(x.c),x]));
+    const opciones=p.unidad_medida==='kg'?[]:candidatos(p,[...unicos.values()]).filter(x=>!usados.has(canon(x.c)));
+    if(opciones.length)encontrados++;
+    agregarFila(p,opciones,p.unidad_medida==='kg'?'Venta por kg: no se propone el código de una bolsa cerrada.':opciones.length?'Coincidencias para revisar'+(error?' (fuente online no disponible).':'.'):error?'No se pudo consultar la fuente online: '+error:'Sin coincidencia disponible.');
+    revisados++;if(error&&/429|Failed to fetch|NetworkError|Load failed|aborted/i.test(error)){parar=true;break;}
+   }
+   msg.textContent=(parar?'Búsqueda detenida. ':'Búsqueda terminada. ')+total+' fichas sin código · '+revisados+' revisadas · '+encontrados+' con sugerencias · '+fallos+' consultas fallidas. No se ha guardado ningún código.';
+  }catch(e){msg.textContent='No se pudo completar la búsqueda: '+(e?.message||e);}
+  finally{detener.hidden=true;bloquear(false);}
+ }
+ function abrir(id=null){if(d.open)return;individual=id;alcance.querySelector('[value="individual"]').hidden=id===null;alcance.value=id===null?'todos':'individual';d.showModal();void ejecutar();}
+ $('ampBuscarCodigosBolivia').onclick=()=>abrir();
+ $('ampBuscarCodigosBolivia').addEventListener('ampBuscarIndividual',e=>abrir(e.detail));
+ detener.onclick=()=>{parar=true;detener.disabled=true;msg.textContent='Deteniendo después de la consulta en curso…';};
+ buscar.onclick=ejecutar;alcance.onchange=ejecutar;importar.onclick=()=>archivo.click();archivo.onchange=async()=>{const f=archivo.files?.[0];archivo.value='';if(!f||ocupado)return;limpiar();bloquear(true);msg.textContent='Leyendo catálogo…';try{await leer(f);}catch(e){msg.textContent='Error al cargar: '+(e?.message||e);bloquear(false);return;}bloquear(false);void ejecutar();};
+
+ cerrar.onclick=()=>{if(!ocupado)d.close();};d.addEventListener('cancel',e=>{if(ocupado)e.preventDefault();});
+ guardar.onclick=async()=>{if(ocupado)return;const elegidos=filas.filter(f=>f.sel?.value).map(f=>({f,c:f.sel.value}));if(!elegidos.length)return;const claves=elegidos.map(x=>canon(x.c));if(new Set(claves).size!==claves.length){msg.textContent='Hay códigos seleccionados más de una vez. Corregí las selecciones.';return;}bloquear(true);let ok=0,fallos=0;for(const {f,c} of elegidos){try{if(!valido(c)||!f.opciones.some(x=>x.c===c))throw Error('Código inválido.');const p=f.p;const v=canon(c);const variantes=[...new Set([c,...[8,12,13,14].map(n=>v.slice(-n)).filter(x=>valido(x)&&canon(x)===v)])];const dupe=await db.from('productos').select('id').in('codigo_barras',variantes).limit(1);if(dupe.error)throw dupe.error;if(dupe.data?.length)throw Error('Código ya asociado a otra ficha.');const r=await db.from('productos').update({codigo_barras:c}).eq('id',p.id).eq('activo',true).eq('detalles',p.detalles).or('codigo_barras.is.null,codigo_barras.eq.').select('id,codigo_barras').maybeSingle();if(r.error)throw r.error;if(!r.data||r.data.codigo_barras!==c)throw Error('La ficha cambió o no se confirmó el guardado.');p.codigo_barras=c;f.detalle.textContent='ASOCIADO: '+c;f.sel.remove();f.sel=null;ok++;}catch(e){f.detalle.textContent='NO ASOCIADO: '+(e?.message||e);fallos++;}}const actualizado=await cargar();msg.textContent=ok+' códigos guardados y confirmados · '+fallos+' sin guardar. '+(actualizado?'Inventario actualizado.':'Tocá ACTUALIZAR para refrescar el inventario.');bloquear(false);};
+})();
+
 
 </script>
 <script>

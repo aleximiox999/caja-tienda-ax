@@ -22,9 +22,20 @@ function limpiarFotosNuevas(){
 function pintarFotosNuevas(){
  const zona=$p('ampPendPreviews'); if(!zona)return;
  zona.replaceChildren();
- for(const item of fotosNuevas){
-  const img=document.createElement('img');img.src=item.url;img.alt='Fotografía nueva del producto';
-  zona.append(img);
+ for(const [indice,item] of fotosNuevas.entries()){
+  const envoltura=document.createElement('div');envoltura.className='amp-pend-foto-editable';
+  const img=document.createElement('img');img.src=item.url;img.alt='Fotografía '+(indice+1)+' del producto';
+  const quitar=document.createElement('button');quitar.type='button';quitar.className='alt amp-pend-eliminar-foto';
+  quitar.textContent='🗑️ ELIMINAR FOTO';quitar.setAttribute('aria-label','Eliminar fotografía '+(indice+1)+' sin guardar');
+  quitar.disabled=grabandoPend;
+  quitar.onclick=()=>{
+   if(grabandoPend)return;
+   const eliminada=fotosNuevas.splice(indice,1)[0];
+   if(eliminada)URL.revokeObjectURL(eliminada.url);
+   pintarFotosNuevas();
+   avisoPend('Fotografía eliminada de la selección. No se modificó ningún producto guardado.');
+  };
+  envoltura.append(img,quitar);zona.append(envoltura);
  }
  const cuenta=$p('ampPendCuentaFotos');if(cuenta)cuenta.textContent=fotosNuevas.length+' de '+maxFotos+' fotos seleccionadas';
 }
@@ -228,6 +239,19 @@ export function iniciarPendientesAmphx(db){
  $p('ampPendEscanear').onclick=()=>void iniciarLectorPend();
  $p('ampPendDetener').onclick=()=>void detenerPend();
  $p('ampPendGuardar').onclick=()=>void guardarPendiente();
+ $p('ampPendVolver').onclick=async()=>{
+  if(grabandoPend)return;
+  await detenerPend();
+  $p('ampPendCodigo').value='';
+  $p('ampPendReferencia').value='';
+  limpiarFotosNuevas();
+  $p('ampPendFotoCamara').value='';
+  $p('ampPendFotoGaleria').value='';
+  panel.classList.add('hidden');
+  boton.setAttribute('aria-expanded','false');
+  avisoPend('Se descartaron los datos sin guardar.');
+  boton.focus();
+ };
  $p('ampPendFotoCamara').onchange=async e=>{await agregarFotosArchivos(e.target.files);e.target.value='';};
  $p('ampPendFotoGaleria').onchange=async e=>{await agregarFotosArchivos(e.target.files);e.target.value='';};
  $p('ampPendTomarFoto').onclick=()=>$p('ampPendFotoCamara').click();

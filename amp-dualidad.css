@@ -53,3 +53,18 @@ body #ampPendientesPanel .amp-pend-foto-editable{display:flex;flex-direction:col
 body #ampPendientesPanel .amp-pend-foto-editable img{display:block;width:100px;height:100px;object-fit:contain;border-radius:10px;border:1px solid var(--amp-plata);}
 body #ampPendientesPanel .amp-pend-foto-editable button{min-height:34px;width:100%;font-size:11px;padding:7px 4px;white-space:normal;color:var(--amp-perla)!important;background:#303238!important;border:1px solid var(--amp-plata)!important;}
 body #ampPendVolver{color:var(--amp-perla)!important;background:#24262a!important;border:1px solid var(--amp-plata)!important;font-weight:750;}
+
+/* AMPHX pendientes · paridad exacta con controles superiores en pantallas pequeñas. */
+html body main.wrap>header #ampPendientesZona{
+ box-sizing:border-box!important;
+ flex:0 0 calc(100% - 34px)!important;
+ inline-size:calc(100% - 34px)!important;
+ max-inline-size:calc(100% - 34px)!important;
+ margin-inline-start:0!important;
+ margin-inline-end:34px!important;
+ overflow-x:clip!important;
+}
+html body main.wrap>header #ampPendientesZona #ampPendientesAbrir{
+ box-sizing:border-box!important;display:block!important;max-width:100%!important;
+ width:100%!important;min-width:0!important;
+}

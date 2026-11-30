@@ -77,7 +77,8 @@ function prepararEditorPend(){
   '<div class="amp-foto-editor-actions">'+
   '<button type="button" id="ampPendEditorRecortar">✂ FONDO TRANSPARENTE</button>'+
   '<button type="button" id="ampPendEditorBlanco">□ FONDO BLANCO</button>'+
-  '<button type="button" id="ampPendEditorOriginal">VER ORIGINAL</button>'+
+  '<button type="button" id="ampPendEditorOriginal">VER ORIGINAL</button>'+ 
+  '<button type="button" id="ampPendEditorRetoque">🧽 BORRAR / RECUPERAR CON ZOOM</button>'+
   '<button type="button" id="ampPendEditorDescargar">⬇ GUARDAR EN CELULAR</button>'+
   '<button type="button" id="ampPendEditorGuardar">GUARDAR ESTA FOTO EN LA FICHA</button>'+
   '<button type="button" id="ampPendEditorCancelar">CANCELAR</button>'+
@@ -85,6 +86,7 @@ function prepararEditorPend(){
  document.body.append(d);
  $p('ampPendEditorRecortar').onclick=()=>void recortarFondoPend('transparente');
  $p('ampPendEditorBlanco').onclick=()=>void recortarFondoPend('blanco');
+ $p('ampPendEditorRetoque').onclick=()=>void retocarFondoManualPend();
  $p('ampPendEditorDescargar').onclick=async()=>{
   const ed=editorPendActual;if(!ed||ed.trabajando)return;
   const boton=$p('ampPendEditorDescargar');boton.disabled=true;
@@ -110,6 +112,8 @@ function cambiarPreviaEditorPend(ed,blob,mode){
  ed.blob=blob;
  ed.mode=mode||ed.mode||'original';
  $p('ampPendEditorVista').src=ed.previewUrl;
+ const retocar=$p('ampPendEditorRetoque');
+ if(retocar)retocar.disabled=!ed.recorteTransparente||ed.trabajando;
 }
 function finalizarEditorPend(guardar){
  const ed=editorPendActual;
@@ -130,14 +134,50 @@ function editarFotoPend(item){
  if(editorPendActual)return Promise.reject(new Error('Terminá de editar la fotografía anterior.'));
  prepararEditorPend();
  return new Promise(resolve=>{
-  const ed={item,blob:item.blob,mode:item.mode||'original',previewUrl:null,trabajando:false,resolve,recorteTransparente:null,blanco:null};
+  const ed={item,blob:item.blob,mode:item.mode||'original',previewUrl:null,trabajando:false,resolve,recorteTransparente:item.mode==='transparente'?item.blob:null,blanco:null};
   editorPendActual=ed;
   cambiarPreviaEditorPend(ed,item.blob,item.mode||'original');
   $p('ampPendEditorEstado').textContent='Elegí transparente, blanco o foto original; después guardá en la ficha y/o descargá al celular.';
   for(const id of ['ampPendEditorRecortar','ampPendEditorBlanco','ampPendEditorOriginal','ampPendEditorDescargar','ampPendEditorGuardar','ampPendEditorCancelar'])$p(id).disabled=false;
+  $p('ampPendEditorRetoque').disabled=!ed.recorteTransparente;
   $p('ampPendFotoEditor').showModal();
  });
 }
+/* Retoque manual: usa la foto original para recuperar bordes eliminados por la IA. */
+async function retocarFondoManualPend(){
+ const ed=editorPendActual;
+ if(!ed||ed.trabajando)return;
+ if(!ed.recorteTransparente){
+  $p('ampPendEditorEstado').textContent='Primero elegí FONDO TRANSPARENTE o FONDO BLANCO; después tocá BORRAR / RECUPERAR.';
+  return;
+ }
+ ed.trabajando=true;
+ const botones=['ampPendEditorRecortar','ampPendEditorBlanco','ampPendEditorOriginal','ampPendEditorRetoque','ampPendEditorDescargar','ampPendEditorGuardar','ampPendEditorCancelar'];
+ for(const id of botones)$p(id).disabled=true;
+ try{
+  const modulo=await import('./amp-retoque.js?v=20261130-retoque-1');
+  const resultado=await modulo.retocarImagenPend(ed.recorteTransparente,ed.item.originalBlob||ed.item.blob);
+  if(editorPendActual!==ed||!resultado)return;
+  ed.recorteTransparente=await reducirFoto(resultado);
+  ed.blanco=null;
+  if(ed.mode==='blanco'){
+   ed.blanco=await fondoBlancoPend(ed.recorteTransparente);
+   cambiarPreviaEditorPend(ed,ed.blanco,'blanco');
+  }else{
+   cambiarPreviaEditorPend(ed,ed.recorteTransparente,'transparente');
+  }
+  $p('ampPendEditorEstado').textContent='Retoque aplicado. Revisá la foto y tocá GUARDAR ESTA FOTO EN LA FICHA. También podés descargarla.';
+ }catch(error){
+  if(editorPendActual===ed)$p('ampPendEditorEstado').textContent='No se pudo aplicar el retoque: '+(error?.message||String(error));
+ }finally{
+  if(editorPendActual===ed){
+   ed.trabajando=false;
+   for(const id of botones)$p(id).disabled=false;
+   $p('ampPendEditorRetoque').disabled=!ed.recorteTransparente;
+  }
+ }
+}
+
 async function fondoBlancoPend(transparente){
  let bitmap=null,img=null,url=null;
  try{
@@ -192,7 +232,7 @@ async function descargarFotoPend(blob,nombre){
 async function recortarFondoPend(modo='transparente'){
  const ed=editorPendActual;if(!ed||ed.trabajando)return;
  ed.trabajando=true;
- const botones=['ampPendEditorRecortar','ampPendEditorBlanco','ampPendEditorOriginal','ampPendEditorDescargar','ampPendEditorGuardar','ampPendEditorCancelar'];
+ const botones=['ampPendEditorRecortar','ampPendEditorBlanco','ampPendEditorOriginal','ampPendEditorRetoque','ampPendEditorDescargar','ampPendEditorGuardar','ampPendEditorCancelar'];
  for(const id of botones)$p(id).disabled=true;
  $p('ampPendEditorEstado').textContent='Recortando con IA… La primera vez puede necesitar Internet.';
  try{
@@ -221,6 +261,7 @@ async function recortarFondoPend(modo='transparente'){
   if(editorPendActual===ed){
    ed.trabajando=false;
    for(const id of botones)$p(id).disabled=false;
+    $p('ampPendEditorRetoque').disabled=!ed.recorteTransparente;
   }
  }
 }

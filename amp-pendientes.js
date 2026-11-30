@@ -54,13 +54,15 @@ function prepararEditorPend(){
  if(d)return d;
  const css=document.createElement('style');
  css.textContent=
- '#ampPendFotoEditor{box-sizing:border-box;width:min(96vw,540px);max-height:94dvh;overflow:auto;border:1px solid #606060;border-radius:16px;padding:17px;background:linear-gradient(145deg,#202020,#090909);color:#fff;box-shadow:0 15px 55px #0009}'+
+ '#ampPendFotoEditor{box-sizing:border-box;width:min(96vw,540px);max-height:94dvh;overflow:auto;border:1px solid #606060;border-radius:16px;padding:12px;background:linear-gradient(145deg,#202020,#090909);color:#fff;box-shadow:0 15px 55px #0009}'+
  '#ampPendFotoEditor::backdrop{background:#000c}'+
- '#ampPendFotoEditor img{display:block;max-width:100%;width:100%;height:min(53dvh,510px);object-fit:contain;background-color:#fff;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0;border-radius:11px;border:1px solid #777}'+
- '#ampPendFotoEditor h3{margin:3px 0 10px;color:white}'+
- '#ampPendFotoEditor p{font-size:13px;color:#f0f0f0;line-height:1.4}'+
- '#ampPendFotoEditor .amp-foto-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}'+
- '#ampPendFotoEditor .amp-foto-editor-actions button{width:100%;min-width:0;min-height:45px;padding:9px 7px;white-space:normal;color:white;border:1px solid #555;background:#191919;border-radius:10px;font-size:12px}'+
+ '#ampPendFotoEditor img{display:block;max-width:100%;width:100%;height:min(48dvh,450px);object-fit:contain;background-color:#fff;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0;border-radius:11px;border:1px solid #777}'+
+ '#ampPendFotoEditor h3{margin:0 0 7px;color:white;font-size:15px;line-height:1.2}'+
+ '#ampPendFotoEditor p{font-size:11px;color:#f0f0f0;line-height:1.3;margin:6px 0 0}'+
+ '#ampPendEditorEstado:empty{display:none}'+
+ '#ampPendFotoEditor .amp-foto-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}'+
+ '#ampPendFotoEditor .amp-foto-editor-actions button{width:100%;min-width:0;min-height:40px;padding:7px 4px;white-space:normal;color:white;border:1px solid #555;background:#191919;border-radius:9px;font-size:11px;line-height:1.2}'+
+ '#ampPendFotoEditor #ampPendEditorRecortar,#ampPendFotoEditor #ampPendEditorBlanco{font-size:10.5px;letter-spacing:-.1px;white-space:nowrap}'+
  '#ampPendFotoEditor button:disabled{opacity:.55}'+
  '#ampPendPreviews .amp-pend-foto-card{min-width:0;max-width:100%;border:1px solid #555;border-radius:12px;padding:8px;background:#171717}'+
  '#ampPendPreviews .amp-pend-foto-card img{display:block;width:100%;height:185px;object-fit:contain;background-color:#fff;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;border-radius:8px}'+
@@ -71,9 +73,9 @@ function prepararEditorPend(){
  d.id='ampPendFotoEditor';
  d.setAttribute('aria-label','Editar fotografía del producto');
  d.innerHTML='<h3>EDITAR FOTOGRAFÍA</h3>'+
-  '<p>Elegí fondo transparente para usar el producto sobre otros diseños, fondo blanco o foto original. Los cuadros grises de la vista previa indican transparencia.</p>'+
+
   '<img id="ampPendEditorVista" alt="Vista previa de la fotografía, antes de guardarla">'+
-  '<p id="ampPendEditorEstado" role="status" aria-live="polite">Elegí una opción.</p>'+
+  '<p id="ampPendEditorEstado" role="status" aria-live="polite"></p>'+ 
   '<div class="amp-foto-editor-actions">'+
   '<button type="button" id="ampPendEditorRecortar">✂ FONDO TRANSPARENTE</button>'+
   '<button type="button" id="ampPendEditorBlanco">□ FONDO BLANCO</button>'+
@@ -137,7 +139,7 @@ function editarFotoPend(item){
   const ed={item,blob:item.blob,mode:item.mode||'original',previewUrl:null,trabajando:false,resolve,recorteTransparente:item.mode==='transparente'?item.blob:null,blanco:null};
   editorPendActual=ed;
   cambiarPreviaEditorPend(ed,item.blob,item.mode||'original');
-  $p('ampPendEditorEstado').textContent='Elegí transparente, blanco o foto original; después guardá en la ficha y/o descargá al celular.';
+  $p('ampPendEditorEstado').textContent='';
   for(const id of ['ampPendEditorRecortar','ampPendEditorBlanco','ampPendEditorOriginal','ampPendEditorDescargar','ampPendEditorGuardar','ampPendEditorCancelar'])$p(id).disabled=false;
   $p('ampPendEditorRetoque').disabled=!ed.recorteTransparente;
   $p('ampPendFotoEditor').showModal();

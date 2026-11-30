@@ -223,9 +223,10 @@ export function iniciarPendientesAmphx(db){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)void detenerPend();});
  pintarFotosNuevas();
 }
-export async function finalizarPendienteAmphx(db,idProducto){
+export async function finalizarPendienteAmphx(db,idProducto,codigoCreado){
  const fila=pendienteSeleccionado;
  if(!fila)return '';
+ if(String(fila.codigo_barras)!==String(codigoCreado||''))return 'El código fue modificado: el pendiente se conserva sin enlazar.';
  pendienteSeleccionado=null;
  const avisos=[];
  try{

@@ -3025,7 +3025,7 @@ html body main.wrap section#listado #tarjetas article.sheet-card .sheet-provider
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 import {iniciarEtiquetasAmphx} from './amp-etiquetas-word.js?v=20261125-publicado-dev-1';
-import {iniciarPendientesAmphx,finalizarPendienteAmphx} from './amp-pendientes.js?v=20261130-pendientes-imagenes-eliminar-3';
+import {iniciarPendientesAmphx,finalizarPendienteAmphx} from './amp-pendientes.js?v=20261130-editor-compacto-1';
 const db=createClient('https://tdentkkksydawctcezrs.supabase.co','sb_publishable_WJJH9gIvf7vb-fMrVtz5Cw_MzHGK4wh',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sb-tdentkkksydawctcezrs-auth-token'}});
 iniciarPendientesAmphx(db);
 window.dispatchEvent(new Event('amphx-costos-ready'));

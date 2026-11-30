@@ -2828,6 +2828,7 @@ html body main.wrap section#listado #tarjetas article.sheet-card .sheet-provider
  color:#fff!important;-webkit-text-fill-color:#fff!important;
 }
 </style>
+<link rel="stylesheet" href="./amp-dualidad.css?v=20261130-1">
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">
   <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
@@ -2841,6 +2842,36 @@ html body main.wrap section#listado #tarjetas article.sheet-card .sheet-provider
   <button id="salir" type="button" class="alt hidden amp-cabecera-control amp-control-icono" aria-label="Cerrar sesión y salir" title="Salir de COSTOS"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-2"/><path d="M3 12h12"/><path d="m11 8 4 4-4 4"/></svg><span class="amp-salir-etiqueta">SALIR</span></button>
  </div>
 </div>
+<div id="ampPendientesZona" class="hidden" aria-label="Productos pendientes de registrar">
+ <button type="button" id="ampPendientesAbrir" aria-expanded="false" aria-controls="ampPendientesPanel">📷 ESCANEAR PRODUCTOS PENDIENTES</button>
+ <section id="ampPendientesPanel" class="hidden" aria-label="Escanear y guardar productos pendientes">
+  <h2>PRODUCTOS PENDIENTES DE REGISTRAR</h2>
+  <p class="muted">Guardá el código de barras, un nombre o referencia y hasta cuatro fotografías. Podrás completar la ficha más adelante.</p>
+  <div class="fields">
+   <div class="field wide"><label for="ampPendCodigo">CÓDIGO DE BARRAS</label><input type="text" id="ampPendCodigo" data-conservar-mayusculas autocomplete="off" placeholder="Escaneá o escribí el código" maxlength="80"></div>
+   <div class="field wide"><label for="ampPendReferencia">NOMBRE O REFERENCIA DEL PRODUCTO</label><input type="text" id="ampPendReferencia" autocomplete="off" maxlength="180" placeholder="Ej. GALLETAS CHOCOLATE 60 G"></div>
+  </div>
+  <div class="amp-pend-acciones">
+   <button type="button" id="ampPendEscanear">📷 ESCANEAR CÓDIGO</button>
+   <button type="button" id="ampPendDetener" class="alt">CERRAR LECTOR</button>
+  </div>
+  <div id="ampPendLector"></div>
+  <div class="amp-pend-acciones">
+   <button type="button" id="ampPendTomarFoto">📸 TOMAR FOTOGRAFÍA</button>
+   <button type="button" id="ampPendElegirFoto" class="alt">AÑADIR FOTO DE GALERÍA</button>
+  </div>
+  <input id="ampPendFotoCamara" type="file" accept="image/*" capture="environment" aria-label="Fotografiar producto">
+  <input id="ampPendFotoGaleria" type="file" accept="image/*" multiple aria-label="Fotos de galería">
+  <p id="ampPendCuentaFotos" class="muted">0 de 4 fotos seleccionadas</p>
+  <div id="ampPendPreviews" class="amp-pend-fotos"></div>
+  <button type="button" id="ampPendGuardar" style="width:100%">GUARDAR PRODUCTO PENDIENTE</button>
+  <p id="ampPendAviso" class="amp-pend-status" role="status" aria-live="polite"></p>
+  <h3 id="ampPendTotal">Pendientes</h3>
+  <div id="ampPendLista"></div>
+ </section>
+</div>
+
+
 <div id="ampEmpleadosCabecera" class="amp-empleados-cabecera hidden"><button type="button" class="alt" id="ampAbrirEmpleadosCostos" title="Crear y administrar los accesos de los empleados de la tienda">EMPLEADOS</button></div>
 <div id="ampMargenPromedioPanel" class="amp-promedio-margen hidden" role="status" aria-live="polite" aria-atomic="true"><div class="amp-promedio-margen-texto"><span class="amp-promedio-margen-titulo">MARGEN DE GANANCIA</span><span class="amp-promedio-margen-subtitulo">PROMEDIO GENERAL</span><span id="ampMargenPromedioDetalle" class="amp-promedio-margen-detalle">Calculando todas las fichas…</span><span id="ampMargenPromedioNota" class="amp-promedio-margen-nota">SIN DEPENDER DE LOS FILTROS · ÚLTIMA COMPRA</span></div><strong id="ampMargenPromedioValor" class="amp-promedio-margen-valor">— %</strong></div>
 </header>
@@ -2993,7 +3024,9 @@ html body main.wrap section#listado #tarjetas article.sheet-card .sheet-provider
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 import {iniciarEtiquetasAmphx} from './amp-etiquetas-word.js?v=20261125-publicado-dev-1';
+import {iniciarPendientesAmphx,finalizarPendienteAmphx} from './amp-pendientes.js?v=20261130-1';
 const db=createClient('https://tdentkkksydawctcezrs.supabase.co','sb_publishable_WJJH9gIvf7vb-fMrVtz5Cw_MzHGK4wh',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sb-tdentkkksydawctcezrs-auth-token'}});
+iniciarPendientesAmphx(db);
 window.dispatchEvent(new Event('amphx-costos-ready'));
 const $=id=>document.getElementById(id),nombreMedida=p=>p?.unidad_medida==='kg'?'kg':'unidades',unidadCorta=p=>p?.unidad_medida==='kg'?'kg':'unidad',conMedida=(n,p)=>Number(n||0).toLocaleString('es-BO',{maximumFractionDigits:3})+' '+nombreMedida(p),bs=n=>Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2})+' Bs';
 let productos=[],compras=[],costos=[],movimientos=[];
@@ -3062,12 +3095,12 @@ function mostrarExitoProductoNuevo(){
  tiempoAvisoExitoProducto=setTimeout(()=>aviso.classList.add('hidden'),3600);
 }
 function estado(m,error=false){$('estado').textContent=m;$('estado').classList.toggle('error',error)}
-let recuperando=false;function mostrar(ok){$('ampEmpleadosCabecera').classList.toggle('hidden',!ok);$('ampPersonalCostos').classList.toggle('hidden',!ok);if(!ok)ampEmpleadoOcultarCredenciales();document.getElementById('ampPanelEtiquetas')?.classList.toggle('hidden',!ok);$('ampMargenPromedioPanel').classList.toggle('hidden',!ok);document.querySelector('.wrap>header')?.classList.toggle('amp-con-margen',ok);$('accesoCargando').classList.add('hidden');if(!ok)$('alertasInventario').classList.add('hidden');$('login').classList.toggle('hidden',ok);$('app').classList.toggle('hidden',!ok);$('listado').classList.toggle('hidden',!ok);$('salir').classList.toggle('hidden',!ok);$('estadoRolAMPHX').classList.toggle('hidden',!ok);$('configCuentaAMPHX').classList.toggle('hidden',!ok);if(!ok)$('configCuentaDialogAMPHX').close()}
+let recuperando=false;function mostrar(ok){$('ampEmpleadosCabecera').classList.toggle('hidden',!ok);$('ampPersonalCostos').classList.toggle('hidden',!ok);if(!ok)ampEmpleadoOcultarCredenciales();document.getElementById('ampPanelEtiquetas')?.classList.toggle('hidden',!ok);$('ampMargenPromedioPanel').classList.toggle('hidden',!ok);document.querySelector('.wrap>header')?.classList.toggle('amp-con-margen',ok);$('accesoCargando').classList.add('hidden');if(!ok)$('alertasInventario').classList.add('hidden');$('login').classList.toggle('hidden',ok);$('app').classList.toggle('hidden',!ok);$('listado').classList.toggle('hidden',!ok);$('salir').classList.toggle('hidden',!ok);$('ampPendientesZona').classList.toggle('hidden',!ok);$('estadoRolAMPHX').classList.toggle('hidden',!ok);$('configCuentaAMPHX').classList.toggle('hidden',!ok);if(!ok)$('configCuentaDialogAMPHX').close()}
 let ampVerificandoAcceso=false;
 function ampErrorAcceso(mensaje){
  $('accesoCargando').classList.remove('hidden');
  $('reintentarAcceso').classList.remove('hidden');
- for(const id of ['login','app','listado','alertasInventario','salir','ampMargenPromedioPanel','ampEmpleadosCabecera'])$(id).classList.add('hidden');document.querySelector('.wrap>header')?.classList.remove('amp-con-margen');
+ for(const id of ['login','app','listado','alertasInventario','salir','ampMargenPromedioPanel','ampEmpleadosCabecera'])$(id).classList.add('hidden');$('ampPendientesZona').classList.add('hidden');document.querySelector('.wrap>header')?.classList.remove('amp-con-margen');
  estado(mensaje,true);
 }
 async function revisar(){
@@ -5380,7 +5413,7 @@ $('abrirEscaner').onclick=async()=>{
 };
 $('cerrarEscaner').onclick=detenerLector;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(lectorActivo||abriendoLector))void detenerLector()});
-$('productoForm').onsubmit=async e=>{e.preventDefault();const formulario=e.currentTarget;const f=new FormData(formulario);const p={detalles:String(f.get('detalles')).trim().toLocaleUpperCase('es'),marca:String(f.get('marca')||'').trim().toLocaleUpperCase('es')||null,unidad_medida:String(f.get('unidad_medida')||'unidad'),codigo_barras:String(f.get('codigo_barras')).trim()||null,categoria:String(f.get('categoria')).trim()||null,precio_venta:Number(f.get('precio_venta')),stock_minimo:Number(f.get('stock_minimo')||0),stock_ideal:Number(f.get('stock_ideal')||0)};const unidades=Number(f.get('unidades')),compra=Number(f.get('precio_compra'));if(productos.some(x=>normalizarBusqueda(x.detalles)===normalizarBusqueda(p.detalles))){estado('Este producto ya está registrado. Seleccionalo en las sugerencias y usá «Registrar otra compra». No se creó ningún producto duplicado.',true);return;}if(!p.detalles||!Number.isFinite(unidades)||unidades<=0||!Number.isFinite(compra)||compra<0||!Number.isFinite(p.precio_venta)||p.precio_venta<0||(p.unidad_medida!=='kg'&&!Number.isInteger(unidades))||(p.unidad_medida==='kg'&&Math.abs(unidades*1000-Math.round(unidades*1000))>0.00001)){estado('Revisa los datos del producto.',true);return} $('guardar').disabled=true;estado('Guardando…');let avisoDemora=setTimeout(()=>estado('La operación está tardando más de 20 segundos. No vuelvas a guardar ni cierres esta página: estamos esperando confirmación de Supabase.'),20000);try{const {data,error}=await db.from('productos').insert(p).select('id').single();if(error){estado('No se guardó: '+error.message,true);$('guardar').disabled=false;return}const {error:ce}=await db.rpc('registrar_compra',{p_producto_id:data.id,p_fecha:String(f.get('fecha')),p_precio_compra:compra,p_unidades:unidades,p_proveedor:String(f.get('proveedor')||'')});$('guardar').disabled=false;if(ce){estado('Producto creado, pero la compra falló. No lo vuelvas a crear; registra la compra desde la lista. Detalle: '+ce.message,true);await cargar();return}formulario.reset();for(const campo of formulario.querySelectorAll('input[name]'))campo.value='';actualizarEtiquetasRegistro();productoSeleccionadoRegistro=null;$('avisoProductoExistente').textContent='';$('comprarProductoExistente').classList.add('hidden');mostrarSugerenciasRegistro();actualizarCostoPrevio();mostrarExitoProductoNuevo();await cargar();estado('Producto y compra guardados correctamente. Formulario limpio para registrar otro producto.')}catch(err){estado('No se pudo confirmar el registro: '+(err?.message||String(err))+'. Antes de intentar otra vez, pulsa Actualizar y comprueba si aparece el producto para evitar duplicados.',true)}finally{clearTimeout(avisoDemora);$('guardar').disabled=false}};
+$('productoForm').onsubmit=async e=>{e.preventDefault();const formulario=e.currentTarget;const f=new FormData(formulario);const p={detalles:String(f.get('detalles')).trim().toLocaleUpperCase('es'),marca:String(f.get('marca')||'').trim().toLocaleUpperCase('es')||null,unidad_medida:String(f.get('unidad_medida')||'unidad'),codigo_barras:String(f.get('codigo_barras')).trim()||null,categoria:String(f.get('categoria')).trim()||null,precio_venta:Number(f.get('precio_venta')),stock_minimo:Number(f.get('stock_minimo')||0),stock_ideal:Number(f.get('stock_ideal')||0)};const unidades=Number(f.get('unidades')),compra=Number(f.get('precio_compra'));if(productos.some(x=>normalizarBusqueda(x.detalles)===normalizarBusqueda(p.detalles))){estado('Este producto ya está registrado. Seleccionalo en las sugerencias y usá «Registrar otra compra». No se creó ningún producto duplicado.',true);return;}if(!p.detalles||!Number.isFinite(unidades)||unidades<=0||!Number.isFinite(compra)||compra<0||!Number.isFinite(p.precio_venta)||p.precio_venta<0||(p.unidad_medida!=='kg'&&!Number.isInteger(unidades))||(p.unidad_medida==='kg'&&Math.abs(unidades*1000-Math.round(unidades*1000))>0.00001)){estado('Revisa los datos del producto.',true);return} $('guardar').disabled=true;estado('Guardando…');let avisoDemora=setTimeout(()=>estado('La operación está tardando más de 20 segundos. No vuelvas a guardar ni cierres esta página: estamos esperando confirmación de Supabase.'),20000);try{const {data,error}=await db.from('productos').insert(p).select('id').single();if(error){estado('No se guardó: '+error.message,true);$('guardar').disabled=false;return}const resultadoPendiente=await finalizarPendienteAmphx(db,data.id,p.codigo_barras);const {error:ce}=await db.rpc('registrar_compra',{p_producto_id:data.id,p_fecha:String(f.get('fecha')),p_precio_compra:compra,p_unidades:unidades,p_proveedor:String(f.get('proveedor')||'')});$('guardar').disabled=false;if(ce){estado('Producto creado, pero la compra falló. No lo vuelvas a crear; registra la compra desde la lista. Detalle: '+ce.message+(resultadoPendiente?' '+resultadoPendiente:''),true);await cargar();return}formulario.reset();for(const campo of formulario.querySelectorAll('input[name]'))campo.value='';actualizarEtiquetasRegistro();productoSeleccionadoRegistro=null;$('avisoProductoExistente').textContent='';$('comprarProductoExistente').classList.add('hidden');mostrarSugerenciasRegistro();actualizarCostoPrevio();mostrarExitoProductoNuevo();await cargar();estado('Producto y compra guardados correctamente. Formulario limpio para registrar otro producto.'+(resultadoPendiente?' '+resultadoPendiente:''))}catch(err){estado('No se pudo confirmar el registro: '+(err?.message||String(err))+'. Antes de intentar otra vez, pulsa Actualizar y comprueba si aparece el producto para evitar duplicados.',true)}finally{clearTimeout(avisoDemora);$('guardar').disabled=false}};
 prepararIndiceAlfabeticoCostos();
 $('ampVistaCostos').addEventListener('change',()=>{letraActivaCostos='';dibujar();});
 $('filtrarProveedorCostos').addEventListener('change',dibujar);$('filtrarCategoriaCostos').addEventListener('change',dibujar);$('filtrarMarcaCostos').addEventListener('change',dibujar);

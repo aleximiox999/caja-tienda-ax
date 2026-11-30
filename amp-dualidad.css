@@ -1,0 +1,39 @@
+
+/* AMPHX — dualidad de lectura: negro metalizado, blanco perla uniforme y plata cromada */
+:root{--amp-perla:#f7f5ef;--amp-plata:#bfc5cb;--amp-metal-base:#111214}
+html{color-scheme:dark}
+body{background:linear-gradient(145deg,#292c30 0%,#101113 44%,#202327 100%) fixed!important;color:var(--amp-perla)!important}
+body h1,body h2,body h3,body h4,body label,body p,body th,body td,body small,body output,
+body .muted,body .calculo,body .status,body .pill{color:var(--amp-perla)!important;text-shadow:none!important}
+body section,body .card,body .sheet-card{border-color:#7c848b!important}
+body input:not([type="checkbox"]):not([type="radio"]),body select,body textarea{
+ background:#17191b!important;color:var(--amp-perla)!important;-webkit-text-fill-color:var(--amp-perla)!important;
+ border:1px solid #8b9299!important;min-width:0;line-height:1.4;overflow:visible;text-overflow:clip;
+ padding-inline:12px!important;font-variant-numeric:tabular-nums
+}
+body input[type=number]{padding-right:26px!important}
+body table td,body table th,body .calculo,body output,body .num{font-variant-numeric:tabular-nums;letter-spacing:normal;text-overflow:clip}
+body .calculo,body output{overflow:visible;overflow-wrap:anywhere}
+body button,body a{font-variant-numeric:tabular-nums}
+body #ampPendientesZona{width:100%;max-width:100%;margin-top:10px}
+body #ampPendientesAbrir{width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;
+ background:linear-gradient(120deg,#3b4147 0%,#131518 42%,#30343a 100%)!important;
+ color:var(--amp-perla)!important;border:1px solid var(--amp-plata)!important;
+ border-radius:12px;padding:12px 10px;font-weight:850;letter-spacing:.015em;
+ box-shadow:inset 0 1px 0 #e3e7eb47,0 2px 7px #0008}
+body #ampPendientesPanel{margin-top:10px;background:linear-gradient(155deg,#25282c,#111315)!important;border:1px solid var(--amp-plata)!important}
+body #ampPendientesPanel .amp-pend-acciones{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+body #ampPendientesPanel .amp-pend-acciones button{flex:1;min-width:135px;white-space:normal}
+body #ampPendientesPanel .amp-pend-fotos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+body #ampPendientesPanel .amp-pend-fotos img{width:95px;height:95px;object-fit:contain;background:#101010;border:1px solid var(--amp-plata);border-radius:10px}
+body #ampPendientesPanel .amp-pend-item{padding:12px;border:1px solid #757e86;border-radius:10px;margin:12px 0;background:#202327}
+body #ampPendientesPanel .amp-pend-item strong{overflow-wrap:anywhere;display:block;color:var(--amp-perla)}
+body #ampPendientesPanel .amp-pend-item small{overflow-wrap:anywhere;display:block;margin:5px 0}
+body #ampPendientesPanel .amp-pend-item button{width:100%;margin-top:8px}
+body #ampPendientesPanel .amp-pend-status{color:var(--amp-perla);font-size:13px;overflow-wrap:anywhere}
+body #ampPendientesPanel #ampPendLector{width:100%;max-width:430px;margin:10px auto}
+body #ampPendientesPanel input[type=file]{display:none!important}
+@media(max-width:440px){body #ampPendientesAbrir{font-size:clamp(11px,3.1vw,15px)!important;padding-inline:7px!important}
+body #ampPendientesPanel .amp-pend-acciones{display:grid;grid-template-columns:1fr 1fr}
+body #ampPendientesPanel .amp-pend-acciones button{min-width:0;font-size:12px;padding:10px 6px}
+}

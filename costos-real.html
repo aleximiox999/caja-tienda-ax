@@ -2855,6 +2855,17 @@ body .sheet-card.amp-card-verde{border-left:5px solid #38a169!important}
 body .sheet-card.amp-card-amarillo{border-left:5px solid #c59a00!important}
 body .sheet-card.amp-card-rojo{border-left:5px solid #df5555!important}
 body ::selection{background:#c5e6cf!important;color:#111!important}
+/* Uniformar superficies y eliminar acabados metálicos residuales. */
+body *:not(svg):not(svg *):not(img):not(canvas):not(video){background-image:none!important;box-shadow:none!important;text-shadow:none!important}
+body :is(div,span,section,article,aside,main,header,footer,fieldset,dialog,details,summary,table,thead,tbody,tr,td,th,label,strong,output,button,a,input,select,textarea):not(.amp-marca-verde):not(.amp-marca-amarillo):not(.amp-marca-rojo){background-color:#fff!important}
+body :is(header,thead,th,.sheet-mobile-row>label,.sheet-provider-row>label,.sheet-card-title,.amp-cabecera-control,#ampAbrirEmpleadosCostos,#ampPendientesAbrir,#ampMargenPromedioPanel,.amp-promedio-margen,.pill,.amp-historial-badge){background:#107c41!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#0b6334!important}
+body :is(header,thead,th,.sheet-card-title,.amp-cabecera-control,#ampAbrirEmpleadosCostos,#ampPendientesAbrir,#ampMargenPromedioPanel,.amp-promedio-margen,.pill,.amp-historial-badge) *:not(svg):not(svg *){background-color:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+body header :is(button,a,.amp-cabecera-control){background:#107c41!important;color:#fff!important;border-color:#fff!important}
+body :is(.sheet-mobile-row,.sheet-provider-row,.amp-monto-campo,.amp-utilidad-recuadro,.amp-historial-trigger,.sheet-result,.sheet-input){background:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important}
+body :is(.sheet-mobile-row,.sheet-provider-row)>label{background:#107c41!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+body .amp-marcas-color button.amp-marca-verde{background:#38a169!important}
+body .amp-marcas-color button.amp-marca-amarillo{background:#f2cf42!important}
+body .amp-marcas-color button.amp-marca-rojo{background:#df5555!important}
 }
 </style>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">

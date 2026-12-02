@@ -3504,6 +3504,29 @@ html body main.wrap section#listado :is(
 ):not(svg):not(path){border-color:#A5AFB9!important;}
 /* Respetar la semaforizacion funcional verde, amarillo y rojo de los indicadores. */
 
+
+/* AMPHX ICONOS BLANCOS EN BOTONES OSCUROS 2026-12-02 */
+/* Acciones del lector, camara, lapiz, codigo de barras y basurero:
+   el color y el trazo de los pictogramas deben contrastar sobre fondo oscuro. */
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions :is(.sheet-tools,.amp-botones-etiquetas) button,
+html body main.wrap #ampFichaCodigoInternoControles .amp-botones-etiquetas button,
+html body main.wrap button.barcode-product{
+ background:#292C31!important;background-image:none!important;
+ border:1px solid #A5AFB9!important;
+ color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions :is(.sheet-tools,.amp-botones-etiquetas) button :is(svg,svg *,i,span),
+html body main.wrap #ampFichaCodigoInternoControles .amp-botones-etiquetas button :is(svg,svg *,i,span),
+html body main.wrap button.barcode-product :is(svg,svg *,i,span){
+ color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+ stroke:#FFFFFF!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions :is(.sheet-tools,.amp-botones-etiquetas) button svg [fill]:not([fill="none"]),
+html body main.wrap #ampFichaCodigoInternoControles .amp-botones-etiquetas button svg [fill]:not([fill="none"]),
+html body main.wrap button.barcode-product svg [fill]:not([fill="none"]){
+ fill:#FFFFFF!important;
+}
+
 </style>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">

@@ -1,0 +1,18 @@
+{
+  "name": "BUSCAR PRECIOS · TIENDA AMPHX",
+  "short_name": "BUSCAR",
+  "description": "Buscador rápido de productos y precios de Tienda AMPHX",
+  "start_url": "./buscar-precios.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#107c41",
+  "icons": [
+    {
+      "src": "./icono-buscar.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

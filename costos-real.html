@@ -5198,7 +5198,6 @@ function configurarEditorFila(p,compra,superficie,movil){
   if(movil){
    cell.dataset.ampCampo=clave;
    const lbl=document.createElement('label');lbl.textContent=titulo;
-   const colorTitulo='#C0C6CC';
    cell.append(lbl);
   }
   if(['compra','unidades','venta','proveedor'].includes(clave)){
@@ -5215,18 +5214,17 @@ function configurarEditorFila(p,compra,superficie,movil){
    // COSTOS es de solo lectura hasta que se pulse el lapicito y se elija qué editar.
    input.readOnly=true;input.tabIndex=-1;input.setAttribute('aria-readonly','true');
    input.dataset.ampCampo=clave;inputs[clave]=input;
-   // Las unidades y kilos mantienen texto blanco legible en el recuadro verde de COSTOS.
-   if(clave==='unidades'){
-   }
+
    // La moneda se presenta a la derecha sin afectar valores numericos ni guardado.
    if(clave==='compra'||clave==='venta'){
     const monto=document.createElement('span');monto.className='amp-monto-campo';
-    // La regla visual queda en el propio campo, para que estilos anteriores no la sobreescriban.
+
     const sufijo=document.createElement('span');sufijo.className='amp-monto-sufijo';
     sufijo.textContent='Bs';sufijo.setAttribute('aria-hidden','true');
     const ajustarAnchoMonto=()=>{
      const longitud=(input.value||'').length;
      const ancho=Math.max(3,Math.min(14,longitud+0.45))+'ch';
+     monto.style.setProperty('--amp-monto-ancho',ancho);
     };
     ajustarAnchoMonto();
     input.addEventListener('input',ajustarAnchoMonto);
@@ -5253,8 +5251,7 @@ function configurarEditorFila(p,compra,superficie,movil){
     const cifraMargen=document.createElement('strong');
     cifraMargen.className='amp-margen-valor';
     margen.append(cifraMargen,etiquetaMargen);
-    if(movil){
-    }
+
     derivados.margen=margen;
     derivados.margenValor=cifraMargen;
     if(movil){

@@ -3239,6 +3239,253 @@ html body main.wrap section#listado #tarjetas article.sheet-card > .sheet-mobile
 }
 /* No modifica color de alertas, proveedor, nombres ni botoneras. */
 </style>
+
+<style id="ampx-grafito-champan-20261202">
+/* TIENDA AMPHX: grafito metalizado satinado, marfil y champan.
+   Cambio SOLO visual: conserva datos, estructura de fichas, alertas y permisos.
+   Sin reflejos metalizados en letras ni fondos claros ilegibles. */
+:root{
+ --amp-noche:#0C0E11;
+ --amp-grafito:#1D2025;
+ --amp-grafito-profundo:#14161A;
+ --amp-marfil:#F4F1E9;
+ --amp-champan:#D8BF88;
+ --amp-champan-borde:#A98B55;
+ color-scheme:dark!important;
+}
+html body{
+ background:radial-gradient(ellipse at top,#292C32 0%,#121418 50%,#090A0C 100%) fixed!important;
+ background-color:#0C0E11!important;
+ color:#F4F1E9!important;
+ color-scheme:dark!important;
+}
+html body main.wrap,
+html body main.wrap>header,
+html body main.wrap>header .amp-cabecera-controles,
+html body main.wrap>header .amp-fila-cabecera,
+html body main.wrap>header .amp-empleados-cabecera,
+html body main.wrap>header #ampPendientesZona,
+html body main.wrap section#listado .listado-con-indice-costos,
+html body main.wrap section#listado .listado-contenido-costos,
+html body main.wrap section#listado #tarjetas{
+ background:transparent!important;background-image:none!important;
+ color:#F4F1E9!important;box-shadow:none!important;
+}
+html body main.wrap>section,
+html body main.wrap section#listado,
+html body main.wrap section#listado>.actions,
+html body main.wrap section#alertasInventario,
+html body main.wrap section#app{
+ background:linear-gradient(150deg,#23262B 0%,#181A1E 43%,#121417 100%)!important;
+ background-color:#181A1E!important;
+ border:1px solid #65583E!important;
+ color:#F4F1E9!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.17)!important;
+}
+html body main.wrap>header h1,
+html body main.wrap>header h1 *,
+html body main.wrap>header .amp-marca .muted,
+html body main.wrap>header .amp-marca :is(span,p,strong,small),
+html body main.wrap section#listado h2#tituloListadoCostos,
+html body main.wrap section#listado h2#tituloListadoCostos *,
+html body main.wrap :is(h1,h2,h3,h4,p,.muted,.sheet-message,.sheet-stock-note){
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ text-shadow:none!important;opacity:1!important;
+}
+html body main.wrap>header .amp-marca .muted{color:#D8BF88!important;-webkit-text-fill-color:#D8BF88!important;}
+/* Navegacion y acciones: fondo negro grafito, contorno champagne. */
+html body main.wrap>header .amp-cabecera-controles .amp-fila-cabecera .amp-cabecera-control,
+html body main.wrap>header .amp-cabecera-controles .amp-fila-cabecera>a[href].amp-cabecera-control,
+html body main.wrap>header .amp-cabecera-controles #estadoRolAMPHX,
+html body main.wrap>header #ampPendientesZona>button#ampPendientesAbrir,
+html body main.wrap>header #ampEmpleadosCabecera>button#ampAbrirEmpleadosCostos,
+html body main.wrap section#listado .actions button#recargar,
+html body main.wrap section#listado .actions button#ampBuscarCodigosBolivia {
+ background:linear-gradient(145deg,#303238 0%,#1B1D22 55%,#121418 100%)!important;
+ background-color:#202329!important;background-image:linear-gradient(145deg,#303238 0%,#1B1D22 55%,#121418 100%)!important;
+ border:2px solid #A98B55!important;box-shadow:none!important;
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ text-shadow:none!important;
+}
+html body main.wrap>header .amp-cabecera-controles .amp-fila-cabecera .amp-cabecera-control *,
+html body main.wrap>header #ampEmpleadosCabecera #ampAbrirEmpleadosCostos *,
+html body main.wrap>header .amp-cabecera-controles #estadoRolAMPHX,
+html body main.wrap>header .amp-cabecera-controles .amp-fila-cabecera .amp-control-icono svg {
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ stroke:currentColor!important;text-shadow:none!important;
+}
+/* Panel de margen: oscuro, cifras marfil y etiqueta champagne. */
+html body main.wrap>header div#ampMargenPromedioPanel.amp-promedio-margen{
+ background:linear-gradient(120deg,#282B31,#181A1F)!important;
+ background-color:#1D2025!important;
+ border:2px solid #A98B55!important;box-shadow:none!important;
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+}
+html body main.wrap>header div#ampMargenPromedioPanel.amp-promedio-margen *{
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;text-shadow:none!important;
+}
+html body main.wrap>header div#ampMargenPromedioPanel.amp-promedio-margen :is(.amp-promedio-margen-titulo,.amp-promedio-margen-subtitulo){
+ color:#D8BF88!important;-webkit-text-fill-color:#D8BF88!important;
+}
+/* Buscador, filtros y opciones: contraste legible en grafito. */
+html body main.wrap section#listado .actions,
+html body main.wrap section#listado .actions .busqueda-wrap,
+html body main.wrap section#listado .actions .filtro-proveedor-costos,
+html body main.wrap section#listado .actions .amp-filtro-vista-costos {
+ background:transparent!important;background-image:none!important;box-shadow:none!important;
+ color:#F4F1E9!important;
+}
+html body main.wrap section#listado .actions .busqueda-wrap input#buscar,
+html body main.wrap section#listado .actions .filtro-proveedor-costos select,
+html body main.wrap section#listado .actions .amp-filtro-vista-costos select,
+html body main.wrap section#listado .actions input:not([type="checkbox"]){
+ background:#17191D!important;background-image:none!important;
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ border:1px solid #A98B55!important;box-shadow:none!important;
+ color-scheme:dark!important;caret-color:#F4F1E9!important;
+}
+html body main.wrap section#listado .actions .busqueda-wrap input#buscar::placeholder{
+ color:#C6C6C6!important;-webkit-text-fill-color:#C6C6C6!important;opacity:1!important;
+}
+html body main.wrap section#listado .actions :is(label,span,strong,p),
+html body main.wrap section#listado .actions #resultadoBusqueda,
+html body main.wrap section#listado .actions #resultadoBusqueda * {
+ color:#D8BF88!important;-webkit-text-fill-color:#D8BF88!important;
+ text-shadow:none!important;opacity:1!important;
+}
+html body main.wrap section#listado .actions :is(select,select option),
+html body main.wrap section#listado .actions .filtro-proveedor-costos select option,
+html body main.wrap section#listado .actions .amp-filtro-vista-costos select option{
+ background:#17191D!important;color:#F4F1E9!important;
+ -webkit-text-fill-color:#F4F1E9!important;color-scheme:dark!important;
+}
+/* Tarjetas compactas: superficie metalizada NEGRA, sin verde de fondo. */
+html body main.wrap section#listado #tarjetas article.sheet-card,
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-verde,
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-amarillo,
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-rojo{
+ background:linear-gradient(150deg,#2D3035 0%,#1A1C20 45%,#121417 100%)!important;
+ background-color:#1A1C20!important;
+ border:1px solid #6C5A3A!important;border-left:7px solid #A98B55!important;
+ border-radius:14px!important;box-shadow:0 3px 13px rgba(0,0,0,.3)!important;
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ padding:10px!important;gap:8px!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-verde{border-left-color:#3B9E6A!important;}
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-amarillo{border-left-color:#D1A334!important;}
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-rojo{border-left-color:#C45A5F!important;}
+/* Titulo en marfil sobre grafito, con una sola linea dorada a la izquierda. */
+html body main.wrap section#listado #tarjetas article.sheet-card h3.sheet-card-title,
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-verde h3.sheet-card-title,
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-amarillo h3.sheet-card-title,
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-rojo h3.sheet-card-title {
+ display:block!important;
+ background:linear-gradient(105deg,#303338,#1E2125)!important;
+ background-color:#25282C!important;
+ border:1px solid #8C7549!important;border-left:4px solid #D8BF88!important;
+ border-radius:9px!important;
+ padding:9px 10px!important;
+ box-shadow:none!important;
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ font-size:clamp(14px,2vw,16px)!important;line-height:1.32!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card h3.sheet-card-title button.nombre-con-foto,
+html body main.wrap section#listado #tarjetas article.sheet-card h3.sheet-card-title button.nombre-con-foto:is(:hover,:focus,:active),
+html body main.wrap section#listado #tarjetas article.sheet-card h3.sheet-card-title :is(strong,span) {
+ background:transparent!important;background-image:none!important;
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ text-shadow:none!important;box-shadow:none!important;text-decoration:none!important;
+}
+/* Datos secundarios: informacion en gris marfil, no negro sobre negro. */
+html body main.wrap section#listado #tarjetas article.sheet-card>.sheet-card-details,
+html body main.wrap section#listado #tarjetas article.sheet-card>.muted,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-stock-note,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-card-details *,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-stock-note * {
+ color:#D7D6D2!important;-webkit-text-fill-color:#D7D6D2!important;
+ background:transparent!important;background-image:none!important;
+ text-shadow:none!important;
+}
+/* Seis recuadros: negro grafito mate, cifras blancas centradas y contorno champan. */
+html body main.wrap section#listado #tarjetas article.sheet-card>.sheet-mobile-row:not(.sheet-provider-row){
+ background:linear-gradient(140deg,#27292E,#17191C)!important;
+ background-color:#1D2025!important;
+ border:1px solid #8C7549!important;border-radius:10px!important;
+ box-shadow:none!important;min-width:0!important;gap:5px!important;
+ padding:8px 7px!important;color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ color-scheme:dark!important;min-height:0!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card>.sheet-mobile-row:not(.sheet-provider-row)>label{
+ color:#D8BF88!important;-webkit-text-fill-color:#D8BF88!important;
+ background:transparent!important;background-image:none!important;
+ font-size:11px!important;line-height:1.3!important;
+ min-height:0!important;white-space:normal!important;text-align:center!important;
+ overflow:visible!important;text-shadow:none!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card>.sheet-mobile-row:not(.sheet-provider-row)
+ :is(input.sheet-input,.sheet-result,.amp-monto-campo,.amp-utilidad-recuadro,.amp-historial-trigger,.amp-margen-porcentaje,.amp-margen-valor,.amp-margen-etiqueta,output,.amp-monto-sufijo,strong,small,span) {
+ color:#F9F8F5!important;-webkit-text-fill-color:#F9F8F5!important;
+ text-shadow:none!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card>.sheet-mobile-row:not(.sheet-provider-row)
+>:is(.amp-monto-campo,.amp-utilidad-recuadro,.amp-historial-trigger,.sheet-result,input.sheet-input){
+ background:#17191D!important;background-image:none!important;
+ border:1px solid #A98B55!important;
+ border-radius:8px!important;
+ box-shadow:none!important;
+ color:#F9F8F5!important;-webkit-text-fill-color:#F9F8F5!important;
+ min-height:46px!important;padding:6px!important;
+ text-align:center!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card>.sheet-mobile-row:not(.sheet-provider-row)
+> .amp-monto-campo>input.sheet-input{
+ background:transparent!important;background-image:none!important;border:0!important;
+ color:#F9F8F5!important;-webkit-text-fill-color:#F9F8F5!important;
+ box-shadow:none!important;
+ text-align:right!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card>.sheet-mobile-row:not(.sheet-provider-row)
+ .amp-utilidad-recuadro :is(.sheet-result,.amp-margen-porcentaje,.amp-margen-valor,.amp-margen-etiqueta),
+html body main.wrap section#listado #tarjetas article.sheet-card>.sheet-mobile-row:not(.sheet-provider-row)
+ .amp-historial-trigger :is(.sheet-result,.amp-historial-badge){
+ background:transparent!important;background-image:none!important;box-shadow:none!important;
+ border:0!important;
+ color:#F9F8F5!important;-webkit-text-fill-color:#F9F8F5!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card>.sheet-mobile-row.sheet-provider-row{
+ background:#17191D!important;background-image:none!important;
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ border:1px solid #8C7549!important;box-shadow:none!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card>.sheet-mobile-row.sheet-provider-row :is(label,input.sheet-input){
+ background:transparent!important;background-image:none!important;
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ border-color:#8C7549!important;box-shadow:none!important;
+}
+/* Alfabeto, bordes internos y utilidades: coherencia de color. */
+html body main.wrap section#listado .indice-alfabetico-costos button{
+ background:#25282D!important;background-image:none!important;
+ border:1px solid #8C7549!important;
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ box-shadow:none!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions .sheet-tools,
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions .amp-botones-etiquetas{
+ background:transparent!important;background-image:none!important;box-shadow:none!important;
+ color:#F4F1E9!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions button:not(:disabled){
+ background:#292C31!important;background-image:none!important;
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ border:1px solid #8C7549!important;box-shadow:none!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions :is(button,span,strong,small,svg){
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+ text-shadow:none!important;stroke:currentColor!important;
+}
+/* No cambiar marcas de advertencia ni logotipo. */
+</style>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">
   <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
@@ -4525,7 +4772,7 @@ function configurarEditorFila(p,compra,superficie,movil){
   if(movil){
    cell.dataset.ampCampo=clave;
    const lbl=document.createElement('label');lbl.textContent=titulo;
-   const colorTitulo=clave==='proveedor'?'#111111':'#FFFFFF';
+   const colorTitulo='#D8BF88';
    lbl.style.setProperty('color',colorTitulo,'important');
    lbl.style.setProperty('-webkit-text-fill-color',colorTitulo,'important');
    lbl.style.setProperty('text-shadow','none','important');
@@ -4563,7 +4810,7 @@ function configurarEditorFila(p,compra,superficie,movil){
     input.style.setProperty('opacity','1','important');
     input.style.setProperty('background','transparent','important');
     input.style.setProperty('text-align','center','important');
-    input.style.setProperty('border','1px solid rgba(255,255,255,.8)','important');
+    input.style.setProperty('border','1px solid #A98B55','important');
     input.style.setProperty('border-radius','10px','important');
     input.style.setProperty('box-shadow','none','important');
     input.style.setProperty('width','100%','important');
@@ -4573,7 +4820,7 @@ function configurarEditorFila(p,compra,superficie,movil){
    if(clave==='compra'||clave==='venta'){
     const monto=document.createElement('span');monto.className='amp-monto-campo';
     // La regla visual queda en el propio campo, para que estilos anteriores no la sobreescriban.
-    monto.style.cssText='display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:54px!important;padding:7px 10px!important;box-sizing:border-box!important;border:1px solid rgba(255,255,255,.8)!important;border-radius:10px!important;background:transparent!important;overflow:hidden!important';
+    monto.style.cssText='display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:54px!important;padding:7px 10px!important;box-sizing:border-box!important;border:1px solid #A98B55!important;border-radius:10px!important;background:transparent!important;overflow:hidden!important';
     input.style.cssText='display:inline-block!important;flex:0 1 auto!important;min-width:0!important;max-width:calc(100% - 28px)!important;height:32px!important;min-height:32px!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;background-image:none!important;text-align:right!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;caret-color:#FFFFFF!important;appearance:textfield!important';
     const sufijo=document.createElement('span');sufijo.className='amp-monto-sufijo';
     sufijo.textContent='Bs';sufijo.setAttribute('aria-hidden','true');

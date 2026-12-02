@@ -2871,7 +2871,33 @@ body #listado>.actions button,body #listado .indice-alfabetico-costos button,bod
 body #listado .sheet-card :is(.amp-monto-campo,.sheet-input,.sheet-result,.amp-utilidad-recuadro)::before,body #listado .sheet-card :is(.amp-monto-campo,.sheet-input,.sheet-result,.amp-utilidad-recuadro)::after{background-image:none!important;box-shadow:none!important}
 }
 </style>
-</head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
+<style id="ampx-costos-cabecera-blanca-20261201">
+/* Ajuste final: la cabecera es blanca; verde Excel solo acentos. */
+html body main.wrap>header,
+html body main.wrap>header :is(.amp-marca,.amp-cabecera-controles,.amp-fila-cabecera,.amp-empleados-cabecera),
+html body main.wrap>header :is(.amp-marca-icono,.amp-marca-icono svg){
+ background:#fff!important;background-color:#fff!important;background-image:none!important;
+ color:#111!important;-webkit-text-fill-color:#111!important;
+ border-color:#107c41!important;box-shadow:none!important;text-shadow:none!important;
+}
+html body main.wrap>header :is(h1,h2,h3,p,span,strong,small,.muted,.amp-promedio-margen-titulo,.amp-promedio-margen-valor,.amp-promedio-margen-detalle){
+ color:#111!important;-webkit-text-fill-color:#111!important;text-shadow:none!important;
+}
+html body main.wrap>header :is(button,a,.amp-cabecera-control,#ampAbrirEmpleadosCostos,#ampPendientesAbrir,#ampMargenPromedioPanel),
+html body #ampPendientesAbrir,
+html body #ampAbrirEmpleadosCostos{
+ background:#fff!important;background-image:none!important;color:#111!important;
+ -webkit-text-fill-color:#111!important;border:1px solid #107c41!important;box-shadow:none!important;
+}
+html body main.wrap>header :is(button,a,.amp-cabecera-control,#ampAbrirEmpleadosCostos,#ampMargenPromedioPanel) :is(span,strong,small,svg),
+html body #ampPendientesAbrir :is(span,strong,small,svg){
+ color:#111!important;-webkit-text-fill-color:#111!important;stroke:currentColor!important;
+}
+html body main.wrap>header .amp-marca-icono svg{stroke:#107c41!important;fill:none!important}
+html body main.wrap>header #ampMargenPromedioPanel,
+html body main.wrap>header .amp-promedio-margen{background:#e6f3e9!important}
+html body main.wrap>header .amp-promedio-margen-valor{color:#111!important;-webkit-text-fill-color:#111!important}
+</style></head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">
   <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
   <a class="amp-cabecera-control amp-modulo-nuevo" href="./historial-ventas.html">HISTORIAL DE VENTAS</a>

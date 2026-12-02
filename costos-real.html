@@ -3485,6 +3485,25 @@ html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions 
  text-shadow:none!important;stroke:currentColor!important;
 }
 /* No cambiar marcas de advertencia ni logotipo. */
+
+/* AMPHX UNIFICACION BORDES PLATA TITANIO 2026-12-02 */
+/* Uniformar bordes verdes y de otros tonos con el mismo plata titanio del campo PRECIO DE COMPRA.
+   Mantener fondos, tipografía, orden de fichas e indicadores de stock. */
+html body main.wrap :is(
+  header, nav, .actions, .sheet-card, .sheet-mobile-row,
+  .sheet-provider-row, .sheet-input, .sheet-result,
+  .amp-monto-campo, .amp-utilidad-recuadro, .amp-historial-trigger,
+  .amp-campo-titanio, .amp-margen-porcentaje, .amp-margen-valor,
+  .amp-margen-etiqueta, .amp-marca, .amp-botones-etiquetas,
+  button, input, select, textarea, article, .card, .panel,
+  .filtro, .chip, .pill, .badge, .metric, .stat
+){border-color:#A5AFB9!important;}
+html body main.wrap section#listado :is(
+  #tarjetas, #tarjetas article.sheet-card, #tarjetas article.sheet-card *,
+  table, table th, table td, .sheet-actions, .sheet-actions *
+):not(svg):not(path){border-color:#A5AFB9!important;}
+/* Respetar la semaforizacion funcional verde, amarillo y rojo de los indicadores. */
+
 </style>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">

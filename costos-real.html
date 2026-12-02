@@ -3557,6 +3557,49 @@ html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions 
  box-shadow:0 0 0 2px #A5AFB9!important;
 }
 
+
+/* AMPHX REGRESO PALETA ORIGINAL NEGRO METALIZADO 2026-12-02 */
+/* Restauración solo visual: negro metalizado, blanco legible y bordes plata.
+   Evitar verde residual y recuadros blancos; conservar 3 marcadores de estado. */
+html body main.wrap section#listado #tarjetas article.sheet-card,
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-verde,
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-amarillo,
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-rojo{
+ background:linear-gradient(140deg,#3A3F46 0%,#20242A 20%,#0C0E11 53%,#282D33 85%,#101215 100%)!important;
+ border:1px solid #A5AFB9!important;border-left:6px solid #A5AFB9!important;
+ box-shadow:0 4px 14px #0006!important;color:#F4F1E9!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card :is(
+ .sheet-card-title,.sheet-mobile-row,.sheet-provider-row,.sheet-actions,.sheet-tools,
+ .amp-card-status-row,.amp-botones-etiquetas,.amp-utilidad-recuadro,
+ .amp-monto-campo,.sheet-result,.amp-historial-trigger
+){
+ border-color:#A5AFB9!important;
+}
+/* Asegurar fondo oscuro del valor UTILIDAD TOTAL y de los seis campos. */
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row :is(
+ input.sheet-input,output.sheet-result,.sheet-result,
+ .amp-utilidad-recuadro,.amp-monto-campo,.amp-historial-trigger
+){
+ background:#171A1E!important;background-image:none!important;
+ border-color:#A5AFB9!important;color:#FFFFFF!important;
+ -webkit-text-fill-color:#FFFFFF!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row .amp-utilidad-recuadro :is(output,.sheet-result,span,strong,small){
+ background:transparent!important;background-image:none!important;
+ color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-mobile-row :is(label,.amp-margen-etiqueta){
+ color:#F4F1E9!important;-webkit-text-fill-color:#F4F1E9!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions :is(button,.sheet-tools button,.amp-botones-etiquetas button){
+ border-color:#A5AFB9!important;
+}
+/* Los marcadores verde, amarillo y rojo siguen siendo identificadores funcionales. */
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions .amp-marcas-color button.amp-marca-verde{background:#00843D!important;}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions .amp-marcas-color button.amp-marca-amarillo{background:#F3D35D!important;}
+html body main.wrap section#listado #tarjetas article.sheet-card .sheet-actions .amp-marcas-color button.amp-marca-rojo{background:#D9424F!important;}
+
 </style>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">

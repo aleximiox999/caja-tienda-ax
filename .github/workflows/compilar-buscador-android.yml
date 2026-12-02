@@ -1,0 +1,45 @@
+name: Compilar APK BUSCAR AMPHX
+on:
+  push:
+    branches: [desarrollo-tienda-amphx]
+    paths:
+      - 'android-buscador/**'
+      - '.github/workflows/compilar-buscador-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener codigo
+        uses: actions/checkout@v4
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Android API 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Compilar instalador
+        run: gradle -p android-buscador :app:assembleDebug --no-daemon
+      - name: Publicar instalador directo
+        run: |
+          mkdir -p descargas
+          cp android-buscador/app/build/outputs/apk/debug/app-debug.apk descargas/AMPHX-Buscar-Android.apk
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add descargas/AMPHX-Buscar-Android.apk
+          git commit -m "Publicar APK widget BUSCAR AMPHX" || true
+          git push
+      - name: Guardar instalador en Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: AMPHX-Buscar-Android
+          path: descargas/AMPHX-Buscar-Android.apk

@@ -3074,6 +3074,98 @@ html body main.wrap section#listado #tarjetas article.sheet-card h3.sheet-card-t
 }
 /* Los precios, campos y demas rotulos se mantienen blanco con negro. */
 </style>
+
+<style id="ampx-campos-y-bordes-oriente-20261202">
+/* AMPHX - seccion COSTOS - 2026-12-02.
+   Recuadros de los seis valores: verde Oriente Petrolero con texto blanco.
+   El proveedor y la botonera conservan sus propios tratamientos legibles.
+   Los contornos de navegacion y fichas son mas gruesos sin efecto metalizado. */
+html body main.wrap section#listado #tarjetas article.sheet-card > .sheet-mobile-row:not(.sheet-provider-row){
+  background:#00843D!important;
+  background-color:#00843D!important;
+  background-image:none!important;
+  border:3px solid #00843D!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+  color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;
+  text-shadow:none!important;
+  color-scheme:dark!important;
+  padding:9px 10px!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card > .sheet-mobile-row:not(.sheet-provider-row)
+:is(label,span,strong,small,output,input.sheet-input,.sheet-result,.amp-margen-valor,.amp-monto-sufijo,.amp-margen-etiqueta){
+  color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card > .sheet-mobile-row:not(.sheet-provider-row)
+:is(.amp-monto-campo,.amp-utilidad-recuadro,.amp-historial-trigger,.amp-margen-porcentaje,input.sheet-input,output,.sheet-result){
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;
+  text-shadow:none!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card > .sheet-mobile-row:not(.sheet-provider-row) input.sheet-input{
+  caret-color:#FFFFFF!important;
+  color-scheme:dark!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card > .sheet-mobile-row:not(.sheet-provider-row) .amp-historial-trigger{
+  border-color:#FFFFFF!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card > .sheet-mobile-row.sheet-provider-row{
+  background:#FFFFFF!important;
+  background-image:none!important;
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+  border:3px solid #00843D!important;
+  box-shadow:none!important;
+}
+/* Titulos, contorno de las fichas y navegacion en ambas pantallas. */
+html body main.wrap section#listado #tarjetas article.sheet-card{
+  border:2px solid #00843D!important;
+  border-left-width:9px!important;
+  box-shadow:none!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-verde{
+  border-left:9px solid #00843D!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-amarillo{
+  border-left:9px solid #d5a900!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card.amp-card-rojo{
+  border-left:9px solid #db5461!important;
+}
+html body main.wrap section#listado #tarjetas article.sheet-card h3.sheet-card-title{
+  border-width:3px!important;
+  border-color:#00843D!important;
+}
+html body main.wrap>header .amp-cabecera-controles .amp-fila-cabecera .amp-cabecera-control,
+html body main.wrap>header #ampPendientesZona > button#ampPendientesAbrir,
+html body main.wrap>header #ampEmpleadosCabecera > button#ampAbrirEmpleadosCostos,
+html body main.wrap>header div#ampMargenPromedioPanel.amp-promedio-margen{
+  border-width:3px!important;
+  border-style:solid!important;
+  border-color:#00843D!important;
+  box-shadow:none!important;
+}
+html body main.wrap section#listado,
+html body main.wrap section#listado>.actions{
+  border-width:3px!important;
+  border-style:solid!important;
+  border-color:#00843D!important;
+}
+html body main.wrap section#listado .actions :is(input#buscar,select,button#recargar,button#ampBuscarCodigosBolivia){
+  border-width:3px!important;
+  border-style:solid!important;
+  border-color:#00843D!important;
+  box-shadow:none!important;
+}
+</style>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">
   <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
@@ -4358,8 +4450,9 @@ function configurarEditorFila(p,compra,superficie,movil){
  function incluirCampo(clave,titulo){
   const cell=document.createElement(movil?'div':'td');if(movil)cell.className='sheet-mobile-row'+(clave==='proveedor'?' sheet-provider-row':'');
   if(movil){
+   cell.dataset.ampCampo=clave;
    const lbl=document.createElement('label');lbl.textContent=titulo;
-   const colorTitulo='#111111';
+   const colorTitulo=clave==='proveedor'?'#111111':'#FFFFFF';
    lbl.style.setProperty('color',colorTitulo,'important');
    lbl.style.setProperty('-webkit-text-fill-color',colorTitulo,'important');
    lbl.style.setProperty('text-shadow','none','important');
@@ -4379,24 +4472,24 @@ function configurarEditorFila(p,compra,superficie,movil){
    // COSTOS es de solo lectura hasta que se pulse el lapicito y se elija qué editar.
    input.readOnly=true;input.tabIndex=-1;input.setAttribute('aria-readonly','true');
    input.dataset.ampCampo=clave;inputs[clave]=input;
-   // Cantidades: negro sobre el mismo fondo plateado, incluso en solo lectura.
+   // Las unidades y kilos mantienen texto blanco legible en el recuadro verde de COSTOS.
    if(clave==='unidades'){
-    input.style.setProperty('color','#000000','important');
-    input.style.setProperty('-webkit-text-fill-color','#000000','important');
-    input.style.setProperty('caret-color','#000000','important');
+    input.style.setProperty('color','#FFFFFF','important');
+    input.style.setProperty('-webkit-text-fill-color','#FFFFFF','important');
+    input.style.setProperty('caret-color','#FFFFFF','important');
     input.style.setProperty('text-shadow','none','important');
     input.style.setProperty('opacity','1','important');
-    input.style.setProperty('background','#ffffff','important');
+    input.style.setProperty('background','transparent','important');
    }
    // La moneda se presenta a la derecha sin afectar valores numericos ni guardado.
    if(clave==='compra'||clave==='venta'){
     const monto=document.createElement('span');monto.className='amp-monto-campo';
     // La regla visual queda en el propio campo, para que estilos anteriores no la sobreescriban.
-    monto.style.cssText='display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:54px!important;padding:7px 10px!important;box-sizing:border-box!important;border:1px solid #a9a095!important;border-radius:12px!important;background:#ffffff!important;overflow:hidden!important';
-    input.style.cssText='display:inline-block!important;flex:0 1 auto!important;min-width:0!important;max-width:calc(100% - 28px)!important;height:32px!important;min-height:32px!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;background-image:none!important;text-align:left!important;color:#171717!important;-webkit-text-fill-color:#171717!important;appearance:textfield!important';
+    monto.style.cssText='display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:54px!important;padding:7px 10px!important;box-sizing:border-box!important;border:2px solid #00843D!important;border-radius:12px!important;background:#00843D!important;overflow:hidden!important';
+    input.style.cssText='display:inline-block!important;flex:0 1 auto!important;min-width:0!important;max-width:calc(100% - 28px)!important;height:32px!important;min-height:32px!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;background-image:none!important;text-align:left!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;caret-color:#FFFFFF!important;appearance:textfield!important';
     const sufijo=document.createElement('span');sufijo.className='amp-monto-sufijo';
     sufijo.textContent='Bs';sufijo.setAttribute('aria-hidden','true');
-    sufijo.style.cssText='display:inline-block!important;position:static!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:16px!important;font-weight:850!important;line-height:1.1!important;color:#171717!important;-webkit-text-fill-color:#171717!important';
+    sufijo.style.cssText='display:inline-block!important;position:static!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:16px!important;font-weight:850!important;line-height:1.1!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important';
     const ajustarAnchoMonto=()=>{
      const longitud=(input.value||'').length;
      const ancho=Math.max(3,Math.min(14,longitud+0.45))+'ch';
@@ -4430,8 +4523,8 @@ function configurarEditorFila(p,compra,superficie,movil){
     margen.append(cifraMargen,etiquetaMargen);
     if(movil){
      margen.style.cssText='display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:3px!important;flex-wrap:nowrap!important;width:100%!important;min-width:0!important;max-width:100%!important;margin-top:8px!important;padding:0!important;border:0!important;white-space:normal!important;overflow:visible!important';
-     cifraMargen.style.cssText='display:block!important;order:1!important;font-weight:850!important;line-height:1.2!important;white-space:nowrap!important;color:#171717!important;-webkit-text-fill-color:#171717!important';
-     etiquetaMargen.style.cssText='display:block!important;order:2!important;font-size:10px!important;font-weight:800!important;line-height:1.1!important;white-space:nowrap!important;color:#38342f!important;-webkit-text-fill-color:#38342f!important';
+     cifraMargen.style.cssText='display:block!important;order:1!important;font-weight:850!important;line-height:1.2!important;white-space:nowrap!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important';
+     etiquetaMargen.style.cssText='display:block!important;order:2!important;font-size:10px!important;font-weight:800!important;line-height:1.1!important;white-space:nowrap!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important';
     }
     derivados.margen=margen;
     derivados.margenValor=cifraMargen;

@@ -1597,7 +1597,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* Logo personal de AMPHX: mantener presionado 1 segundo para ampliarlo.
    Zoom táctil y con ratón; el fondo de la pantalla cierra el visor. */
-.wrap>header .amp-marca-icono{cursor:zoom-in;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.wrap>header .amp-marca-icono{cursor:zoom-in;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .wrap>header .amp-marca-icono:focus-visible{outline:2px solid #fff!important;outline-offset:3px}
 #ampLogoDialog{
  box-sizing:border-box!important;position:fixed!important;inset:0!important;
@@ -4111,7 +4111,7 @@ html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampMargenPromedi
 }
 }
 </style>
-</head><body><main class="wrap"><header id="ampCabeceraCostos"><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
+</head><body><main class="wrap"><header id="ampCabeceraCostos"><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">
   <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
   <a class="amp-cabecera-control amp-modulo-nuevo" href="./historial-ventas.html">HISTORIAL DE VENTAS</a>
@@ -6949,13 +6949,14 @@ if(location.hash.includes('type=recovery')){recuperando=true;mostrar(false);$('l
  const imagen=document.getElementById('ampLogoImagen');
  const escena=document.getElementById('ampLogoEscena');
  if(!emblema||!dialog||!imagen||!escena)return;
- let pressTimer=null,pressStart=null,openedFromPress=false;
+ let pressTimer=null,pressStart=null,openedFromPress=false,lastTap=null;
  let zoom=1,offsetX=0,offsetY=0,gesture=null;
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  function pintar(){imagen.style.transform='translate('+offsetX+'px,'+offsetY+'px) scale('+zoom+')';escena.style.cursor=zoom>1?'grab':'zoom-in'}
  function reset(){zoom=1;offsetX=0;offsetY=0;gesture=null;pintar()}
  function abrir(){
   if(dialog.open)return;
+  lastTap=null;
   const bg=getComputedStyle(emblema).backgroundImage;
   const match=bg.match(/url\(["']?(data:image\/[^"')]+)["']?\)/i);
   if(!match)return;
@@ -6964,15 +6965,24 @@ if(location.hash.includes('type=recovery')){recuperando=true;mostrar(false);$('l
  }
  function cancelarPress(){if(pressTimer!==null)clearTimeout(pressTimer);pressTimer=null;pressStart=null}
  emblema.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0)){lastTap=null;cancelarPress();return;}
   cancelarPress();openedFromPress=false;
-  pressStart={x:e.clientX,y:e.clientY};
+  pressStart={x:e.clientX,y:e.clientY,time:performance.now(),id:e.pointerId};
   pressTimer=setTimeout(()=>{pressTimer=null;pressStart=null;abrir()},1000);
  });
  emblema.addEventListener('pointermove',e=>{
-  if(pressStart&&Math.hypot(e.clientX-pressStart.x,e.clientY-pressStart.y)>12)cancelarPress();
+  if(pressStart&&Math.hypot(e.clientX-pressStart.x,e.clientY-pressStart.y)>12){lastTap=null;cancelarPress()}
  });
- ['pointerup','pointercancel','pointerleave'].forEach(event=>emblema.addEventListener(event,cancelarPress));
+ emblema.addEventListener('pointerup',e=>{
+  const start=pressStart;cancelarPress();
+  if(e.pointerType==='mouse'||!e.isPrimary||!start||start.id!==e.pointerId||dialog.open)return;
+  const now=performance.now();
+  if(now-start.time>350||Math.hypot(e.clientX-start.x,e.clientY-start.y)>12){lastTap=null;return;}
+  if(lastTap&&now-lastTap.time<=450&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<=24){lastTap=null;abrir();}
+  else lastTap={time:now,x:e.clientX,y:e.clientY};
+ });
+ ['pointercancel','pointerleave'].forEach(event=>emblema.addEventListener(event,()=>{if(pressStart)lastTap=null;cancelarPress()}));
+ emblema.addEventListener('dblclick',e=>{e.preventDefault();cancelarPress();abrir()});
  emblema.addEventListener('contextmenu',e=>e.preventDefault());
  emblema.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrir()}});
  function cerrar(){if(dialog.open)dialog.close();reset()}
@@ -7002,6 +7012,6 @@ if(location.hash.includes('type=recovery')){recuperando=true;mostrar(false);$('l
   }
  },{passive:false});
  escena.addEventListener('touchend',()=>{gesture=null},{passive:false});
- dialog.addEventListener('close',()=>{imagen.removeAttribute('src');reset();openedFromPress=false});
+ dialog.addEventListener('close',()=>{imagen.removeAttribute('src');reset();openedFromPress=false;lastTap=null});
 })();
 </script></body></html>

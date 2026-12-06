@@ -4006,7 +4006,65 @@ html body main.wrap section#listado#listado #tarjetas#tarjetas article.sheet-car
 html body main.wrap section#listado#listado #tarjetas#tarjetas article.sheet-card .sheet-actions .amp-botones-etiquetas>button:is(.amp-etiqueta-generar,.amp-etiqueta-word){background:#fff!important;background-color:#fff!important;background-image:none!important;color:#171917!important;-webkit-text-fill-color:#171917!important;border:1px solid #C5B291!important;border-radius:8px!important;box-shadow:none!important}
 html body main.wrap section#listado#listado #tarjetas#tarjetas article.sheet-card .sheet-actions .amp-botones-etiquetas>button:is(.amp-etiqueta-generar,.amp-etiqueta-word):disabled{opacity:.55!important}
 </style>
-</head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
+<style id="ampx-cabecera-cuaderno-20261206">
+/* Orden solicitado en el dibujo. Solo cabecera móvil; no cambia la lógica. */
+#ampCabeceraCostos .amp-config-etiqueta{display:none!important}
+@media(max-width:760px){
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos{
+ display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important;
+ grid-template-rows:none!important;grid-auto-flow:row!important;
+ align-items:stretch!important;justify-items:stretch!important;gap:8px!important;
+}
+#ampCabeceraCostos#ampCabeceraCostos .amp-cabecera-controles,
+#ampCabeceraCostos#ampCabeceraCostos .amp-fila-cabecera{display:contents!important}
+#ampCabeceraCostos#ampCabeceraCostos>.amp-marca,
+#ampCabeceraCostos#ampCabeceraCostos .amp-cabecera-control:not(.hidden),
+#ampCabeceraCostos#ampCabeceraCostos>#ampEmpleadosCabecera:not(.hidden),
+#ampCabeceraCostos#ampCabeceraCostos>#ampMargenPromedioPanel:not(.hidden),
+#ampCabeceraCostos#ampCabeceraCostos>#ampPendientesZona:not(.hidden){
+ box-sizing:border-box!important;grid-row:auto!important;grid-column:1/-1!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ margin:0!important;align-self:stretch!important;justify-self:stretch!important;
+}
+#ampCabeceraCostos#ampCabeceraCostos>.amp-marca{order:0!important;display:flex!important;flex-wrap:nowrap!important}
+#ampCabeceraCostos#ampCabeceraCostos>.amp-marca .muted{display:none!important}
+#ampCabeceraCostos#ampCabeceraCostos>.amp-marca h1{font-size:clamp(15px,4.2vw,22px)!important;line-height:1.2!important;white-space:normal!important}
+#ampCabeceraCostos#ampCabeceraCostos .amp-cabecera-control:not(.hidden),
+#ampCabeceraCostos#ampCabeceraCostos #ampAbrirEmpleadosCostos{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:42px!important;height:auto!important;max-height:none!important;
+ padding:9px 8px!important;text-align:center!important;line-height:1.25!important;
+ font-size:13px!important;white-space:normal!important;overflow-wrap:normal!important;
+}
+#ampCabeceraCostos#ampCabeceraCostos #estadoRolAMPHX{order:1!important}
+#ampCabeceraCostos#ampCabeceraCostos #configCuentaAMPHX{order:2!important;grid-column:1!important}
+#ampCabeceraCostos#ampCabeceraCostos #salir{order:3!important;grid-column:2!important}
+#ampCabeceraCostos#ampCabeceraCostos #configCuentaAMPHX .amp-config-icono,
+#ampCabeceraCostos#ampCabeceraCostos #salir svg{display:none!important}
+#ampCabeceraCostos#ampCabeceraCostos #configCuentaAMPHX .amp-config-etiqueta,
+#ampCabeceraCostos#ampCabeceraCostos #salir .amp-salir-etiqueta{display:inline!important;font-size:13px!important;line-height:1.25!important}
+#ampCabeceraCostos#ampCabeceraCostos>#ampEmpleadosCabecera{order:4!important;padding:0!important}
+#ampCabeceraCostos#ampCabeceraCostos #ampAbrirEmpleadosCostos{width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+#ampCabeceraCostos#ampCabeceraCostos a[href="./contactos.html"]{order:5!important}
+#ampCabeceraCostos#ampCabeceraCostos a[href="./comparador-precios.html"]{order:6!important}
+#ampCabeceraCostos#ampCabeceraCostos a[href="./historial-ventas.html"]{order:7!important}
+#ampCabeceraCostos#ampCabeceraCostos a[href="./caja-real.html"]{order:8!important}
+#ampCabeceraCostos#ampCabeceraCostos>#ampMargenPromedioPanel:not(.hidden){
+ order:9!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ gap:4px!important;padding:12px!important;
+}
+#ampCabeceraCostos#ampCabeceraCostos #ampMargenPromedioPanel .amp-promedio-margen-texto{display:contents!important}
+#ampCabeceraCostos#ampCabeceraCostos #ampMargenPromedioPanel .amp-promedio-margen-titulo{order:0!important;display:block!important}
+#ampCabeceraCostos#ampCabeceraCostos #ampMargenPromedioPanel .amp-promedio-margen-subtitulo{order:1!important;display:block!important}
+#ampCabeceraCostos#ampCabeceraCostos #ampMargenPromedioPanel .amp-promedio-margen-valor{order:2!important;display:block!important}
+#ampCabeceraCostos#ampCabeceraCostos #ampMargenPromedioPanel :is(.amp-promedio-margen-detalle,.amp-promedio-margen-nota){display:none!important}
+#ampCabeceraCostos#ampCabeceraCostos>#ampPendientesZona{order:10!important}
+#ampCabeceraCostos#ampCabeceraCostos #ampPendientesAbrir{width:100%!important;max-width:100%!important}
+#ampCabeceraCostos#ampCabeceraCostos :is(.amp-cabecera-control,#ampEmpleadosCabecera,#ampMargenPromedioPanel,#ampPendientesZona).hidden{display:none!important}
+}
+</style>
+</head><body><main class="wrap"><header id="ampCabeceraCostos"><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Mantener presionado un segundo para ampliar el logo de TIENDA AMPHX" title="Mantén presionado un segundo para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">
   <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
   <a class="amp-cabecera-control amp-modulo-nuevo" href="./historial-ventas.html">HISTORIAL DE VENTAS</a>
@@ -4015,7 +4073,7 @@ html body main.wrap section#listado#listado #tarjetas#tarjetas article.sheet-car
   <a class="amp-cabecera-control" href="./caja-real.html" title="Abrir caja y ventas de TIENDA AMPHX">VENTAS</a>
   <span id="estadoRolAMPHX" class="pill hidden amp-cabecera-control">ESTADO: ADMINISTRADOR</span>
   <a class="amp-cabecera-control amp-modulo-nuevo" href="./contactos.html">CONTACTOS</a>
-  <button id="configCuentaAMPHX" type="button" class="alt hidden amp-cabecera-control amp-control-icono" aria-label="Configuración de cuenta" title="Configuración de cuenta">⚙</button>
+  <button id="configCuentaAMPHX" type="button" class="alt hidden amp-cabecera-control amp-control-icono" aria-label="Configuración de cuenta" title="Configuración de cuenta"><span class="amp-config-icono" aria-hidden="true">⚙</span><span class="amp-config-etiqueta">CONFIGURACIÓN</span></button>
   <button id="salir" type="button" class="alt hidden amp-cabecera-control amp-control-icono" aria-label="Cerrar sesión y salir" title="Salir de COSTOS"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-2"/><path d="M3 12h12"/><path d="m11 8 4 4-4 4"/></svg><span class="amp-salir-etiqueta">SALIR</span></button>
  </div>
 </div>

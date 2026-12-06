@@ -4113,36 +4113,37 @@ html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampMargenPromedi
 </style>
 
 <style id="ampx-logo-visor-completo-20261206">
-/* Visor del logo: imagen completa sin marco interior ni controles de zoom visibles. */
+/* Logo a sangre: sin márgenes, marcos internos ni controles inferiores. */
 html body #ampLogoDialog#ampLogoDialog{
- width:min(94vw,86dvh,670px)!important;
- height:min(94vw,86dvh,670px)!important;
+ width:min(94vw,86dvh,670px)!important;height:min(94vw,86dvh,670px)!important;
  max-width:94vw!important;max-height:86dvh!important;
  padding:0!important;margin:auto!important;box-sizing:border-box!important;
- border:1px solid #9aabba!important;border-radius:10px!important;overflow:hidden!important;
- background:#02070d!important;
+ border:0!important;border-radius:8px!important;overflow:hidden!important;
+ background:transparent!important;
 }
-html body #ampLogoDialog#ampLogoDialog .amp-logo-panel{
+html body #ampLogoDialog#ampLogoDialog .amp-logo-panel,
+html body #ampLogoDialog#ampLogoDialog #ampLogoEscena{
+ position:absolute!important;inset:0!important;display:block!important;
  width:100%!important;height:100%!important;min-height:0!important;
  padding:0!important;margin:0!important;gap:0!important;
-}
-html body #ampLogoDialog#ampLogoDialog #ampLogoEscena{
- display:flex!important;align-items:center!important;justify-content:center!important;
- flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;
- padding:0!important;margin:0!important;border:0!important;background:#02070d!important;
- overflow:hidden!important;
+ border:0!important;outline:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;overflow:hidden!important;
 }
 html body #ampLogoDialog#ampLogoDialog #ampLogoImagen{
- display:block!important;width:100%!important;height:100%!important;
- max-width:100%!important;max-height:100%!important;
- padding:0!important;margin:0!important;border:0!important;
- object-fit:contain!important;object-position:center!important;
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ padding:0!important;margin:0!important;border:0!important;outline:0!important;
+ border-radius:0!important;box-shadow:none!important;object-fit:cover!important;object-position:center!important;
 }
 html body #ampLogoDialog#ampLogoDialog #ampLogoCerrar{
- top:6px!important;right:6px!important;
- width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
- font-size:23px!important;z-index:3!important;
+ position:absolute!important;top:3px!important;right:3px!important;
+ width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;
+ padding:0!important;margin:0!important;display:grid!important;place-items:center!important;
+ font-size:16px!important;line-height:1!important;font-weight:600!important;
+ border:0!important;border-radius:50%!important;background:#1119!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none!important;z-index:4!important;
 }
+html body #ampLogoDialog#ampLogoDialog :is(.amp-logo-pie,.amp-logo-botones,#ampLogoMas,#ampLogoMenos){display:none!important}
 </style>
 </head><body><main class="wrap"><header id="ampCabeceraCostos"><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">

@@ -6985,6 +6985,22 @@ if(location.hash.includes('type=recovery')){recuperando=true;mostrar(false);$('l
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  function pintar(){imagen.style.transform='translate('+offsetX+'px,'+offsetY+'px) scale('+zoom+')';escena.style.cursor=zoom>1?'grab':'zoom-in'}
  function reset(){zoom=1;offsetX=0;offsetY=0;gesture=null;pintar()}
+ /* AMPHX 8K: original WebP exacto, reconstruido sin pérdida desde 13 partes. */
+ let logo8kPromise=null;
+ function cargarLogo8K(){
+  if(!logo8kPromise)logo8kPromise=(async()=>{
+   const partes=await Promise.all(Array.from({length:13},(_,i)=>fetch('./assets/amphx-logo-8k/part-'+String(i).padStart(2,'0')+'.bin').then(r=>{if(!r.ok)throw new Error('Logo 8K: '+r.status);return r.arrayBuffer()})));
+   const blob=new Blob(partes,{type:'image/webp'});
+   if(blob.size!==3193152)throw new Error('Logo 8K incompleto');
+   if(globalThis.crypto?.subtle){
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+    if(hash!=='0a183dda8ef79a0aeadbc77145730f244f993852f4eefc9a80aabdede97f7722')throw new Error('Logo 8K: verificación fallida');
+   }
+   const url=URL.createObjectURL(blob);
+   try{const prueba=new Image();prueba.src=url;await prueba.decode();if(prueba.naturalWidth!==7680||prueba.naturalHeight!==7680)throw new Error('Resolución incorrecta');return url}catch(e){URL.revokeObjectURL(url);throw e}
+  })().catch(e=>{logo8kPromise=null;throw e});
+  return logo8kPromise;
+ }
  function abrir(){
   if(dialog.open)return;
   lastTap=null;
@@ -6993,6 +7009,7 @@ if(location.hash.includes('type=recovery')){recuperando=true;mostrar(false);$('l
   if(!match)return;
   imagen.src=match[1];
   reset();dialog.showModal();openedFromPress=true;
+  cargarLogo8K().then(url=>{if(dialog.open)imagen.src=url}).catch(e=>console.warn('AMPHX: no se pudo cargar el logo 8K',e));
  }
  function cancelarPress(){if(pressTimer!==null)clearTimeout(pressTimer);pressTimer=null;pressStart=null}
  emblema.addEventListener('pointerdown',e=>{

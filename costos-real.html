@@ -4187,6 +4187,10 @@ html body main.wrap section#listado#listado#listado > .actions > .busqueda-wrap 
 /* La sombra interior conserva el recuadro aun cuando cambia el foco táctil.
    No se elimina el indicador de foco para navegación por teclado. */
 </style>
+<style id="amp-notas-cabecera">
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampEmpleadosCabecera:not(.hidden){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;align-items:stretch!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampNotasAcceso{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;min-height:28px!important;height:auto!important;max-height:none!important;padding:5px!important;font-size:11px!important;line-height:1.25!important;font-weight:750!important;border:1px solid #DCDDD7!important;border-radius:7px!important;background:#fff!important;background-image:none!important;color:#171917!important;-webkit-text-fill-color:#171917!important;box-shadow:none!important;text-align:center!important;white-space:normal!important}
+</style>
 </head><body><main class="wrap"><header id="ampCabeceraCostos"><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">
   <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
@@ -4203,7 +4207,7 @@ html body main.wrap section#listado#listado#listado > .actions > .busqueda-wrap 
 
 
 
-<div id="ampEmpleadosCabecera" class="amp-empleados-cabecera hidden"><button type="button" class="alt" id="ampAbrirEmpleadosCostos" title="Crear y administrar los accesos de los empleados de la tienda">EMPLEADOS</button></div>
+<div id="ampEmpleadosCabecera" class="amp-empleados-cabecera hidden"><button type="button" class="alt" id="ampAbrirEmpleadosCostos" title="Crear y administrar los accesos de los empleados de la tienda">EMPLEADOS</button><button type="button" class="alt" id="ampNotasAcceso" title="Abrir notas, tareas y compras" onclick="location.href='./notas.html'">NOTAS</button></div>
 <div id="ampMargenPromedioPanel" class="amp-promedio-margen hidden" role="status" aria-live="polite" aria-atomic="true"><div class="amp-promedio-margen-texto"><span class="amp-promedio-margen-titulo">MARGEN DE GANANCIA</span><span class="amp-promedio-margen-subtitulo">PROMEDIO GENERAL</span><span id="ampMargenPromedioDetalle" class="amp-promedio-margen-detalle">Calculando todas las fichas…</span><span id="ampMargenPromedioNota" class="amp-promedio-margen-nota">SIN DEPENDER DE LOS FILTROS · ÚLTIMA COMPRA</span></div><strong id="ampMargenPromedioValor" class="amp-promedio-margen-valor">— %</strong></div>
 </header>
 <dialog id="ampLogoDialog" aria-label="Logo ampliado de TIENDA AMPHX" aria-modal="true">

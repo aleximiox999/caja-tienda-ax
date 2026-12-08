@@ -3454,7 +3454,7 @@ function configurarEditorFila(p,compra,superficie,movil){
 }
 /* Entradas más recientes según registro efectivo en Supabase, sin importar la fecha de factura.
    Cada producto aparece una vez aunque tenga varias compras recientes. */
-function ampRecientesCostos(limite=30){
+function ampRecientesCostos(limite=60){
  const registros=new Map();
  function tomar(id,fecha,orden=0){
   const clave=Number(id),instante=Date.parse(fecha||'');
@@ -3498,7 +3498,7 @@ function dibujar(){
  const recientes=vistaCostos==='recientes', sinCodigo=vistaCostos==='sin_codigo';
  $('tituloListadoCostos').textContent=sinCodigo?'COSTOS · Productos sin código de barras':recientes?'COSTOS · Recién ingresados':vistaCostos==='alfabetico'?'COSTOS · Orden alfabético (A–Z)':'COSTOS · Fichas de productos';
  $('indiceAlfabeticoCostos').hidden=false; // Los accesos a fichas y registro siempre permanecen disponibles.
- const registroReciente=recientes?ampRecientesCostos(30):null;
+ const registroReciente=recientes?ampRecientesCostos(60):null;
  const idsRecientes=registroReciente?new Set(registroReciente.lista.map(p=>Number(p.id))):null;
  const campo=$('buscar').value.trim(),q=normalizarBusqueda(campo),proveedorFiltro=$('filtrarProveedorCostos').value,categoriaFiltro=$('filtrarCategoriaCostos').value,marcaFiltro=$('filtrarMarcaCostos').value;
  const base=(normalizarFlexible(q).length<2?productos:buscarCoincidenciasCostos(q));

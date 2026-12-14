@@ -45,7 +45,7 @@ function makeList(date,isBuy){
  const wrap=node('div');wrap.dataset.list=(isBuy?'b':'r')+date;
  const top=node('div','repo-part'),bottom=node('div','repo-part');
  top.dataset.part='pending';bottom.dataset.part='done';
- if(isBuy)top.append(node('h3','listheading','COMPRAS PENDIENTES'));top.append(pending);
+ top.append(pending);
  if(done.childElementCount)bottom.append(node('h3','listheading',isBuy?'COMPRAS REALIZADAS':'PRODUCTOS REPUESTOS'),done);
  wrap.append(top,bottom);return wrap;
 }
@@ -72,7 +72,7 @@ function formFor(date,isBuy){
 }
 function card(date,isBuy){
  const section=node('section'),head=node('div','cardhead'),body=node('div');
- const chip=node('span','datechip',dateText(date)),title=node('h2','',isBuy?'COMPRAS POR HACER':'PRODUCTOS POR REPONER');
+ const chip=node('span','datechip',dateText(date)),title=node('h2','',isBuy?'COMPRAS PENDIENTES':'PRODUCTOS POR REPONER');
  head.append(title,chip);section.append(head,body);
  const list=makeList(date,isBuy);if(date===today)list.insertBefore(formFor(date,isBuy),list.querySelector('[data-part=done]'));
  body.append(list);

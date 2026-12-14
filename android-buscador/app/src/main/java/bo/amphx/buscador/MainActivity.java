@@ -100,34 +100,64 @@ public class MainActivity extends Activity {
         frame.setBackgroundColor(Color.TRANSPARENT);
         frame.setOnClickListener(v->finish());
         root.setClickable(true);
-        // Replace the launcher bar in-place; the results start directly below it.
+        // Choose the opening direction from the original launcher position.
+        // Keep that direction even while the keyboard temporarily reduces usable space.
         final android.graphics.Rect source=getIntent().getSourceBounds();
         final int displayHeight=getResources().getDisplayMetrics().heightPixels;
         final int screenHeight=android.os.Build.VERSION.SDK_INT>=30
             ?getWindowManager().getCurrentWindowMetrics().getBounds().height():displayHeight;
         FrameLayout.LayoutParams panel=new FrameLayout.LayoutParams(-1,dp(280),Gravity.TOP|Gravity.LEFT);
         frame.addView(root,panel);
-        frame.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,orr,ob)->{
-            int width=r-l, available=b-t;
-            if(width<=0||available<=0)return;
+        frame.getViewTreeObserver().addOnGlobalLayoutListener(()->{
+            int width=frame.getWidth(), fullHeight=frame.getHeight();
+            if(width<=0||fullHeight<=0)return;
             int[] origin=new int[2]; frame.getLocationOnScreen(origin);
+            int stableBottom=frame.getRootWindowInsets()!=null
+                ?frame.getRootWindowInsets().getStableInsetBottom():0;
+            int normalBottom=Math.max(dp(100),screenHeight-origin[1]-stableBottom);
+            android.graphics.Rect visible=new android.graphics.Rect();
+            frame.getWindowVisibleDisplayFrame(visible);
+            int available=Math.min(fullHeight,visible.bottom-origin[1]);
+            if(available<=0)return;
             boolean anchored=source!=null && source.width()>=dp(140) &&
                 source.height()>=dp(28) && source.height()<=dp(120) &&
                 source.left>=origin[0]-dp(8) && source.right<=origin[0]+width+dp(8) &&
-                source.top>=origin[1]-dp(8) && source.top<origin[1]+available-dp(80);
+                source.top>=origin[1]-dp(8) &&
+                source.bottom<=origin[1]+normalBottom+dp(12);
             int left=anchored?Math.max(0,source.left-origin[0]):dp(8);
-            int top=anchored?Math.max(0,source.top-origin[1]):dp(18);
+            int originalTop=anchored?Math.max(0,source.top-origin[1]):dp(18);
             int barHeight=anchored?source.height():dp(56);
             int panelWidth=anchored?Math.min(width-left,source.width()):Math.max(1,width-2*dp(8));
-            int targetBottom=screenHeight/2-origin[1];
-            int targetHeight=Math.max(barHeight+dp(100),targetBottom-top);
-            int wanted=Math.max(1,Math.min(available-top,targetHeight));
+            int spaceAbove=originalTop;
+            int spaceBelow=Math.max(0,normalBottom-originalTop-barHeight);
+            boolean opensUp=anchored && spaceAbove>spaceBelow;
+            int gap=dp(3);
+            int maxPanelHeight=Math.max(barHeight+gap,normalBottom/2);
+            int visibleBarTop=Math.max(0,Math.min(originalTop,available-barHeight));
+            // If the keyboard covers a low widget, move the bar just above it until typing ends.
+            int free=opensUp?visibleBarTop:Math.max(0,available-visibleBarTop-barHeight);
+            int resultsHeight=Math.min(Math.max(0,maxPanelHeight-barHeight-gap),Math.max(0,free-gap));
+            int wanted=Math.max(1,Math.min(available,barHeight+gap+resultsHeight));
+            int top=opensUp?Math.max(0,visibleBarTop-resultsHeight-gap):visibleBarTop;
+            if(!authorized){
+                // Login remains readable, independent of the search-panel direction.
+                top=Math.max(0,Math.min(originalTop,available-Math.min(dp(300),available)));
+                wanted=Math.max(1,Math.min(available-top,Math.max(dp(300),maxPanelHeight)));
+            }
+            boolean placeAbove=opensUp && authorized;
+            View last=root.getChildAt(root.getChildCount()-1);
+            View desiredLast=placeAbove?bar:resultsPanel;
+            if(last!=desiredLast)root.bringChildToFront(desiredLast);
+            int topGap=placeAbove?gap:0, bottomGap=placeAbove?0:gap;
+            if(barParams.height!=barHeight||barParams.topMargin!=topGap||barParams.bottomMargin!=bottomGap){
+                barParams.height=barHeight;barParams.topMargin=topGap;barParams.bottomMargin=bottomGap;
+                bar.setLayoutParams(barParams);
+            }
             FrameLayout.LayoutParams lp=(FrameLayout.LayoutParams)root.getLayoutParams();
             if(lp.width!=panelWidth||lp.height!=wanted||lp.leftMargin!=left||lp.topMargin!=top){
                 lp.width=panelWidth;lp.height=wanted;lp.leftMargin=left;lp.topMargin=top;
                 root.setLayoutParams(lp);
             }
-            if(barParams.height!=barHeight){barParams.height=barHeight;bar.setLayoutParams(barParams);}
         });
         setContentView(frame);
         sizeWindow();

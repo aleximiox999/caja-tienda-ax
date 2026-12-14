@@ -2,10 +2,9 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>REPOSICIÓN | AMPHX</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#202020;font:16px system-ui,sans-serif}main{max-width:680px;margin:auto;padding:16px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:22px;margin:10px 0}h2{font-size:17px;margin:0 0 12px}a,button{font:inherit;font-weight:700;cursor:pointer}a{color:#202020}button{border:1px solid #aaa;border-radius:9px;padding:10px;background:white;color:#222}button.primary{background:#222;color:white;border-color:#222}button:disabled{opacity:.5;cursor:default}section{background:white;border:1px solid #d6d4cf;border-radius:14px;padding:14px;margin-top:15px}input{font:inherit;min-width:0;width:100%;border:1px solid #aaa;border-radius:8px;padding:10px;background:white;color:#222}#producto{text-transform:uppercase}form{display:grid;grid-template-columns:minmax(0,1fr) 85px;gap:8px}form button{grid-column:1/-1}label{font-size:13px;display:block;margin-bottom:4px}#lista{list-style:none;padding:0;margin:0}.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto 38px;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eee}.item:last-child{border:0}.check{width:40px;height:40px;padding:0;border:1.5px solid #777;border-radius:50%;font-size:20px}.done .check{background:#333;color:white}.done .nombre,.done .cantidad{text-decoration:line-through;color:#777}.nombre{overflow-wrap:anywhere}.cantidad{font-weight:700;white-space:nowrap}.borrar{font-size:19px;padding:7px;border:0}.muted{color:#666;font-size:13px}#estado{min-height:24px;font-size:14px;overflow-wrap:anywhere}.error{color:#a51b1b}#fecha{max-width:185px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}#ranking{padding-left:22px}#ranking li{padding:5px 0}[hidden]{display:none!important}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #555;outline-offset:2px}
-</style></head><body><main><header><h1>REPOSICIÓN</h1><a href="./costos-real.html">← COSTOS</a></header>
+section{padding:10px;margin-top:9px}.daily{margin-bottom:10px}.cardhead{display:flex;align-items:center;gap:6px;margin:0 0 6px}.cardhead h2{font-size:13px;font-weight:700;text-align:center;flex:1;margin:0;line-height:1.2}.datechip{font-size:16px;font-weight:600;border:1px solid #aaa;border-radius:8px;padding:3px 5px;white-space:nowrap;font-variant-numeric:tabular-nums}.fold{padding:2px 5px;min-width:29px;min-height:32px}.cardhead:has(+[hidden]){margin-bottom:0}input{padding:5px 7px;min-height:36px;text-transform:uppercase}form{gap:5px;grid-template-columns:minmax(0,1fr) 85px}label{margin-bottom:2px}form button{padding:6px}.item{padding:5px 0;gap:6px}.daylist{list-style:none;margin:0;padding:0}.purchase.item{grid-template-columns:44px minmax(0,1fr) 38px}.purchase .nombre{color:#202020}.purchase mark{background:#ff9696;color:#202020;padding:1px 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone;overflow-wrap:anywhere}.purchase.done mark{background:#8bd39c;color:#202020;text-decoration:line-through}.purchase.done .nombre{color:#202020;text-decoration:line-through}.purchaseform{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;margin-top:6px;gap:6px}.bullet{text-align:center;font-size:24px}.purchaseform input{border:0;border-bottom:1px solid #d6d4cf;border-radius:0;padding:5px 0}.summary{margin:5px 0}.statshead{font-size:13px;text-align:center;margin:0 0 6px}.statslist{padding-left:20px}.check{flex-shrink:0}.purchase .check{background:white}.purchase.done .check{background:#333;color:white}.statsbuttons{display:flex;flex-wrap:wrap;gap:6px}.statsbuttons button{padding:6px;font-size:13px}@media(max-width:360px){main{padding:8px}.cardhead{gap:4px}.datechip{padding:3px}.item{gap:4px}}</style></head><body><main><header><h1>REPOSICIÓN</h1><a href="./costos-real.html">← COSTOS</a></header>
 <p id="estado" role="status" aria-live="polite">Comprobando acceso…</p><div id="acceso" hidden class="toolbar"><a href="./costos-real.html">ABRIR COSTOS E INICIAR SESIÓN</a><button id="reintentar" type="button">REINTENTAR</button></div><noscript>Activá JavaScript o abrí esta página en Chrome.</noscript>
-<div id="app" hidden><section><h2>LISTA DE REPOSICIÓN</h2><div class="toolbar"><label for="fecha">Fecha</label><input id="fecha" type="date"><button id="hoy" type="button">HOY</button></div><form id="form"><div><label for="producto">PRODUCTO</label><input id="producto" required maxlength="240" placeholder="COCA-COLA 500 ML" autocomplete="off" enterkeyhint="next"></div><div><label for="cantidad">CANTIDAD</label><input id="cantidad" type="number" min="1" max="100000" step="1" value="1" required inputmode="numeric"></div><button class="primary" id="agregar">AÑADIR A LA LISTA</button></form><p id="resumen" class="muted"></p><ul id="lista"></ul><p id="vacio" class="muted" hidden>No hay productos anotados para esta fecha.</p></section>
-<section><h2>HISTORIAL Y ESTADÍSTICAS</h2><p class="muted">Seleccioná fechas anteriores arriba. Las estadísticas cuentan solo cantidades marcadas como recogidas, no ventas.</p><div class="toolbar"><button id="stats">VER ÚLTIMOS 30 DÍAS</button><button id="csv">DESCARGAR HISTORIAL CSV</button></div><ol id="ranking"></ol></section></div></main>
+<div id="app" hidden><div id="days"></div><section><h2 class="statshead">HISTORIAL Y ESTADÍSTICAS</h2><p class="muted">Reposiciones y compras se contabilizan por separado. Las cantidades cuentan solo productos recogidos, no ventas.</p><div class="statsbuttons"><button id="stats">REPOSICIÓN · 30 DÍAS</button><button id="buyStats">COMPRAS · 30 DÍAS</button><button id="csv">HISTORIAL REPOSICIÓN CSV</button><button id="buyCsv">HISTORIAL COMPRAS CSV</button></div><div id="ranking" aria-live="polite"></div></section></div></main>
 <script>
 (function(){
   const aviso=document.getElementById('estado'), acceso=document.getElementById('acceso');
@@ -22,22 +21,79 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const db=createClient('https://tdentkkksydawctcezrs.supabase.co','sb_publishable_WJJH9gIvf7vb-fMrVtz5Cw_MzHGK4wh',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sb-tdentkkksydawctcezrs-auth-token'}});
 const $=id=>document.getElementById(id), table='amp_reposicion';
 const fechaLocal=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/La_Paz',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
-let rows=[],busy=false,allowed=false;
+
+const buyTable='amp_compras_pendientes';
+let rows=[],buys=[],busy=false,allowed=false,today=fechaLocal(),viewLimit=30;
+const collapsed=new Map(),drafts=new Map();
+const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 function estado(msg,error=false){$('estado').textContent=msg;$('estado').classList.toggle('error',error);}
 function lock(v){busy=v;for(const el of $('app').querySelectorAll('button,input'))el.disabled=v;}
-async function all(from,to){let out=[];for(let i=0;;i+=500){let q=db.from(table).select('id,fecha,producto,cantidad,creado_en,completado_en').order('fecha').order('creado_en').order('id').range(i,i+499);if(from)q=q.gte('fecha',from);if(to)q=q.lte('fecha',to);const {data,error}=await q;if(error)throw error;out.push(...data);if(data.length<500)return out;}}
-function render(){const lista=$('lista');lista.replaceChildren();const ordered=[...rows].sort((a,b)=>Number(!!a.completado_en)-Number(!!b.completado_en)||(a.completado_en&&b.completado_en?a.completado_en.localeCompare(b.completado_en):a.creado_en.localeCompare(b.creado_en)));for(const r of ordered){const li=document.createElement('li');li.className='item'+(r.completado_en?' done':'');const mark=document.createElement('button');mark.type='button';mark.className='check';mark.textContent=r.completado_en?'✓':'';mark.setAttribute('aria-label',(r.completado_en?'Volver a pendiente: ':'Marcar recogido: ')+r.producto);mark.setAttribute('aria-pressed',String(!!r.completado_en));mark.onclick=()=>change(r,!r.completado_en);const name=document.createElement('span');name.className='nombre';name.textContent=r.producto;const qty=document.createElement('span');qty.className='cantidad';qty.textContent=r.cantidad+' UNID.';const del=document.createElement('button');del.className='borrar';del.type='button';del.textContent='×';del.setAttribute('aria-label','Eliminar '+r.producto);del.onclick=()=>remove(r);li.append(mark,name,qty,del);lista.append(li);}const n=rows.filter(r=>r.completado_en).length;$('resumen').textContent=n+' DE '+rows.length+' PRODUCTOS RECOGIDOS';$('vacio').hidden=rows.length!==0;}
-async function load(){rows=await all($('fecha').value,$('fecha').value);render();}
-async function run(fn){if(busy||!allowed)return;lock(true);try{await fn();estado('Guardado y sincronizado.');}catch(e){estado('No se pudo completar: '+(e.message||e)+'. Revisá la conexión e intentá nuevamente.',true);}finally{lock(false);}}
-async function change(r,done){await run(async()=>{const {data,error}=await db.from(table).update({completado_en:done?new Date().toISOString():null}).eq('id',r.id).select().single();if(error)throw error;rows=rows.map(x=>x.id===r.id?data:x);render();$('ranking').replaceChildren();});}
-async function remove(r){if(!confirm('¿Eliminar '+r.producto+' de esta reposición?'))return;await run(async()=>{const {error}=await db.from(table).delete().eq('id',r.id).select().single();if(error)throw error;rows=rows.filter(x=>x.id!==r.id);render();$('ranking').replaceChildren();});}
-$('form').onsubmit=e=>{e.preventDefault();const producto=$('producto').value.trim().replace(/\s+/g,' ').toLocaleUpperCase('es-BO'),cantidad=Number($('cantidad').value),fecha=$('fecha').value;if(!producto||!Number.isInteger(cantidad)||cantidad<1||cantidad>100000||!fecha)return;void run(async()=>{const {data,error}=await db.from(table).insert({producto,cantidad,fecha}).select().single();if(error)throw error;rows.push(data);render();$('producto').value='';$('cantidad').value='1';$('ranking').replaceChildren();});};
-async function dateChange(){await run(async()=>{rows=[];render();await load();});}
-$('fecha').onchange=()=>{if(!$('fecha').value)$('fecha').value=fechaLocal();void dateChange();};$('hoy').onclick=()=>{$('fecha').value=fechaLocal();void dateChange();};
-$('stats').onclick=()=>run(async()=>{const today=fechaLocal(),start=new Date(today+'T12:00:00Z');start.setUTCDate(start.getUTCDate()-29);const data=await all(start.toISOString().slice(0,10),today);const totals=new Map();for(const r of data){if(r.completado_en)totals.set(r.producto,(totals.get(r.producto)||0)+r.cantidad);}const list=$('ranking');list.replaceChildren();for(const [name,n] of [...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,20)){const li=document.createElement('li');li.textContent=name+' — '+n+' UNID.';list.append(li);}if(!totals.size){const li=document.createElement('li');li.textContent='No hay reposiciones completadas en este período.';list.append(li);}});
-$('csv').onclick=()=>run(async()=>{const data=await all();const cell=v=>'"'+String(v??'').replace(/^[=+@\-]/,"'$&").replaceAll('"','""')+'"';const csv='\uFEFF'+['FECHA,PRODUCTO,CANTIDAD,ESTADO,COMPLETADO_EN',...data.map(r=>[r.fecha,r.producto,r.cantidad,r.completado_en?'RECOGIDO':'PENDIENTE',r.completado_en].map(cell).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='AMPHX_REPOSICION_'+fechaLocal()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+function upperInput(input){input.addEventListener('input',()=>{const a=input.selectionStart,b=input.selectionEnd;const up=input.value.toLocaleUpperCase('es-BO');if(up!==input.value){input.value=up;if(a!==null)input.setSelectionRange(a,b);}});}
+const clean=v=>v.trim().replace(/\s+/g,' ').toLocaleUpperCase('es-BO');
+async function all(from,to,kind=table){let out=[];for(let i=0;;i+=500){let q=db.from(kind).select(kind===table?'id,fecha,producto,cantidad,creado_en,completado_en':'id,fecha,producto,creado_en,completado_en').order('fecha').order('creado_en').order('id').range(i,i+499);if(from)q=q.gte('fecha',from);if(to)q=q.lte('fecha',to);const {data,error}=await q;if(error)throw error;out.push(...data);if(data.length<500)return out;}}
+const ordered=arr=>[...arr].sort((a,b)=>Number(!!a.completado_en)-Number(!!b.completado_en)||(a.completado_en&&b.completado_en?a.completado_en.localeCompare(b.completado_en):a.creado_en.localeCompare(b.creado_en)));
+const dateText=d=>d.split('-').reverse().join('/');
+function makeList(date,isBuy){
+ const arr=(isBuy?buys:rows).filter(r=>r.fecha===date),list=node('ul','daylist');
+ for(const r of ordered(arr)){
+  const li=node('li','item'+(isBuy?' purchase':'')+(r.completado_en?' done':''));
+  const mark=node('button','check',r.completado_en?'✓':'');mark.type='button';mark.setAttribute('aria-label',(r.completado_en?'Volver a pendiente: ':'Marcar realizado: ')+r.producto);mark.setAttribute('aria-pressed',String(!!r.completado_en));mark.onclick=()=>change(r,!r.completado_en,isBuy);
+  const name=node('span','nombre');if(isBuy)name.append(node('mark','',r.producto));else name.textContent=r.producto;
+  li.append(mark,name);if(!isBuy)li.append(node('span','cantidad',r.cantidad+' UNID.'));
+  const del=node('button','borrar','×');del.type='button';del.setAttribute('aria-label','Eliminar '+r.producto);del.onclick=()=>remove(r,isBuy);li.append(del);list.append(li);
+ }
+ const wrap=node('div');wrap.dataset.list=(isBuy?'b':'r')+date;wrap.append(list);
+ if(!arr.length)wrap.append(node('p','muted summary',isBuy?'Sin compras anotadas.':'Sin productos anotados.'));
+ else wrap.append(node('p','muted summary',arr.filter(r=>r.completado_en).length+' DE '+arr.length+(isBuy?' COMPRAS REALIZADAS':' PRODUCTOS RECOGIDOS')));
+ return wrap;
+}
+function refreshLists(date){for(const isBuy of [false,true]){const key=(isBuy?'b':'r')+date;const target=[...$('days').querySelectorAll('[data-list]')].find(n=>n.dataset.list===key);if(target)target.replaceWith(makeList(date,isBuy));} $('ranking').replaceChildren();}
+function captureDrafts(){for(const el of $('days').querySelectorAll('input[data-draft]'))drafts.set(el.dataset.draft,el.value);}
+function formFor(date,isBuy){
+ const form=node('form',isBuy?'purchaseform':'');const input=node('input');input.type='text';input.required=true;input.maxLength=isBuy?500:240;input.autocomplete='off';input.enterKeyHint=isBuy?'done':'next';input.dataset.draft=(isBuy?'b':'r')+date;input.value=drafts.get(input.dataset.draft)||'';upperInput(input);
+ let qty;
+ if(isBuy){const bullet=node('span','bullet','•');bullet.setAttribute('aria-hidden','true');input.placeholder='ESCRIBIR COMPRA';input.setAttribute('aria-label','Nueva compra');form.append(bullet,input);}
+ else{
+  const wrap=node('div'),qwrap=node('div'),lab=node('label','','PRODUCTO'),qlab=node('label','','CANTIDAD');input.id='prod-'+date;lab.htmlFor=input.id;input.placeholder='PRODUCTO';wrap.append(lab,input);
+  qty=node('input');qty.type='number';qty.id='qty-'+date;qlab.htmlFor=qty.id;qty.min='1';qty.max='100000';qty.step='1';qty.required=true;qty.inputMode='numeric';qty.dataset.draft='q'+date;qty.value=drafts.get(qty.dataset.draft)||'1';qwrap.append(qlab,qty);
+  const add=node('button','primary','AÑADIR A LA LISTA');add.type='submit';form.append(wrap,qwrap,add);
+ }
+ form.onsubmit=e=>{e.preventDefault();const producto=clean(input.value),cantidad=qty?Number(qty.value):null;if(!producto||(!isBuy&&(!Number.isInteger(cantidad)||cantidad<1||cantidad>100000)))return;void run(async()=>{
+  const payload={producto,fecha:date};if(!isBuy)payload.cantidad=cantidad;
+  const {data,error}=await db.from(isBuy?buyTable:table).insert(payload).select().single();if(error)throw error;
+  (isBuy?buys:rows).push(data);input.value='';drafts.delete(input.dataset.draft);if(qty){qty.value='1';drafts.delete(qty.dataset.draft);}refreshLists(date);
+ },()=>{if(input.isConnected)input.focus();});};
+ return form;
+}
+function card(date,isBuy){
+ const key=(isBuy?'b':'r')+date,section=node('section'),head=node('div','cardhead'),body=node('div');
+ const chip=node('span','datechip',dateText(date)),title=node('h2','',isBuy?'COMPRAS POR HACER':'LISTA DE REPOSICIÓN'),fold=node('button','fold');fold.type='button';
+ body.hidden=collapsed.has(key)?collapsed.get(key):date!==today;
+ const sync=()=>{fold.textContent=body.hidden?'⌄':'⌃';fold.setAttribute('aria-expanded',String(!body.hidden));fold.setAttribute('aria-label',(body.hidden?'Desplegar ':'Contraer ')+title.textContent+' '+dateText(date));};sync();
+ fold.onclick=()=>{body.hidden=!body.hidden;collapsed.set(key,body.hidden);sync();};
+ head.append(chip,title,fold);section.append(head,body);
+ if(!isBuy&&date===today)body.append(formFor(date,false));
+ body.append(makeList(date,isBuy));
+ if(isBuy&&date===today)body.append(formFor(date,true));
+ return section;
+}
+function render(){
+ captureDrafts();const root=$('days');root.replaceChildren();
+ const dates=[...new Set([today,...rows.map(r=>r.fecha),...buys.map(r=>r.fecha)])].sort((a,b)=>b.localeCompare(a));
+ for(const date of dates.slice(0,viewLimit)){const group=node('div','daily');group.append(card(date,false),card(date,true));root.append(group);}
+ if(dates.length>viewLimit){const more=node('button','','VER MÁS FECHAS');more.type='button';more.onclick=()=>{viewLimit+=30;render();};root.append(more);}
+}
+async function load(){const result=await Promise.all([all(),all(null,null,buyTable)]);rows=result[0];buys=result[1];today=fechaLocal();render();}
+async function run(fn,after){if(busy||!allowed)return;lock(true);try{await fn();estado('Guardado y sincronizado.');}catch(e){estado('No se pudo completar: '+(e.message||e)+'. Revisá la conexión e intentá nuevamente.',true);}finally{lock(false);if(after)after();rollover();}}
+async function change(r,done,isBuy){await run(async()=>{const {data,error}=await db.from(isBuy?buyTable:table).update({completado_en:done?new Date().toISOString():null}).eq('id',r.id).select().single();if(error)throw error;if(isBuy)buys=buys.map(x=>x.id===r.id?data:x);else rows=rows.map(x=>x.id===r.id?data:x);refreshLists(r.fecha);});}
+async function remove(r,isBuy){if(!confirm('¿Eliminar '+r.producto+' de esta lista?'))return;await run(async()=>{const {error}=await db.from(isBuy?buyTable:table).delete().eq('id',r.id).select().single();if(error)throw error;if(isBuy)buys=buys.filter(x=>x.id!==r.id);else rows=rows.filter(x=>x.id!==r.id);refreshLists(r.fecha);});}
+function rollover(){if(!allowed||busy)return;const next=fechaLocal();if(next===today)return;const activeDraft=[...$('days').querySelectorAll('input[data-draft]')].some(i=>!i.dataset.draft.startsWith('q')&&i.value.trim());if(activeDraft)return;collapsed.set('r'+today,true);collapsed.set('b'+today,true);today=next;collapsed.delete('r'+today);collapsed.delete('b'+today);render();}
+setInterval(rollover,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover();});window.addEventListener('focus',rollover);
+async function stats(isBuy){await run(async()=>{const end=fechaLocal(),start=new Date(end+'T12:00:00Z');start.setUTCDate(start.getUTCDate()-29);const data=await all(start.toISOString().slice(0,10),end,isBuy?buyTable:table);const totals=new Map(),complete=data.filter(r=>r.completado_en);for(const r of complete)totals.set(r.producto,(totals.get(r.producto)||0)+(isBuy?1:r.cantidad));const root=$('ranking');root.replaceChildren(node('h2','statshead',isBuy?'COMPRAS · 30 DÍAS':'REPOSICIÓN · 30 DÍAS'));if(isBuy)root.append(node('p','muted',complete.length+' REALIZADAS · '+(data.length-complete.length)+' PENDIENTES'));const list=node('ol','statslist');for(const [name,n] of [...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,20))list.append(node('li','',name+' — '+n+(isBuy?' VECES':' UNID.')));if(!totals.size)list.append(node('li','','No hay tareas completadas en este período.'));root.append(list);});}
+async function exportCsv(isBuy){await run(async()=>{const data=await all(null,null,isBuy?buyTable:table);const cell=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const title=isBuy?'FECHA,COMPRA,ESTADO,COMPLETADO_EN':'FECHA,PRODUCTO,CANTIDAD,ESTADO,COMPLETADO_EN';const csv='\uFEFF'+[title,...data.map(r=>(isBuy?[r.fecha,r.producto,r.completado_en?'COMPRADO':'PENDIENTE',r.completado_en]:[r.fecha,r.producto,r.cantidad,r.completado_en?'RECOGIDO':'PENDIENTE',r.completado_en]).map(cell).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=url;a.download='AMPHX_'+(isBuy?'COMPRAS':'REPOSICION')+'_'+fechaLocal()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});}
+$('stats').onclick=()=>void stats(false);$('buyStats').onclick=()=>void stats(true);$('csv').onclick=()=>void exportCsv(false);$('buyCsv').onclick=()=>void exportCsv(true);
 let checking=false, authVersion=0;
-function showAccess(message){allowed=false;rows=[];render();$('app').hidden=true;$('acceso').hidden=false;estado(message,true);}
+function showAccess(message){allowed=false;rows=[];buys=[];drafts.clear();$('days').replaceChildren();$('ranking').replaceChildren();$('app').hidden=true;$('acceso').hidden=false;estado(message,true);}
 async function init(){
  if(checking)return;checking=true;const version=++authVersion;
  $('acceso').hidden=true;estado('Comprobando acceso…');
@@ -50,7 +106,7 @@ async function init(){
   const p=await db.rpc('soy_administrador');
   if(p.error)throw p.error;
   if(p.data!==true)throw Error('Se requiere acceso de administrador.');
-  $('fecha').value=fechaLocal();
+  
   await load();
   if(version!==authVersion)return;
   allowed=true;$('app').hidden=false;$('acceso').hidden=true;estado('Lista sincronizada.');

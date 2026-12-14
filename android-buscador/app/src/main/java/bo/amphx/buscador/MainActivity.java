@@ -37,16 +37,16 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         Window w=getWindow();
-        w.setBackgroundDrawableResource(android.R.color.white);
+        w.setBackgroundDrawableResource(android.R.color.transparent);
         w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        w.setStatusBarColor(Color.WHITE); w.setNavigationBarColor(Color.WHITE);
+        w.setStatusBarColor(0xBFFFFFFF); w.setNavigationBarColor(0xBFFFFFFF);
         w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         setFinishOnTouchOutside(false);
         LinearLayout root=new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(10),dp(10),dp(10),dp(8));
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackground(rounded(0xBFFFFFFF,18));
         heading=new TextView(this);
         heading.setText("TIENDA AMPHX"); heading.setTextSize(14); heading.setTextColor(Color.DKGRAY);
         heading.setGravity(Gravity.CENTER); heading.setPadding(0,dp(2),0,dp(6));
@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
         titleRow.addView(closeLogin,new LinearLayout.LayoutParams(-2,-2));
         root.addView(titleRow,new LinearLayout.LayoutParams(-1,-2));
         bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundResource(R.drawable.fondo_widget); bar.setPadding(dp(12),0,dp(8),0);
+        bar.setBackground(rounded(0xE6FFFFFF,24)); bar.setPadding(dp(12),0,dp(8),0);
         search=new EditText(this); search.setSingleLine(true); search.setHint("TIENDA AMPHX"); search.setTextSize(17);
         search.setTextColor(Color.rgb(32,33,36)); search.setHintTextColor(Color.DKGRAY); search.setBackgroundColor(Color.TRANSPARENT);
         search.setPadding(dp(10),0,dp(6),0); search.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
         root.addView(bar,new LinearLayout.LayoutParams(-1,dp(48))); bar.setVisibility(View.GONE);
         search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
         search.setOnEditorActionListener((v,action,event)->{if(action!=android.view.inputmethod.EditorInfo.IME_ACTION_DONE)return false; InputMethodManager ime=(InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE); if(ime!=null)ime.hideSoftInputFromWindow(search.getWindowToken(),0); return true;});
-        web=new WebView(this); web.setBackgroundColor(Color.WHITE);
+        web=new WebView(this); web.setBackgroundColor(Color.TRANSPARENT);
         web.getSettings().setJavaScriptEnabled(true); web.getSettings().setDomStorageEnabled(true);
         android.webkit.CookieManager.getInstance().setAcceptCookie(true);
         web.getSettings().setAllowFileAccess(false); web.getSettings().setAllowContentAccess(false);
@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view,String url) {
                 ready=URL.equals(url);
                 if(!ready)return;
-                String css="html,body{background:white!important;font-size:14px!important}header,footer{display:none!important}main{padding:0!important;margin:0!important}#estado{font-size:11px!important;min-height:0!important;margin:3px 4px 6px!important}#app>.box{display:none!important}#login.box{margin:0!important;padding:5px!important;border:0!important}#login h1,#login p{display:none!important}#login label{font-size:12px!important;margin:2px 0!important}#login input{min-height:34px!important;font-size:14px!important;padding:6px 8px!important;margin-bottom:5px!important}#login button{min-height:34px!important;padding:6px 12px!important}#resultados{gap:0!important}.item{border:0!important;border-bottom:1px solid #e5e7eb!important;border-radius:0!important;padding:8px 4px!important;flex-direction:row!important;align-items:center!important}.item strong{font-size:13px!important}.item .precio{font-size:15px!important;color:#202124!important}.empty{border:0!important;padding:10px!important;font-size:13px!important}#salir{display:block;margin:6px 4px 2px auto;font-size:11px!important;min-height:25px!important;padding:3px 8px!important}#salir.hidden{display:none!important}";
+                String css="html,body{background:transparent!important;font-size:14px!important;color:#111!important}header,footer{display:none!important}main{padding:0!important;margin:0!important}#estado{font-size:11px!important;min-height:0!important;margin:3px 4px 6px!important}#app>.box{display:none!important}#login.box{margin:0!important;padding:10px!important;border:0!important;background:rgba(255,255,255,.94)!important}#login h1,#login p{display:none!important}#login label{font-size:12px!important;margin:2px 0!important}#login input{min-height:34px!important;font-size:14px!important;padding:6px 8px!important;margin-bottom:5px!important}#login button{min-height:34px!important;padding:6px 12px!important}#resultados{gap:0!important}.item{background:transparent!important;border:0!important;border-bottom:1px solid rgba(45,45,45,.20)!important;border-radius:0!important;padding:8px 4px!important;flex-direction:row!important;align-items:center!important}.item strong{font-size:13px!important}.item .precio{font-size:15px!important;color:#202124!important}.empty{border:0!important;padding:10px!important;font-size:13px!important}#salir{background:rgba(255,255,255,.8)!important;display:block;margin:6px 4px 2px auto;font-size:11px!important;min-height:25px!important;padding:3px 8px!important}#salir.hidden{display:none!important}";
                 view.evaluateJavascript("(function(){var s=document.createElement('style');s.textContent="+JSONObject.quote(css)+";document.head.appendChild(s);var b=document.getElementById('buscar');if(b){b.removeAttribute('autofocus');b.tabIndex=-1;}var out=document.getElementById('salir');if(out){out.textContent='Cerrar sesión';document.querySelector('main').appendChild(out);}})()",null);
             }
         });

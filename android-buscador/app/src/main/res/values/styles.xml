@@ -1,7 +1,8 @@
 <resources>
 <style name="AmphxBuscador" parent="android:style/Theme.Material.Light.NoActionBar">
 <item name="android:windowIsFloating">false</item><item name="android:windowNoTitle">true</item>
-<item name="android:windowBackground">@android:color/white</item>
+<item name="android:windowBackground">@android:color/transparent</item>
+<item name="android:windowIsTranslucent">true</item>
 <item name="android:backgroundDimEnabled">false</item>
 <item name="android:windowMinWidthMajor">0dp</item><item name="android:windowMinWidthMinor">0dp</item>
 <item name="android:colorAccent">#107C41</item><item name="android:windowActionModeOverlay">true</item>

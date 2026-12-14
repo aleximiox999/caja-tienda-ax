@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>REPOSICIÓN | AMPHX</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#202020;font:16px system-ui,sans-serif}main{max-width:680px;margin:auto;padding:16px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:22px;margin:10px 0}h2{font-size:17px;margin:0 0 12px}a,button{font:inherit;font-weight:700;cursor:pointer}a{color:#202020}button{border:1px solid #aaa;border-radius:9px;padding:10px;background:white;color:#222}button.primary{background:#222;color:white;border-color:#222}button:disabled{opacity:.5;cursor:default}section{background:white;border:1px solid #d6d4cf;border-radius:14px;padding:14px;margin-top:15px}input{font:inherit;min-width:0;width:100%;border:1px solid #aaa;border-radius:8px;padding:10px;background:white;color:#222}#producto{text-transform:uppercase}form{display:grid;grid-template-columns:minmax(0,1fr) 85px;gap:8px}form button{grid-column:1/-1}label{font-size:13px;display:block;margin-bottom:4px}#lista{list-style:none;padding:0;margin:0}.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto 38px;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eee}.item:last-child{border:0}.check{width:40px;height:40px;padding:0;border:1.5px solid #777;border-radius:50%;font-size:20px}.done .check{background:#333;color:white}.done .nombre,.done .cantidad{text-decoration:line-through;color:#777}.nombre{overflow-wrap:anywhere}.cantidad{font-weight:700;white-space:nowrap}.borrar{font-size:19px;padding:7px;border:0}.muted{color:#666;font-size:13px}#estado{min-height:24px;font-size:14px;overflow-wrap:anywhere}.error{color:#a51b1b}#fecha{max-width:185px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}#ranking{padding-left:22px}#ranking li{padding:5px 0}[hidden]{display:none!important}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #555;outline-offset:2px}
+</style></head><body><main><header><h1>REPOSICIÓN</h1><a href="./costos-real.html">← COSTOS</a></header>
+<p id="estado" role="status" aria-live="polite">Comprobando acceso…</p><div id="acceso" hidden class="toolbar"><a href="./costos-real.html">ABRIR COSTOS E INICIAR SESIÓN</a><button id="reintentar" type="button">REINTENTAR</button></div><noscript>Activá JavaScript o abrí esta página en Chrome.</noscript>
+<div id="app" hidden><section><h2>LISTA DE REPOSICIÓN</h2><div class="toolbar"><label for="fecha">Fecha</label><input id="fecha" type="date"><button id="hoy" type="button">HOY</button></div><form id="form"><div><label for="producto">PRODUCTO</label><input id="producto" required maxlength="240" placeholder="COCA-COLA 500 ML" autocomplete="off" enterkeyhint="next"></div><div><label for="cantidad">CANTIDAD</label><input id="cantidad" type="number" min="1" max="100000" step="1" value="1" required inputmode="numeric"></div><button class="primary" id="agregar">AÑADIR A LA LISTA</button></form><p id="resumen" class="muted"></p><ul id="lista"></ul><p id="vacio" class="muted" hidden>No hay productos anotados para esta fecha.</p></section>
+<section><h2>HISTORIAL Y ESTADÍSTICAS</h2><p class="muted">Seleccioná fechas anteriores arriba. Las estadísticas cuentan solo cantidades marcadas como recogidas, no ventas.</p><div class="toolbar"><button id="stats">VER ÚLTIMOS 30 DÍAS</button><button id="csv">DESCARGAR HISTORIAL CSV</button></div><ol id="ranking"></ol></section></div></main>
+<script>
+(function(){
+  const aviso=document.getElementById('estado'), acceso=document.getElementById('acceso');
+  let listo=false;
+  window.addEventListener('amphx-reposicion-ready',()=>{listo=true});
+  function errorCarga(){if(listo)return;aviso.textContent='No se pudo cargar REPOSICIÓN. Abrí esta página en Chrome, verificá internet y volvé a intentar.';aviso.classList.add('error');acceso.hidden=false;document.getElementById('reintentar').onclick=()=>location.reload();}
+  window.addEventListener('error',errorCarga);
+  window.addEventListener('unhandledrejection',errorCarga);
+  setTimeout(errorCarga,12000);
+})();
+</script>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+const db=createClient('https://tdentkkksydawctcezrs.supabase.co','sb_publishable_WJJH9gIvf7vb-fMrVtz5Cw_MzHGK4wh',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sb-tdentkkksydawctcezrs-auth-token'}});
+const $=id=>document.getElementById(id), table='amp_reposicion';
+const fechaLocal=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/La_Paz',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
+let rows=[],busy=false,allowed=false;
+function estado(msg,error=false){$('estado').textContent=msg;$('estado').classList.toggle('error',error);}
+function lock(v){busy=v;for(const el of $('app').querySelectorAll('button,input'))el.disabled=v;}
+async function all(from,to){let out=[];for(let i=0;;i+=500){let q=db.from(table).select('id,fecha,producto,cantidad,creado_en,completado_en').order('fecha').order('creado_en').order('id').range(i,i+499);if(from)q=q.gte('fecha',from);if(to)q=q.lte('fecha',to);const {data,error}=await q;if(error)throw error;out.push(...data);if(data.length<500)return out;}}
+function render(){const lista=$('lista');lista.replaceChildren();const ordered=[...rows].sort((a,b)=>Number(!!a.completado_en)-Number(!!b.completado_en)||(a.completado_en&&b.completado_en?a.completado_en.localeCompare(b.completado_en):a.creado_en.localeCompare(b.creado_en)));for(const r of ordered){const li=document.createElement('li');li.className='item'+(r.completado_en?' done':'');const mark=document.createElement('button');mark.type='button';mark.className='check';mark.textContent=r.completado_en?'✓':'';mark.setAttribute('aria-label',(r.completado_en?'Volver a pendiente: ':'Marcar recogido: ')+r.producto);mark.setAttribute('aria-pressed',String(!!r.completado_en));mark.onclick=()=>change(r,!r.completado_en);const name=document.createElement('span');name.className='nombre';name.textContent=r.producto;const qty=document.createElement('span');qty.className='cantidad';qty.textContent=r.cantidad+' UNID.';const del=document.createElement('button');del.className='borrar';del.type='button';del.textContent='×';del.setAttribute('aria-label','Eliminar '+r.producto);del.onclick=()=>remove(r);li.append(mark,name,qty,del);lista.append(li);}const n=rows.filter(r=>r.completado_en).length;$('resumen').textContent=n+' DE '+rows.length+' PRODUCTOS RECOGIDOS';$('vacio').hidden=rows.length!==0;}
+async function load(){rows=await all($('fecha').value,$('fecha').value);render();}
+async function run(fn){if(busy||!allowed)return;lock(true);try{await fn();estado('Guardado y sincronizado.');}catch(e){estado('No se pudo completar: '+(e.message||e)+'. Revisá la conexión e intentá nuevamente.',true);}finally{lock(false);}}
+async function change(r,done){await run(async()=>{const {data,error}=await db.from(table).update({completado_en:done?new Date().toISOString():null}).eq('id',r.id).select().single();if(error)throw error;rows=rows.map(x=>x.id===r.id?data:x);render();$('ranking').replaceChildren();});}
+async function remove(r){if(!confirm('¿Eliminar '+r.producto+' de esta reposición?'))return;await run(async()=>{const {error}=await db.from(table).delete().eq('id',r.id).select().single();if(error)throw error;rows=rows.filter(x=>x.id!==r.id);render();$('ranking').replaceChildren();});}
+$('form').onsubmit=e=>{e.preventDefault();const producto=$('producto').value.trim().replace(/\s+/g,' ').toLocaleUpperCase('es-BO'),cantidad=Number($('cantidad').value),fecha=$('fecha').value;if(!producto||!Number.isInteger(cantidad)||cantidad<1||cantidad>100000||!fecha)return;void run(async()=>{const {data,error}=await db.from(table).insert({producto,cantidad,fecha}).select().single();if(error)throw error;rows.push(data);render();$('producto').value='';$('cantidad').value='1';$('ranking').replaceChildren();});};
+async function dateChange(){await run(async()=>{rows=[];render();await load();});}
+$('fecha').onchange=()=>{if(!$('fecha').value)$('fecha').value=fechaLocal();void dateChange();};$('hoy').onclick=()=>{$('fecha').value=fechaLocal();void dateChange();};
+$('stats').onclick=()=>run(async()=>{const today=fechaLocal(),start=new Date(today+'T12:00:00Z');start.setUTCDate(start.getUTCDate()-29);const data=await all(start.toISOString().slice(0,10),today);const totals=new Map();for(const r of data){if(r.completado_en)totals.set(r.producto,(totals.get(r.producto)||0)+r.cantidad);}const list=$('ranking');list.replaceChildren();for(const [name,n] of [...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,20)){const li=document.createElement('li');li.textContent=name+' — '+n+' UNID.';list.append(li);}if(!totals.size){const li=document.createElement('li');li.textContent='No hay reposiciones completadas en este período.';list.append(li);}});
+$('csv').onclick=()=>run(async()=>{const data=await all();const cell=v=>'"'+String(v??'').replace(/^[=+@\-]/,"'$&").replaceAll('"','""')+'"';const csv='\uFEFF'+['FECHA,PRODUCTO,CANTIDAD,ESTADO,COMPLETADO_EN',...data.map(r=>[r.fecha,r.producto,r.cantidad,r.completado_en?'RECOGIDO':'PENDIENTE',r.completado_en].map(cell).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='AMPHX_REPOSICION_'+fechaLocal()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+let checking=false, authVersion=0;
+function showAccess(message){allowed=false;rows=[];render();$('app').hidden=true;$('acceso').hidden=false;estado(message,true);}
+async function init(){
+ if(checking)return;checking=true;const version=++authVersion;
+ $('acceso').hidden=true;estado('Comprobando acceso…');
+ try{
+  const session=await db.auth.getSession();
+  if(session.error)throw session.error;
+  if(!session.data.session)throw Error('No hay una sesión iniciada en este navegador. Abrí COSTOS e ingresá con tu cuenta de administrador; luego volvé a REPOSICIÓN.');
+  const user=await db.auth.getUser();
+  if(user.error||!user.data.user)throw Error(user.error?.message||'No se pudo verificar tu cuenta.');
+  const p=await db.rpc('soy_administrador');
+  if(p.error)throw p.error;
+  if(p.data!==true)throw Error('Se requiere acceso de administrador.');
+  $('fecha').value=fechaLocal();
+  await load();
+  if(version!==authVersion)return;
+  allowed=true;$('app').hidden=false;$('acceso').hidden=true;estado('Lista sincronizada.');
+ }catch(e){if(version===authVersion)showAccess(e.message||String(e));}
+ finally{checking=false;}
+}
+$('reintentar').onclick=()=>void init();
+db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){authVersion++;showAccess('Sesión cerrada. Abrí COSTOS e iniciá sesión para continuar.');}});
+window.dispatchEvent(new Event('amphx-reposicion-ready'));
+void init();
+</script></body></html>

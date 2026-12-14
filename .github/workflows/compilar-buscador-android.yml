@@ -36,7 +36,8 @@ jobs:
           cp android-buscador/app/build/outputs/apk/debug/app-debug.apk descargas/AMPHX-Buscar-Android.apk
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          git add descargas/AMPHX-Buscar-Android.apk
+          cp descargas/AMPHX-Buscar-Android.apk descargas/AMPHX-BUSCAR-v1.3.apk
+          git add descargas/AMPHX-Buscar-Android.apk descargas/AMPHX-BUSCAR-v1.3.apk
           git commit -m "Publicar APK widget BUSCAR AMPHX" || true
           git push
       - name: Guardar instalador en Actions

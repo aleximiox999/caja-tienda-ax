@@ -48,14 +48,12 @@ public class MainActivity extends Activity {
         root.setBackground(rounded(Color.WHITE,24));
         root.setClipToOutline(true);
         heading=new TextView(this);
-        heading.setText("BUSCAR · AMPHX"); heading.setTextSize(14); heading.setTextColor(Color.DKGRAY);
+        heading.setText("TIENDA AMPHX"); heading.setTextSize(14); heading.setTextColor(Color.DKGRAY);
         heading.setGravity(Gravity.CENTER); heading.setPadding(0,dp(2),0,dp(6));
         root.addView(heading,new LinearLayout.LayoutParams(-1,-2));
         bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setBackgroundResource(R.drawable.fondo_widget); bar.setPadding(dp(12),0,dp(8),0);
-        ImageView icon=new ImageView(this); icon.setImageResource(R.drawable.ic_lupa);
-        bar.addView(icon,new LinearLayout.LayoutParams(dp(24),dp(24)));
-        search=new EditText(this); search.setSingleLine(true); search.setHint("BUSCAR"); search.setTextSize(17);
+        search=new EditText(this); search.setSingleLine(true); search.setHint("TIENDA AMPHX"); search.setTextSize(17);
         search.setTextColor(Color.rgb(32,33,36)); search.setHintTextColor(Color.DKGRAY); search.setBackgroundColor(Color.TRANSPARENT);
         search.setPadding(dp(10),0,dp(6),0); search.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         bar.addView(search,new LinearLayout.LayoutParams(0,-1,1));
@@ -90,7 +88,7 @@ public class MainActivity extends Activity {
     private void sizeWindow(){
         Window w=getWindow(); WindowManager.LayoutParams a=w.getAttributes();
         int width=getResources().getDisplayMetrics().widthPixels;
-        a.width=Math.min(width-dp(24),dp(460)); a.height=dp(authorized?265:285);
+        a.width=width-dp(12); a.height=dp(authorized?265:285);
         a.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL; a.y=dp(20); w.setAttributes(a);
         w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
     }

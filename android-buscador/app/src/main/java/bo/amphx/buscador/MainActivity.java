@@ -50,12 +50,12 @@ public class MainActivity extends Activity {
         setFinishOnTouchOutside(false);
         LinearLayout root=new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(10),dp(10),dp(10),dp(8));
-        root.setBackground(metalizado(18));
+        root.setPadding(0,0,0,0);
+        root.setBackgroundColor(Color.TRANSPARENT);
         heading=new TextView(this);
         heading.setText("TIENDA AMPHX"); heading.setTextSize(14); heading.setTextColor(Color.WHITE);
         heading.setGravity(Gravity.CENTER); heading.setPadding(0,dp(2),0,dp(6));
-        LinearLayout titleRow=new LinearLayout(this); titleRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout titleRow=new LinearLayout(this); titleRow.setGravity(Gravity.CENTER_VERTICAL); titleRow.setBackground(metalizado(18));
         titleRow.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
         TextView closeLogin=new TextView(this); closeLogin.setText("Cerrar"); closeLogin.setGravity(Gravity.CENTER); closeLogin.setTextColor(Color.WHITE); closeLogin.setPadding(dp(12),dp(10),dp(12),dp(10)); closeLogin.setOnClickListener(v->finish());
         titleRow.addView(closeLogin,new LinearLayout.LayoutParams(-2,-2));
@@ -71,7 +71,8 @@ public class MainActivity extends Activity {
         bar.addView(clear,new LinearLayout.LayoutParams(dp(36),-1));
         TextView close=new TextView(this); close.setText("Cerrar"); close.setTextColor(Color.WHITE); close.setGravity(Gravity.CENTER); close.setPadding(dp(8),0,dp(8),0); close.setContentDescription("Cerrar buscador sin cerrar sesión"); close.setOnClickListener(v->finish());
         bar.addView(close,new LinearLayout.LayoutParams(-2,-1));
-        root.addView(bar,new LinearLayout.LayoutParams(-1,dp(48))); bar.setVisibility(View.GONE);
+        LinearLayout.LayoutParams barParams=new LinearLayout.LayoutParams(-1,dp(56)); barParams.bottomMargin=dp(3);
+        root.addView(bar,barParams); bar.setVisibility(View.GONE);
         search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
         search.setOnEditorActionListener((v,action,event)->{if(action!=android.view.inputmethod.EditorInfo.IME_ACTION_DONE)return false; InputMethodManager ime=(InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE); if(ime!=null)ime.hideSoftInputFromWindow(search.getWindowToken(),0); return true;});
         web=new WebView(this); web.setBackgroundColor(Color.TRANSPARENT);
@@ -89,22 +90,44 @@ public class MainActivity extends Activity {
                 view.evaluateJavascript("(function(){var s=document.createElement('style');s.textContent="+JSONObject.quote(css)+";document.head.appendChild(s);var b=document.getElementById('buscar');if(b){b.removeAttribute('autofocus');b.tabIndex=-1;}var out=document.getElementById('salir');if(out){out.textContent='Cerrar sesión';document.querySelector('main').appendChild(out);}})()",null);
             }
         });
-        root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout resultsPanel=new LinearLayout(this);
+        resultsPanel.setOrientation(LinearLayout.VERTICAL);
+        resultsPanel.setPadding(dp(10),dp(8),dp(10),dp(8));
+        resultsPanel.setBackground(metalizado(18));
+        resultsPanel.addView(web,new LinearLayout.LayoutParams(-1,0,1));
+        root.addView(resultsPanel,new LinearLayout.LayoutParams(-1,0,1));
         FrameLayout frame=new FrameLayout(this);
         frame.setBackgroundColor(Color.TRANSPARENT);
         frame.setOnClickListener(v->finish());
         root.setClickable(true);
-        // Keep the panel at half the usable display, and shrink when the keyboard needs space.
-        android.graphics.Rect bounds=new android.graphics.Rect();
-        w.getDecorView().getWindowVisibleDisplayFrame(bounds);
-        int displayHeight=getResources().getDisplayMetrics().heightPixels;
-        final int panelHeight=Math.max(dp(160),(bounds.height()>dp(300)?Math.min(bounds.height(),displayHeight):displayHeight)/2);
-        FrameLayout.LayoutParams panel=new FrameLayout.LayoutParams(-1,panelHeight,Gravity.TOP);
+        // Replace the launcher bar in-place; the results start directly below it.
+        final android.graphics.Rect source=getIntent().getSourceBounds();
+        final int displayHeight=getResources().getDisplayMetrics().heightPixels;
+        final int screenHeight=android.os.Build.VERSION.SDK_INT>=30
+            ?getWindowManager().getCurrentWindowMetrics().getBounds().height():displayHeight;
+        FrameLayout.LayoutParams panel=new FrameLayout.LayoutParams(-1,dp(280),Gravity.TOP|Gravity.LEFT);
         frame.addView(root,panel);
         frame.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,orr,ob)->{
-            int available=b-t; if(available<=0)return;
-            int wanted=Math.min(panelHeight,available);
-            if(root.getLayoutParams().height!=wanted){root.getLayoutParams().height=wanted;root.requestLayout();}
+            int width=r-l, available=b-t;
+            if(width<=0||available<=0)return;
+            int[] origin=new int[2]; frame.getLocationOnScreen(origin);
+            boolean anchored=source!=null && source.width()>=dp(140) &&
+                source.height()>=dp(28) && source.height()<=dp(120) &&
+                source.left>=origin[0]-dp(8) && source.right<=origin[0]+width+dp(8) &&
+                source.top>=origin[1]-dp(8) && source.top<origin[1]+available-dp(80);
+            int left=anchored?Math.max(0,source.left-origin[0]):dp(8);
+            int top=anchored?Math.max(0,source.top-origin[1]):dp(18);
+            int barHeight=anchored?source.height():dp(56);
+            int panelWidth=anchored?Math.min(width-left,source.width()):Math.max(1,width-2*dp(8));
+            int targetBottom=screenHeight/2-origin[1];
+            int targetHeight=Math.max(barHeight+dp(100),targetBottom-top);
+            int wanted=Math.max(1,Math.min(available-top,targetHeight));
+            FrameLayout.LayoutParams lp=(FrameLayout.LayoutParams)root.getLayoutParams();
+            if(lp.width!=panelWidth||lp.height!=wanted||lp.leftMargin!=left||lp.topMargin!=top){
+                lp.width=panelWidth;lp.height=wanted;lp.leftMargin=left;lp.topMargin=top;
+                root.setLayoutParams(lp);
+            }
+            if(barParams.height!=barHeight){barParams.height=barHeight;bar.setLayoutParams(barParams);}
         });
         setContentView(frame);
         sizeWindow();

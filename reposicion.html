@@ -21,6 +21,13 @@ form button[hidden]{display:none!important}
 
 .purchase.done.buy-item mark,.purchase.done.buy-item .nombre{text-decoration:line-through}
  .past-day-groups{margin-top:12px}
+
+/* Solo PRODUCTOS REPUESTOS: desplegable encima de la columna de eliminar. */
+section .repuestos-toggle{display:grid;grid-template-columns:minmax(0,1fr) 38px;align-items:center;gap:6px;min-height:38px;margin:5px 0 2px;cursor:pointer;list-style:none;touch-action:manipulation}
+.repuestos-toggle::-webkit-details-marker{display:none}.repuestos-toggle::marker{content:""}
+.repuestos-arrow{justify-self:center;width:12px;height:12px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:translateY(-3px) rotate(45deg)}
+.repuestos-fold[open]>.repuestos-toggle .repuestos-arrow{transform:translateY(3px) rotate(225deg)}
+.repuestos-toggle:focus-visible{outline:2px solid #505256;outline-offset:2px}
 </style></head><body><main><header><h1>REPOSICIÓN Y COMPRAS</h1><a href="./costos-real.html">← COSTOS</a></header>
 <p id="estado" role="status" aria-live="polite">Comprobando acceso…</p><div id="acceso" hidden class="toolbar"><a href="./costos-real.html">ABRIR COSTOS E INICIAR SESIÓN</a><button id="reintentar" type="button">REINTENTAR</button></div><noscript>Activá JavaScript o abrí esta página en Chrome.</noscript>
 <div id="app" hidden><p class="voice-help">Tocá dos veces el título de una ficha de hoy para dictar. Decí «siguiente tarea» para separar y «terminar tarea» para cerrar. El navegador puede usar su servicio de voz.</p><div id="days"></div><section><details class="history-panel"><summary class="history-toggle">HISTORIAL Y ESTADÍSTICAS</summary><p class="muted">Reposiciones, compras y tareas se contabilizan por separado. Las cantidades cuentan solo productos recogidos, no ventas.</p><div class="statsbuttons"><button id="stats">REPOSICIÓN · 30 DÍAS</button><button id="buyStats">COMPRAS · 30 DÍAS</button><button id="csv">HISTORIAL REPOSICIÓN CSV</button><button id="buyCsv">HISTORIAL COMPRAS CSV</button><button id="taskStats">POR HACER · 30 DÍAS</button><button id="taskCsv">HISTORIAL TAREAS CSV</button></div><div id="ranking" aria-live="polite"></div></details></section></div></main>
@@ -47,7 +54,7 @@ const listFor=k=>k==='task'?tasks:k?buys:rows;
 const prefixFor=k=>k==='task'?'t':k?'b':'r';
 function setList(k,value){if(k==='task')tasks=value;else if(k)buys=value;else rows=value;}
 let rows=[],buys=[],tasks=[],busy=false,allowed=false,today=fechaLocal(),viewLimit=30;
-const collapsed=new Map(),drafts=new Map();
+const collapsed=new Map(),drafts=new Map(),repuestosOpen=new Map();
 const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 function estado(msg,error=false){$('estado').textContent=msg;$('estado').classList.toggle('error',error);}
 function lock(v,keepInputs=false){busy=v;for(const el of $('app').querySelectorAll('button,input')){if(v&&keepInputs&&el.tagName==='INPUT')continue;el.disabled=v;}}
@@ -70,7 +77,17 @@ function makeList(date,isBuy){
  top.dataset.part='pending';bottom.dataset.part='done';
  top.append(pending);
  if(isBuy!=='task')bottom.classList.add('repo-completed');
-  if(isBuy!=='task'||done.childElementCount)bottom.append(node('h3','listheading',isBuy==='task'?'HECHO':isBuy?'COMPRAS REALIZADAS':'PRODUCTOS REPUESTOS'),done);
+ if(isBuy===false){
+  const details=node('details','repuestos-fold');
+  const summary=node('summary','listheading repuestos-toggle');
+  const arrow=node('span','repuestos-arrow');arrow.setAttribute('aria-hidden','true');
+  summary.append(node('span','','PRODUCTOS REPUESTOS'),arrow);
+  details.open=repuestosOpen.get(date)===true;
+  summary.addEventListener('click',e=>{
+   e.preventDefault();details.open=!details.open;repuestosOpen.set(date,details.open);
+  });
+  details.append(summary,done);bottom.append(details);
+ }else if(isBuy!=='task'||done.childElementCount)bottom.append(node('h3','listheading',isBuy==='task'?'HECHO':'COMPRAS REALIZADAS'),done);
  wrap.append(top,bottom);return wrap;
 }
 function refreshLists(date){for(const isBuy of [false,true,'task']){const key=prefixFor(isBuy)+date;const target=[...$('days').querySelectorAll('[data-list]')].find(n=>n.dataset.list===key);if(target){const next=makeList(date,isBuy);for(const part of ['pending','done'])target.querySelector('[data-part='+part+']').replaceWith(next.querySelector('[data-part='+part+']'));}} $('ranking').replaceChildren();}

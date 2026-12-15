@@ -20,6 +20,7 @@ form button[hidden]{display:none!important}
 .purchaseform .purchase-entry{grid-column:1;grid-row:1;justify-self:start;flex-shrink:0}.purchaseform input[type=text]{grid-column:2;grid-row:1;min-width:0;min-height:36px;border-bottom:1px solid #77797C}
 
 .purchase.done.buy-item mark,.purchase.done.buy-item .nombre{text-decoration:line-through}
+ .past-day-groups{margin-top:12px}
 </style></head><body><main><header><h1>REPOSICIÓN Y COMPRAS</h1><a href="./costos-real.html">← COSTOS</a></header>
 <p id="estado" role="status" aria-live="polite">Comprobando acceso…</p><div id="acceso" hidden class="toolbar"><a href="./costos-real.html">ABRIR COSTOS E INICIAR SESIÓN</a><button id="reintentar" type="button">REINTENTAR</button></div><noscript>Activá JavaScript o abrí esta página en Chrome.</noscript>
 <div id="app" hidden><p class="voice-help">Tocá dos veces el título de una ficha de hoy para dictar. Decí «siguiente tarea» para separar y «terminar tarea» para cerrar. El navegador puede usar su servicio de voz.</p><div id="days"></div><section><details class="history-panel"><summary class="history-toggle">HISTORIAL Y ESTADÍSTICAS</summary><p class="muted">Reposiciones, compras y tareas se contabilizan por separado. Las cantidades cuentan solo productos recogidos, no ventas.</p><div class="statsbuttons"><button id="stats">REPOSICIÓN · 30 DÍAS</button><button id="buyStats">COMPRAS · 30 DÍAS</button><button id="csv">HISTORIAL REPOSICIÓN CSV</button><button id="buyCsv">HISTORIAL COMPRAS CSV</button><button id="taskStats">POR HACER · 30 DÍAS</button><button id="taskCsv">HISTORIAL TAREAS CSV</button></div><div id="ranking" aria-live="polite"></div></details></section></div></main>
@@ -258,10 +259,27 @@ function card(date,isBuy){
  return section;
 }
 function render(){
- captureDrafts();voiceForms.clear();const root=$('days');root.replaceChildren();
- const dates=[...new Set([today,...rows.map(r=>r.fecha),...buys.map(r=>r.fecha),...tasks.map(r=>r.fecha)])].sort((a,b)=>b.localeCompare(a));
- for(const date of dates.slice(0,viewLimit)){const group=node('div','daily');for(const kind of [false,true,'task']){if(date===today||listFor(kind).some(r=>r.fecha===date))group.append(card(date,kind));}if(group.childElementCount)root.append(group);}
- if(dates.length>viewLimit){const more=node('button','','VER MÁS FECHAS');more.type='button';more.onclick=()=>{viewLimit+=30;render();};root.append(more);}
+ captureDrafts();voiceForms.clear();
+ const root=$('days'),wasOpen=Boolean(root.querySelector('#pastDays')?.open);
+ root.replaceChildren();
+ const groupFor=date=>{
+  const group=node('div','daily');
+  group.append(card(date,false),card(date,true),card(date,'task'));
+  return group;
+ };
+ root.append(groupFor(today));
+ const dates=[...new Set([...rows.map(r=>r.fecha),...buys.map(r=>r.fecha),...tasks.map(r=>r.fecha)])].filter(d=>d!==today).sort((a,b)=>b.localeCompare(a));
+ if(!dates.length)return;
+ const section=node('section'),past=node('details','history-panel');
+ past.id='pastDays';past.open=wasOpen;
+ past.append(node('summary','history-toggle','FECHAS ANTERIORES'));
+ const groups=node('div','past-day-groups');
+ for(const date of dates.slice(0,viewLimit))groups.append(groupFor(date));
+ if(dates.length>viewLimit){
+  const more=node('button','','VER MÁS FECHAS');more.type='button';
+  more.onclick=()=>{viewLimit+=30;render();};groups.append(more);
+ }
+ past.append(groups);section.append(past);root.append(section);
 }
 async function load(){const result=await Promise.all([all(),all(null,null,buyTable),all(null,null,taskTable)]);rows=result[0];buys=result[1];tasks=result[2];today=fechaLocal();render();}
 async function run(fn,after,keepInputs=false){if(busy||!allowed)return;lock(true,keepInputs);try{await fn();estado('Guardado y sincronizado.');return true;}catch(e){estado('No se pudo completar: '+(e.message||e)+'. Revisá la conexión e intentá nuevamente.',true);return false;}finally{lock(false);if(after)after();rollover();}}

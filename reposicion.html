@@ -16,6 +16,7 @@ section .voice-title::after{content:" 🎙";font-size:.8em}
 section .voice-title:is(:focus-visible,[aria-pressed=true]){outline:2px solid #a96911;outline-offset:2px}
 section .voice-title[aria-pressed=true]::after{content:" · ESCUCHANDO";font-size:.7em}
 form button[hidden]{display:none!important}
+.repoform .repo-entry{grid-column:1;grid-row:1;justify-self:start;flex-shrink:0}.repoform input[type=text]{grid-column:2;grid-row:1}.repoform input[type=number]{grid-column:3;grid-row:1}.repo-completed .daylist:empty{min-height:36px}
 .purchaseform .purchase-entry{grid-column:1;grid-row:1;justify-self:start;flex-shrink:0}.purchaseform input[type=text]{grid-column:2;grid-row:1;min-width:0;min-height:36px;border-bottom:1px solid #77797C}
 </style></head><body><main><header><h1>REPOSICIÓN Y COMPRAS</h1><a href="./costos-real.html">← COSTOS</a></header>
 <p id="estado" role="status" aria-live="polite">Comprobando acceso…</p><div id="acceso" hidden class="toolbar"><a href="./costos-real.html">ABRIR COSTOS E INICIAR SESIÓN</a><button id="reintentar" type="button">REINTENTAR</button></div><noscript>Activá JavaScript o abrí esta página en Chrome.</noscript>
@@ -65,7 +66,8 @@ function makeList(date,isBuy){
  const top=node('div','repo-part'),bottom=node('div','repo-part');
  top.dataset.part='pending';bottom.dataset.part='done';
  top.append(pending);
- if(done.childElementCount)bottom.append(node('h3','listheading',isBuy==='task'?'HECHO':isBuy?'COMPRAS REALIZADAS':'PRODUCTOS REPUESTOS'),done);
+ if(!isBuy)bottom.classList.add('repo-completed');
+  if(!isBuy||done.childElementCount)bottom.append(node('h3','listheading',isBuy==='task'?'HECHO':isBuy?'COMPRAS REALIZADAS':'PRODUCTOS REPUESTOS'),done);
  wrap.append(top,bottom);return wrap;
 }
 function refreshLists(date){for(const isBuy of [false,true,'task']){const key=prefixFor(isBuy)+date;const target=[...$('days').querySelectorAll('[data-list]')].find(n=>n.dataset.list===key);if(target){const next=makeList(date,isBuy);for(const part of ['pending','done'])target.querySelector('[data-part='+part+']').replaceWith(next.querySelector('[data-part='+part+']'));}} $('ranking').replaceChildren();}
@@ -171,7 +173,7 @@ function formFor(date,isBuy){
  let qty;
  if(isBuy){const bullet=isBuy===true?node('button','check purchase-entry',''):node('span','bullet','•');if(isBuy===true){bullet.type='submit';bullet.setAttribute('aria-label','Guardar nueva compra');bullet.title='Guardar compra';}else bullet.setAttribute('aria-hidden','true');input.placeholder=isBuy==='task'?'ESCRIBIR TAREA':'ESCRIBIR COMPRA';input.setAttribute('aria-label',isBuy==='task'?'Nueva tarea':'Nueva compra');form.append(bullet,input);}
  else{
-  const bullet=node('span','bullet','•');bullet.setAttribute('aria-hidden','true');input.placeholder='PRODUCTO';input.setAttribute('aria-label','Producto');
+  const bullet=node('button','check repo-entry','');bullet.type='submit';bullet.setAttribute('aria-label','Guardar nuevo producto');bullet.title='Guardar producto';input.placeholder='PRODUCTO';input.setAttribute('aria-label','Producto');
   qty=node('input');qty.type='number';qty.min='1';qty.max='100000';qty.step='1';qty.required=true;qty.inputMode='numeric';qty.enterKeyHint='done';qty.dataset.draft='q'+date;qty.value=drafts.get(qty.dataset.draft)||'1';qty.setAttribute('aria-label','Cantidad');
   form.append(bullet,input,qty);
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!busy&&clean(input.value)){qty.focus();qty.select();}}});

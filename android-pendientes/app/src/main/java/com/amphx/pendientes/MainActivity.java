@@ -9,7 +9,7 @@ import android.widget.*;
 public class MainActivity extends Activity {
  @Override public void onCreate(Bundle b){super.onCreate(b);show();}
  void show(){
-  LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(30,20,30,20);
+  LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(30,20,30,20);
   TextView title=new TextView(this);title.setText("AMPHX · PENDIENTES");title.setTextSize(20);box.addView(title);
   TextView status=new TextView(this);box.addView(status);setContentView(box);
   if(Api.hasSession(this)){

@@ -11,7 +11,7 @@ body{background:radial-gradient(ellipse at 28% -12%,#2b2b2b 0,transparent 43%),l
 section{background:#F5F3EE;color:#202124;border-color:#B9B9B6;color-scheme:light}section .listheading,section .datechip,section .statshead,section .bullet,section .history-toggle{color:#202124}section a{color:#202124}section button{background:#FFFFFF;color:#202124;border-color:#8B8D90}section button.primary{background:#303238;color:#FFFFFF;border-color:#303238}section input{background:#FFFFFF;color:#202124;border-color:#8B8D90}section input::placeholder{color:#595B5E}section .purchaseform input,section .repoform input[type=text]{border-bottom-color:#77797C}section .item{border-bottom-color:#CBC9C4}section .check,section .purchase .check{background:#FFFFFF;color:#202124;border-color:#77797C}section .done .check,section .purchase.done .check{background:#151515;color:#F5F3EE;border-color:#151515}section .done .nombre,section .done .cantidad{color:#505256}section .purchase .nombre,section .purchase.done .nombre{color:#202124}section .muted{color:#505256}section .error{color:#A51B1B}section button:focus-visible,section a:focus-visible,section input:focus-visible,section .history-toggle:focus-visible{outline-color:#505256}
 
 .voice-help{font-size:13px;color:#ddd;margin:0 0 8px}
-section .voice-title{background:transparent;color:inherit;min-height:44px;padding:3px 4px;border:0;text-align:left;font:inherit;font-weight:inherit}
+section .voice-title{background:transparent;color:inherit;min-height:44px;padding:3px 4px;border:0;text-align:left;font:inherit;font-weight:inherit;touch-action:manipulation;user-select:none}
 section .voice-title::after{content:" 🎙";font-size:.8em}
 section .voice-title:is(:focus-visible,[aria-pressed=true]){outline:2px solid #a96911;outline-offset:2px}
 section .voice-title[aria-pressed=true]::after{content:" · ESCUCHANDO";font-size:.7em}
@@ -19,7 +19,7 @@ section .voice-title[aria-pressed=true]::after{content:" · ESCUCHANDO";font-siz
 .voice-controls button{min-height:44px;font-size:13px}
 </style></head><body><main><header><h1>REPOSICIÓN Y COMPRAS</h1><a href="./costos-real.html">← COSTOS</a></header>
 <p id="estado" role="status" aria-live="polite">Comprobando acceso…</p><div id="acceso" hidden class="toolbar"><a href="./costos-real.html">ABRIR COSTOS E INICIAR SESIÓN</a><button id="reintentar" type="button">REINTENTAR</button></div><noscript>Activá JavaScript o abrí esta página en Chrome.</noscript>
-<div id="app" hidden><p class="voice-help">Tocá el título de una ficha de hoy para dictar. Decí «siguiente tarea» para separar y «terminar tarea» para cerrar. El navegador puede usar su servicio de voz.</p><div id="days"></div><section><details class="history-panel"><summary class="history-toggle">HISTORIAL Y ESTADÍSTICAS</summary><p class="muted">Reposiciones, compras y tareas se contabilizan por separado. Las cantidades cuentan solo productos recogidos, no ventas.</p><div class="statsbuttons"><button id="stats">REPOSICIÓN · 30 DÍAS</button><button id="buyStats">COMPRAS · 30 DÍAS</button><button id="csv">HISTORIAL REPOSICIÓN CSV</button><button id="buyCsv">HISTORIAL COMPRAS CSV</button><button id="taskStats">POR HACER · 30 DÍAS</button><button id="taskCsv">HISTORIAL TAREAS CSV</button></div><div id="ranking" aria-live="polite"></div></details></section></div></main>
+<div id="app" hidden><p class="voice-help">Tocá dos veces el título de una ficha de hoy para dictar. Decí «siguiente tarea» para separar y «terminar tarea» para cerrar. El navegador puede usar su servicio de voz.</p><div id="days"></div><section><details class="history-panel"><summary class="history-toggle">HISTORIAL Y ESTADÍSTICAS</summary><p class="muted">Reposiciones, compras y tareas se contabilizan por separado. Las cantidades cuentan solo productos recogidos, no ventas.</p><div class="statsbuttons"><button id="stats">REPOSICIÓN · 30 DÍAS</button><button id="buyStats">COMPRAS · 30 DÍAS</button><button id="csv">HISTORIAL REPOSICIÓN CSV</button><button id="buyCsv">HISTORIAL COMPRAS CSV</button><button id="taskStats">POR HACER · 30 DÍAS</button><button id="taskCsv">HISTORIAL TAREAS CSV</button></div><div id="ranking" aria-live="polite"></div></details></section></div></main>
 <script>
 (function(){
   const aviso=document.getElementById('estado'), acceso=document.getElementById('acceso');
@@ -156,7 +156,15 @@ function listenVoice(button,selected){
 }
 function voiceButton(text,label,selected){
  const b=node('button','voice-title',text);b.type='button';b.setAttribute('aria-label',label);
- b.setAttribute('aria-pressed','false');b.onclick=()=>listenVoice(b,selected);return b;
+ b.setAttribute('aria-pressed','false');
+ let firstTap=-Infinity;
+ b.onclick=e=>{
+  if(e.detail===0){firstTap=-Infinity;listenVoice(b,selected);return;}
+  const now=performance.now();
+  if(now-firstTap<=420){firstTap=-Infinity;listenVoice(b,selected);}
+  else firstTap=now;
+ };
+ return b;
 }
 function formFor(date,isBuy){
  const form=node('form',isBuy?'purchaseform':'repoform');const input=node('input');input.type='text';input.required=true;input.maxLength=isBuy?500:240;input.autocomplete='off';input.enterKeyHint=isBuy?'done':'next';input.dataset.draft=prefixFor(isBuy)+date;input.value=drafts.get(input.dataset.draft)||'';upperInput(input);
@@ -184,7 +192,7 @@ function card(date,isBuy){
  const section=node('section'),head=node('div','cardhead'),body=node('div');
  const label=isBuy==='task'?'POR HACER':isBuy?'COMPRAS PENDIENTES':'PRODUCTOS POR REPONER';
  const chip=node('span','datechip',dateText(date)),title=node('h2','listheading');
- if(date===today)title.append(voiceButton(label,label+' · activar o detener dictado',isBuy));else title.textContent=label;
+ if(date===today)title.append(voiceButton(label,label+' · doble toque para activar o detener dictado',isBuy));else title.textContent=label;
  head.append(title,chip);section.append(head,body);
  const list=makeList(date,isBuy);if(date===today)list.insertBefore(formFor(date,isBuy),list.querySelector('[data-part=done]'));
  body.append(list);

@@ -10,7 +10,7 @@ public class EntryActivity extends Activity {
  @Override public void onCreate(Bundle b){super.onCreate(b);
   if(!Api.hasSession(this)){startActivity(new Intent(this,MainActivity.class));finish();return;}
   int k=Api.kind(getIntent().getIntExtra("kind",0));setTitle(Api.LABELS[k]);
-  LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(24,16,24,16);
+  LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(24,16,24,16);
   TextView title=new TextView(this);title.setText(Api.LABELS[k]);title.setTextSize(19);box.addView(title);
   EditText text=new EditText(this);text.setHint(k==0?"PRODUCTO":k==1?"COMPRA":"TAREA");text.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);text.setFilters(new InputFilter[]{new InputFilter.AllCaps(),new InputFilter.LengthFilter(k==0?240:500)});box.addView(text);
   EditText qty=new EditText(this);qty.setHint("CANTIDAD");qty.setInputType(InputType.TYPE_CLASS_NUMBER);qty.setText("1");if(k==0)box.addView(qty);

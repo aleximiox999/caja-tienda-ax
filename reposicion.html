@@ -66,8 +66,8 @@ function makeList(date,isBuy){
  const top=node('div','repo-part'),bottom=node('div','repo-part');
  top.dataset.part='pending';bottom.dataset.part='done';
  top.append(pending);
- if(!isBuy)bottom.classList.add('repo-completed');
-  if(!isBuy||done.childElementCount)bottom.append(node('h3','listheading',isBuy==='task'?'HECHO':isBuy?'COMPRAS REALIZADAS':'PRODUCTOS REPUESTOS'),done);
+ if(isBuy!=='task')bottom.classList.add('repo-completed');
+  if(isBuy!=='task'||done.childElementCount)bottom.append(node('h3','listheading',isBuy==='task'?'HECHO':isBuy?'COMPRAS REALIZADAS':'PRODUCTOS REPUESTOS'),done);
  wrap.append(top,bottom);return wrap;
 }
 function refreshLists(date){for(const isBuy of [false,true,'task']){const key=prefixFor(isBuy)+date;const target=[...$('days').querySelectorAll('[data-list]')].find(n=>n.dataset.list===key);if(target){const next=makeList(date,isBuy);for(const part of ['pending','done'])target.querySelector('[data-part='+part+']').replaceWith(next.querySelector('[data-part='+part+']'));}} $('ranking').replaceChildren();}

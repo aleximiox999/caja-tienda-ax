@@ -9,9 +9,16 @@ body{background:radial-gradient(ellipse at 28% -12%,#2b2b2b 0,transparent 43%),l
 
 /* Blanco perla: solo colores dentro de las fichas */
 section{background:#F5F3EE;color:#202124;border-color:#B9B9B6;color-scheme:light}section .listheading,section .datechip,section .statshead,section .bullet,section .history-toggle{color:#202124}section a{color:#202124}section button{background:#FFFFFF;color:#202124;border-color:#8B8D90}section button.primary{background:#303238;color:#FFFFFF;border-color:#303238}section input{background:#FFFFFF;color:#202124;border-color:#8B8D90}section input::placeholder{color:#595B5E}section .purchaseform input,section .repoform input[type=text]{border-bottom-color:#77797C}section .item{border-bottom-color:#CBC9C4}section .check,section .purchase .check{background:#FFFFFF;color:#202124;border-color:#77797C}section .done .check,section .purchase.done .check{background:#151515;color:#F5F3EE;border-color:#151515}section .done .nombre,section .done .cantidad{color:#505256}section .purchase .nombre,section .purchase.done .nombre{color:#202124}section .muted{color:#505256}section .error{color:#A51B1B}section button:focus-visible,section a:focus-visible,section input:focus-visible,section .history-toggle:focus-visible{outline-color:#505256}
+
+.voice-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.voice-toolbar small{font-size:12px;color:#ddd}
+.voice-mic{min-height:44px}
+.voice-mic[aria-pressed=true]{outline:2px solid #c18028;outline-offset:2px}
+.voice-controls{grid-column:1/-1;display:flex;justify-content:flex-end;gap:6px}
+.voice-controls button{min-height:44px;font-size:13px}
 </style></head><body><main><header><h1>REPOSICIÓN Y COMPRAS</h1><a href="./costos-real.html">← COSTOS</a></header>
 <p id="estado" role="status" aria-live="polite">Comprobando acceso…</p><div id="acceso" hidden class="toolbar"><a href="./costos-real.html">ABRIR COSTOS E INICIAR SESIÓN</a><button id="reintentar" type="button">REINTENTAR</button></div><noscript>Activá JavaScript o abrí esta página en Chrome.</noscript>
-<div id="app" hidden><div id="days"></div><section><details class="history-panel"><summary class="history-toggle">HISTORIAL Y ESTADÍSTICAS</summary><p class="muted">Reposiciones, compras y tareas se contabilizan por separado. Las cantidades cuentan solo productos recogidos, no ventas.</p><div class="statsbuttons"><button id="stats">REPOSICIÓN · 30 DÍAS</button><button id="buyStats">COMPRAS · 30 DÍAS</button><button id="csv">HISTORIAL REPOSICIÓN CSV</button><button id="buyCsv">HISTORIAL COMPRAS CSV</button><button id="taskStats">POR HACER · 30 DÍAS</button><button id="taskCsv">HISTORIAL TAREAS CSV</button></div><div id="ranking" aria-live="polite"></div></details></section></div></main>
+<div id="app" hidden><div id="voiceToolbar" class="voice-toolbar"></div><div id="days"></div><section><details class="history-panel"><summary class="history-toggle">HISTORIAL Y ESTADÍSTICAS</summary><p class="muted">Reposiciones, compras y tareas se contabilizan por separado. Las cantidades cuentan solo productos recogidos, no ventas.</p><div class="statsbuttons"><button id="stats">REPOSICIÓN · 30 DÍAS</button><button id="buyStats">COMPRAS · 30 DÍAS</button><button id="csv">HISTORIAL REPOSICIÓN CSV</button><button id="buyCsv">HISTORIAL COMPRAS CSV</button><button id="taskStats">POR HACER · 30 DÍAS</button><button id="taskCsv">HISTORIAL TAREAS CSV</button></div><div id="ranking" aria-live="polite"></div></details></section></div></main>
 <script>
 (function(){
   const aviso=document.getElementById('estado'), acceso=document.getElementById('acceso');
@@ -62,6 +69,75 @@ function makeList(date,isBuy){
 }
 function refreshLists(date){for(const isBuy of [false,true,'task']){const key=prefixFor(isBuy)+date;const target=[...$('days').querySelectorAll('[data-list]')].find(n=>n.dataset.list===key);if(target){const next=makeList(date,isBuy);for(const part of ['pending','done'])target.querySelector('[data-part='+part+']').replaceWith(next.querySelector('[data-part='+part+']'));}} $('ranking').replaceChildren();}
 function captureDrafts(){for(const el of $('days').querySelectorAll('input[data-draft]'))drafts.set(el.dataset.draft,el.value);}
+const VoiceRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const voiceForms=new Map();
+let activeVoice=null;
+const voiceHint='Decí «por hacer», «por comprar» o «reposición», seguido de lo que querés anotar.';
+function parseVoice(transcript,selected){
+ const text=transcript.trim().replace(/\s+/g,' ');
+ const routing=/^(por hacer|(?:compras? )?pendientes?|por comprar|compras?|reposici[oó]n|por reponer|productos? por reponer)(?:\s*[,.:;–—-]\s*|\s+|$)/i.exec(text);
+ const route=routing?/^por hacer$/i.test(routing[1])?'task':/^(?:reposici[oó]n|por reponer|productos? por reponer)$/i.test(routing[1])?false:true:undefined;
+ const kind=selected===undefined?route:selected;
+ if(kind===undefined)return null;
+ const body=routing&&(selected===undefined||route===selected)?text.slice(routing[0].length):text;
+ let description=body.trim(),quantity=null;
+ if(kind===false){
+  const units=/^([1-9]\d{0,5})\s+(?:unidades?(?:\s+de)?|de)\s+(.+)$/i.exec(description);
+  if(units&&Number(units[1])<=100000){quantity=Number(units[1]);description=units[2];}
+ }
+ return description?{kind,description,quantity}:null;
+}
+function stopVoice(){
+ if(!activeVoice)return;
+ const a=activeVoice;activeVoice=null;clearTimeout(a.timer);
+ a.button.setAttribute('aria-pressed','false');
+ try{a.recognition.abort();}catch{}
+}
+function listenVoice(button,selected){
+ if(activeVoice){stopVoice();estado('Dictado cancelado.');return;}
+ if(!allowed||busy)return;
+ if(!VoiceRecognition){estado('El navegador no ofrece dictado directo. Usá el micrófono del teclado en el campo de la ficha.',true);return;}
+ const began=authVersion,day=today;
+ const rec=new VoiceRecognition();
+ const session={button,recognition:rec,timer:0};
+ activeVoice=session;
+ const current=()=>activeVoice===session;
+ const finish=()=>{if(!current())return false;activeVoice=null;clearTimeout(session.timer);button.setAttribute('aria-pressed','false');return true;};
+ rec.lang='es-BO';rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+ button.setAttribute('aria-pressed','true');
+ rec.onerror=({error})=>{
+  if(!finish())return;
+  estado(error==='not-allowed'||error==='service-not-allowed'?'No se pudo usar el micrófono. Revisá el permiso del sitio en Chrome o usá el dictado del teclado.':'No pude oír el dictado. Probá de nuevo.',true);
+ };
+ rec.onend=()=>{if(finish())estado('No escuché una tarea. Volvé a activar el dictado.',true);};
+ rec.onresult=e=>{
+  if(!finish()||!allowed||busy||began!==authVersion)return;
+  if(day!==fechaLocal()){rollover();estado('Cambió el día. Volvé a dictar en la ficha de hoy.',true);return;}
+  const parsed=parseVoice(e.results[0]?.[0]?.transcript||'',selected);
+  if(!parsed){estado(selected===undefined?voiceHint:'No reconocí texto para anotar.',true);return;}
+  const target=voiceForms.get(parsed.kind);
+  if(!target?.form.isConnected)return;
+  const {form,input,qty,save}=target;
+  if(clean(input.value)){estado('Ya hay texto pendiente en esa ficha. Guardalo o borralo antes de dictar.',true);return;}
+  if(parsed.description.length>input.maxLength){estado('El dictado es demasiado largo. Acortalo y volvé a probar.',true);return;}
+  input.value=clean(parsed.description);
+  if(qty&&parsed.quantity!==null)qty.value=String(parsed.quantity);
+  if(qty&&parsed.quantity===null){
+   estado('Producto anotado. Confirmá la cantidad y tocá Guardar.');
+   return;
+  }
+  save();
+ };
+ try{
+  rec.start();
+  estado(selected===undefined?'Escuchando… '+voiceHint:'Escuchando… Dictá lo que querés anotar.');
+  session.timer=setTimeout(()=>{if(current()){stopVoice();estado('Dictado detenido. Podés activarlo otra vez.');}},20000);
+ }catch{finish();estado('No se pudo iniciar el micrófono. Probá el dictado del teclado.',true);}
+}
+function voiceButton(text,label,selected){
+ const b=node('button','voice-mic',text);b.type='button';b.setAttribute('aria-label',label);
+ b.setAttribute('aria-pressed','false');b.onclick=()=>listenVoice(b,selected);return b;
+}
 function formFor(date,isBuy){
  const form=node('form',isBuy?'purchaseform':'repoform');const input=node('input');input.type='text';input.required=true;input.maxLength=isBuy?500:240;input.autocomplete='off';input.enterKeyHint=isBuy?'done':'next';input.dataset.draft=prefixFor(isBuy)+date;input.value=drafts.get(input.dataset.draft)||'';upperInput(input);
  let qty;
@@ -72,9 +148,13 @@ function formFor(date,isBuy){
   form.append(bullet,input,qty);
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!busy&&clean(input.value)){qty.focus();qty.select();}}});
   qty.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!busy){if(form.reportValidity())form.requestSubmit();}}});
-  const submit=node('button','','Guardar');submit.type='submit';submit.hidden=true;form.append(submit);
- }
- form.onsubmit=e=>{e.preventDefault();if(busy||!allowed)return;if(!isBuy&&document.activeElement===input){qty.focus();qty.select();return;}const producto=clean(input.value),cantidad=qty?Number(qty.value):null;if(!producto||(!isBuy&&(!Number.isInteger(cantidad)||cantidad<1||cantidad>100000)))return;void run(async()=>{
+  }
+ const controls=node('div','voice-controls');
+ const mic=voiceButton('🎙 Dictar',isBuy==='task'?'Dictar tarea':isBuy?'Dictar compra':'Dictar producto',isBuy);
+ const submit=node('button','','Guardar');submit.type='submit';controls.append(mic,submit);form.append(controls);
+ const save=()=>{if(form.reportValidity())form.requestSubmit(submit);};
+ voiceForms.set(isBuy,{form,input,qty,save});
+ form.onsubmit=e=>{e.preventDefault();if(busy||!allowed)return;if(!isBuy&&document.activeElement===input&&e.submitter!==submit){qty.focus();qty.select();return;}const producto=clean(input.value),cantidad=qty?Number(qty.value):null;if(!producto||(!isBuy&&(!Number.isInteger(cantidad)||cantidad<1||cantidad>100000)))return;void run(async()=>{
   const payload={producto,fecha:date};if(!isBuy)payload.cantidad=cantidad;
   const {data,error}=await db.from(tableFor(isBuy)).insert(payload).select().single();if(error)throw error;
   listFor(isBuy).push(data);if(clean(input.value)===producto){input.value='';drafts.delete(input.dataset.draft);}if(qty&&Number(qty.value)===cantidad){qty.value='1';drafts.delete(qty.dataset.draft);}refreshLists(date);
@@ -90,7 +170,7 @@ function card(date,isBuy){
  return section;
 }
 function render(){
- captureDrafts();const root=$('days');root.replaceChildren();
+ captureDrafts();voiceForms.clear();const root=$('days');root.replaceChildren();
  const dates=[...new Set([today,...rows.map(r=>r.fecha),...buys.map(r=>r.fecha),...tasks.map(r=>r.fecha)])].sort((a,b)=>b.localeCompare(a));
  for(const date of dates.slice(0,viewLimit)){const group=node('div','daily');group.append(card(date,false),card(date,true),card(date,'task'));root.append(group);}
  if(dates.length>viewLimit){const more=node('button','','VER MÁS FECHAS');more.type='button';more.onclick=()=>{viewLimit+=30;render();};root.append(more);}
@@ -105,7 +185,7 @@ async function stats(isBuy){await run(async()=>{const end=fechaLocal(),start=new
 async function exportCsv(isBuy){await run(async()=>{const data=await all(null,null,tableFor(isBuy));const cell=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const title=isBuy==='task'?'FECHA,TAREA,ESTADO,COMPLETADO_EN':isBuy?'FECHA,COMPRA,ESTADO,COMPLETADO_EN':'FECHA,PRODUCTO,CANTIDAD,ESTADO,COMPLETADO_EN';const csv='\uFEFF'+[title,...data.map(r=>(isBuy?[r.fecha,r.producto,r.completado_en?(isBuy==='task'?'HECHO':'COMPRADO'):'PENDIENTE',r.completado_en]:[r.fecha,r.producto,r.cantidad,r.completado_en?'RECOGIDO':'PENDIENTE',r.completado_en]).map(cell).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=url;a.download='AMPHX_'+(isBuy==='task'?'TAREAS':isBuy?'COMPRAS':'REPOSICION')+'_'+fechaLocal()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});}
 $('stats').onclick=()=>void stats(false);$('buyStats').onclick=()=>void stats(true);$('csv').onclick=()=>void exportCsv(false);$('buyCsv').onclick=()=>void exportCsv(true);$('taskStats').onclick=()=>void stats('task');$('taskCsv').onclick=()=>void exportCsv('task');
 let checking=false, authVersion=0;
-function showAccess(message){allowed=false;rows=[];buys=[];tasks=[];drafts.clear();$('days').replaceChildren();$('ranking').replaceChildren();$('app').hidden=true;$('acceso').hidden=false;estado(message,true);}
+function showAccess(message){stopVoice();voiceForms.clear();allowed=false;rows=[];buys=[];tasks=[];drafts.clear();$('days').replaceChildren();$('ranking').replaceChildren();$('app').hidden=true;$('acceso').hidden=false;estado(message,true);}
 async function init(){
  if(checking)return;checking=true;const version=++authVersion;
  $('acceso').hidden=true;estado('Comprobando acceso…');
@@ -127,6 +207,9 @@ async function init(){
 }
 $('reintentar').onclick=()=>void init();
 db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){authVersion++;showAccess('Sesión cerrada. Abrí COSTOS e iniciá sesión para continuar.');}});
+$('voiceToolbar').append(voiceButton('🎙 Dictar a una ficha','Dictar a una de las tres fichas'),node('small','','Se activa solo al tocar. El navegador puede usar su servicio de voz.'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice();});
+window.addEventListener('pagehide',stopVoice);
 window.dispatchEvent(new Event('amphx-reposicion-ready'));
 void init();
 </script></body></html>

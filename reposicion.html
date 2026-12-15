@@ -15,8 +15,7 @@ section .voice-title{background:transparent;color:inherit;min-height:44px;paddin
 section .voice-title::after{content:" 🎙";font-size:.8em}
 section .voice-title:is(:focus-visible,[aria-pressed=true]){outline:2px solid #a96911;outline-offset:2px}
 section .voice-title[aria-pressed=true]::after{content:" · ESCUCHANDO";font-size:.7em}
-.voice-controls{grid-column:1/-1;display:flex;justify-content:flex-end;gap:6px}
-.voice-controls button{min-height:44px;font-size:13px}
+form button[hidden]{display:none!important}
 </style></head><body><main><header><h1>REPOSICIÓN Y COMPRAS</h1><a href="./costos-real.html">← COSTOS</a></header>
 <p id="estado" role="status" aria-live="polite">Comprobando acceso…</p><div id="acceso" hidden class="toolbar"><a href="./costos-real.html">ABRIR COSTOS E INICIAR SESIÓN</a><button id="reintentar" type="button">REINTENTAR</button></div><noscript>Activá JavaScript o abrí esta página en Chrome.</noscript>
 <div id="app" hidden><p class="voice-help">Tocá dos veces el título de una ficha de hoy para dictar. Decí «siguiente tarea» para separar y «terminar tarea» para cerrar. El navegador puede usar su servicio de voz.</p><div id="days"></div><section><details class="history-panel"><summary class="history-toggle">HISTORIAL Y ESTADÍSTICAS</summary><p class="muted">Reposiciones, compras y tareas se contabilizan por separado. Las cantidades cuentan solo productos recogidos, no ventas.</p><div class="statsbuttons"><button id="stats">REPOSICIÓN · 30 DÍAS</button><button id="buyStats">COMPRAS · 30 DÍAS</button><button id="csv">HISTORIAL REPOSICIÓN CSV</button><button id="buyCsv">HISTORIAL COMPRAS CSV</button><button id="taskStats">POR HACER · 30 DÍAS</button><button id="taskCsv">HISTORIAL TAREAS CSV</button></div><div id="ranking" aria-live="polite"></div></details></section></div></main>
@@ -138,7 +137,7 @@ function listenVoice(button,selected){
      const {input,qty,save}=target;
      input.value=clean(parsed.description);
      if(qty&&parsed.quantity===null){
-      unsaved.push(clean(parsed.description)+' (confirmá la cantidad en la ficha)');return;
+      unsaved.push(clean(parsed.description)+' (ingresá la cantidad y pulsá Enter)');return;
      }
      if(qty)qty.value=String(parsed.quantity);
      if(await save(true))saved++;else unsaved.push(clean(parsed.description));
@@ -177,15 +176,14 @@ function formFor(date,isBuy){
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!busy&&clean(input.value)){qty.focus();qty.select();}}});
   qty.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!busy){if(form.reportValidity())form.requestSubmit();}}});
   }
- const controls=node('div','voice-controls');
-  const submit=node('button','','Guardar');submit.type='submit';controls.append(submit);form.append(controls);
+ const submit=node('button','','Guardar');submit.type='submit';submit.hidden=true;form.append(submit);
  const save=async(fromVoice=false)=>{if(busy||!allowed||!form.reportValidity())return false;const producto=clean(input.value),cantidad=qty?Number(qty.value):null;if(!producto||(!isBuy&&(!Number.isInteger(cantidad)||cantidad<1||cantidad>100000)))return false;return run(async()=>{
   const payload={producto,fecha:date};if(!isBuy)payload.cantidad=cantidad;
   const {data,error}=await db.from(tableFor(isBuy)).insert(payload).select().single();if(error)throw error;
   listFor(isBuy).push(data);if(clean(input.value)===producto){input.value='';drafts.delete(input.dataset.draft);}if(qty&&Number(qty.value)===cantidad){qty.value='1';drafts.delete(qty.dataset.draft);}refreshLists(date);
  },()=>{if(!fromVoice&&input.isConnected)input.focus();},!isBuy);};
  voiceForms.set(isBuy,{form,input,qty,save});
- form.onsubmit=e=>{e.preventDefault();if(busy||!allowed)return;if(!isBuy&&document.activeElement===input&&e.submitter!==submit){qty.focus();qty.select();return;}void save();};
+ form.onsubmit=e=>{e.preventDefault();if(busy||!allowed)return;if(!isBuy&&document.activeElement===input){qty.focus();qty.select();return;}void save();};
  return form;
 }
 function card(date,isBuy){

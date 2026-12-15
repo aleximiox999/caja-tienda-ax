@@ -72,59 +72,13 @@ function captureDrafts(){for(const el of $('days').querySelectorAll('input[data-
 const VoiceRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const voiceForms=new Map();
 let activeVoice=null,voicePending=0;
-const normalizeNumber=text=>text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-const voiceNumbers=new Map();
-const smallNumbers='cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve'.split(' ');
-smallNumbers.forEach((word,value)=>voiceNumbers.set(word,value));
-voiceNumbers.set('un',1);voiceNumbers.set('una',1);voiceNumbers.set('veintiun',21);voiceNumbers.set('veintiuna',21);
-const tensWords=['treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
-const onesWords=[...voiceNumbers].filter(([,value])=>value>=1&&value<=9);
-tensWords.forEach((word,index)=>{
- const base=(index+3)*10;voiceNumbers.set(word,base);
- for(const [one,value] of onesWords)voiceNumbers.set(word+' y '+one,base+value);
-});
-voiceNumbers.set('cien',100);
-const underHundred=[...voiceNumbers].filter(([,value])=>value>=1&&value<100);
-const hundredWords=['ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
-hundredWords.forEach((word,index)=>{
- const base=(index+1)*100;if(index)voiceNumbers.set(word,base);
- for(const [rest,value] of underHundred)voiceNumbers.set(word+' '+rest,base+value);
-});
-function voiceQuantity(text){
- const token=normalizeNumber(text);
- let value;
- if(/^\d{1,6}$/.test(token))value=Number(token);
- else if(voiceNumbers.has(token))value=voiceNumbers.get(token);
- else{
-  const thousands=/^(?:(.+) )?mil(?: (.+))?$/.exec(token);
-  if(!thousands)return null;
-  const head=thousands[1]?voiceNumbers.get(thousands[1]):1;
-  const tail=thousands[2]?voiceNumbers.get(thousands[2]):0;
-  if(!Number.isInteger(head)||head<1||!Number.isInteger(tail))return null;
-  value=head*1000+tail;
- }
- return Number.isInteger(value)&&value>=1&&value<=100000?value:null;
-}
 function parseVoice(transcript,kind){
- const original=transcript.trim().replace(/\s+/g,' ');
- if(kind!==false)return {kind,description:original,quantity:null};
- const text=original.replace(/[.?!]+$/,'').trim();
- const front=/^(.+?)\s+(?:unidades?|botellas?)\s+(?:de\s+)?(.+)$/i.exec(text);
- if(front){
-  const quantity=voiceQuantity(front[1]);
-  if(quantity!==null)return {kind,description:front[2],quantity};
+ let description=transcript.trim().replace(/\s+/g,' '),quantity=null;
+ if(kind===false){
+  const units=/^([1-9]\d{0,5})\s+(?:unidades?(?:\s+de)?|de)\s+(.+)$/i.exec(description);
+  if(units&&Number(units[1])<=100000){quantity=Number(units[1]);description=units[2];}
  }
- const tail=text.replace(/[\s,;:]+(?:unidades?|botellas?)$/i,'').trim();
- const alone=voiceQuantity(tail);
- if(alone!==null)return {kind,description:'',quantity:alone};
- for(const m of tail.matchAll(/[\s,;:]+(?=[\p{L}\d])/gu)){
-  const product=tail.slice(0,m.index).trim();
-  if(/\d$/.test(product)&&m[0]===','&&/\d/.test(tail[m.index+1]||''))continue;
-  const quantity=voiceQuantity(tail.slice(m.index+m[0].length));
-  if(quantity!==null&&!/(?:^|\s)(?:de|del|modelo|n[uú]mero|nro|menos|negativo|coma|punto)$/i.test(product))
-   return {kind,description:product,quantity};
- }
- return {kind,description:original,quantity:null};
+ return {kind,description,quantity};
 }
 function stopVoice(){
  if(!activeVoice)return;
@@ -139,13 +93,12 @@ function listenVoice(button,selected){
  const began=authVersion,day=today;
  const rec=new VoiceRecognition();
  const session={button,recognition:rec,timer:0};
- let queue=Promise.resolve(),recognized=0,saved=0,waitingProduct='';
+ let queue=Promise.resolve(),recognized=0,saved=0;
  const seen=new Set(), unsaved=[];
  activeVoice=session;
  const current=()=>activeVoice===session;
  const summarize=()=>queue.then(()=>{
   if(!allowed||began!==authVersion||activeVoice)return;
-  if(waitingProduct)unsaved.push(waitingProduct+' (falta la cantidad)');
   if(unsaved.length)estado('No se guardó: '+unsaved.join(' · '),true);
   else estado(saved?saved+' '+(saved===1?'entrada guardada.':'entradas guardadas.'):'Dictado terminado sin guardar entradas.');
  });
@@ -173,30 +126,21 @@ function listenVoice(button,selected){
    const chunks=spoken.split(/[\s,.;:]*\bsiguiente (?:tarea|compra|producto)\b[\s,.;:]*/i);
    for(const chunk of chunks){
     const parsed=parseVoice(chunk,selected);
-    if(!parsed.description&&parsed.quantity===null)continue;
+    if(!parsed.description)continue;
     recognized++;voicePending++;
     queue=queue.then(async()=>{
      if(!allowed||began!==authVersion)return;
      const target=voiceForms.get(parsed.kind);
-     const entry=clean(parsed.description);
-     if(busy||day!==fechaLocal()||!target?.form.isConnected||entry.length>target.input.maxLength){
-      unsaved.push(entry||'cantidad '+parsed.quantity);return;
+     if(busy||day!==fechaLocal()||!target?.form.isConnected||clean(target.input.value)||parsed.description.length>target.input.maxLength){
+      unsaved.push(clean(parsed.description));return;
      }
      const {input,qty,save}=target;
-     if(!entry){
-      if(!qty||!waitingProduct||clean(input.value)!==waitingProduct){estado('Dictá primero el nombre del producto y luego la cantidad.',true);return;}
-      qty.value=String(parsed.quantity);
-      const previous=waitingProduct;waitingProduct='';
-      if(await save(true))saved++;else unsaved.push(previous);
-      return;
-     }
-     if(clean(input.value)){unsaved.push(entry);return;}
-     input.value=entry;
+     input.value=clean(parsed.description);
      if(qty&&parsed.quantity===null){
-      waitingProduct=entry;estado('Escuchando… ahora dictá la cantidad de '+entry+'.');return;
+      unsaved.push(clean(parsed.description)+' (ingresá la cantidad y pulsá Enter)');return;
      }
      if(qty)qty.value=String(parsed.quantity);
-     if(await save(true))saved++;else unsaved.push(entry);
+     if(await save(true))saved++;else unsaved.push(clean(parsed.description));
     }).catch(()=>{if(allowed&&began===authVersion)unsaved.push(clean(parsed.description));})
       .finally(()=>{voicePending--;});
    }

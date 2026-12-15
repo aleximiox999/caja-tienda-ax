@@ -9,22 +9,186 @@
 <section id="app" class="hidden"><div class="box"><label for="buscar">BUSCAR PRODUCTO</label><div class="row"><input id="buscar" type="search" placeholder="Ej.: PILFRUT, HELADO, 779…" autocomplete="off" spellcheck="false" autofocus><button id="limpiar" type="button" aria-label="Borrar búsqueda">✕</button></div><p class="hint">Escribí un nombre o código. Los resultados aparecen al instante.</p><button id="actualizar" type="button" style="margin-top:12px">Actualizar precios</button></div><div id="resultados" aria-live="polite"></div></section>
 <footer>SOLO CONSULTA · No registra ventas ni modifica inventario.</footer></main>
 <script type="module">
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
-const db=createClient('https://tdentkkksydawctcezrs.supabase.co','sb_publishable_WJJH9gIvf7vb-fMrVtz5Cw_MzHGK4wh',{auth:{persistSession:true,autoRefreshToken:true}});
-const $=id=>document.getElementById(id);let catalogo=[],autorizado=false;
+const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2})+' Bs';
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleUpperCase('es-BO');
+const CACHE_KEY='amphx_buscador_catalogo_v2', MAX_CACHE_AGE=30*24*60*60*1000;
+let db=null,catalogo=[],autorizado=false,ultimoUsuario=null,validando=false,sincronizando=false,arrancando=false;
+let reintento=null,fallos=0,ultimaActualizacion=0;
+const retry=document.createElement('button');
+retry.id='reconexion';retry.type='button';retry.className='hidden';retry.textContent='Reintentar conexión';
+retry.style.marginBottom='12px';
+$('estado').after(retry);
 function show(id,yes){$(id).classList.toggle('hidden',!yes)}
 function estado(msg){$('estado').textContent=msg}
-function render(){const q=norm($('buscar').value.trim());$('resultados').replaceChildren();if(!q){$('resultados').innerHTML='<div class="empty">Escribí para buscar un producto.</div>';return}
-const list=catalogo.filter(p=>norm(p.detalles).includes(q)||norm(p.codigo_barras).includes(q));
-if(!list.length){$('resultados').innerHTML='<div class="empty">No se encontraron productos.</div>';return}
-const frag=document.createDocumentFragment();for(const p of list){const el=document.createElement('div');el.className='item';const nombre=document.createElement('strong');nombre.textContent=p.detalles||'Producto sin nombre';const precio=document.createElement('div');precio.className='precio';precio.textContent=fmt(p.precio_venta);el.append(nombre,precio);frag.append(el)}$('resultados').append(frag)}
-async function actualizar(){estado('Actualizando precios…');const {data,error}=await db.rpc('listar_catalogo_venta');if(error){estado('No se pudieron actualizar los precios: '+error.message);return}catalogo=Array.isArray(data)?data:[];estado(catalogo.length+' productos disponibles · Precios actualizados');render()}
-let reintentoSesion; function reintentarSesion(){estado('No se pudo comprobar la sesión. Reintentando…');clearTimeout(reintentoSesion);reintentoSesion=setTimeout(()=>void entrar(),5000)}
-async function entrar(){clearTimeout(reintentoSesion);show('app',false);show('login',false);show('salir',false);let user=null;try{const {data,error}=await db.auth.getSession();if(error){if(!['refresh_token_not_found','refresh_token_already_used','session_not_found'].includes(error.code)){reintentarSesion();return}}if(data?.session){const verificacion=await db.auth.getUser();if(verificacion.error){if(!['session_not_found','user_not_found','bad_jwt','refresh_token_not_found','refresh_token_already_used'].includes(verificacion.error.code)){reintentarSesion();return}}else user=verificacion.data?.user}}catch(_){reintentarSesion();return}if(!user){autorizado=false;show('login',true);estado('Ingresá con tu cuenta AMPHX.');return}
-const {data:empleado,error}=await db.from('empleados').select('id,activo,auth_user_id').eq('auth_user_id',user.id).maybeSingle();if(error){reintentarSesion();return}if(!empleado?.activo){autorizado=false;show('login',true);estado('Cuenta sin autorización para consultar precios.');return}autorizado=true;show('app',true);show('salir',true);await actualizar();$('buscar').focus()}
-$('formLogin').addEventListener('submit',async e=>{e.preventDefault();estado('Iniciando sesión…');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){estado(error.message);return}await entrar()});
-$('buscar').addEventListener('input',render);$('limpiar').addEventListener('click',()=>{$('buscar').value='';render();$('buscar').focus()});$('actualizar').addEventListener('click',actualizar);
-$('salir').addEventListener('click',async()=>{await db.auth.signOut();catalogo=[];autorizado=false;await entrar()});window.addEventListener('online',()=>{if(autorizado)void actualizar();else if($('login').classList.contains('hidden'))void entrar()});window.addEventListener('offline',()=>estado('Sin conexión: los precios mostrados pueden estar desactualizados.'));await entrar();
+function mostrarReintento(yes){retry.classList.toggle('hidden',!yes)}
+function limite(p,ms){
+ let timer;
+ return Promise.race([Promise.resolve(p),new Promise((_,reject)=>{
+  timer=setTimeout(()=>reject(new Error('Tiempo de espera agotado')),ms);
+ })]).finally(()=>clearTimeout(timer));
+}
+function leerCache(uid){
+ try{
+  const x=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+  if(x&&x.uid===uid&&Array.isArray(x.productos)&&Date.now()-x.fecha<MAX_CACHE_AGE)return x.productos;
+ }catch(_){}
+ return null;
+}
+function guardarCache(uid,productos){
+ try{
+  const data=productos.map(p=>({id:p.id,detalles:p.detalles,codigo_barras:p.codigo_barras,precio_venta:p.precio_venta}));
+  localStorage.setItem(CACHE_KEY,JSON.stringify({uid,fecha:Date.now(),productos:data}));
+ }catch(_){}
+}
+function mostrarBuscador(){
+ show('app',true);show('login',false);show('salir',true);autorizado=true;render();
+}
+function mostrarLogin(mensaje){
+ autorizado=false;ultimoUsuario=null;catalogo=[];
+ show('app',false);show('login',true);show('salir',false);
+ estado(mensaje||'Ingresá con tu cuenta AMPHX.');
+}
+function render(){
+ const q=norm($('buscar').value.trim());
+ const panel=$('resultados');panel.replaceChildren();
+ if(!q){panel.innerHTML='<div class="empty">Escribí para buscar un producto.</div>';return}
+ const frag=document.createDocumentFragment();
+ let encontrados=0;
+ for(const p of catalogo){
+  if(!norm(p.detalles).includes(q)&&!norm(p.codigo_barras).includes(q))continue;
+  const el=document.createElement('div');el.className='item';
+  const nombre=document.createElement('strong');nombre.textContent=p.detalles||'Producto sin nombre';
+  const precio=document.createElement('div');precio.className='precio';precio.textContent=fmt(p.precio_venta);
+  el.append(nombre,precio);frag.append(el);
+  if(++encontrados>=80)break;
+ }
+ if(!encontrados)panel.innerHTML='<div class="empty">No se encontraron productos.</div>';
+ else panel.append(frag);
+}
+function programarReintento(mensaje){
+ estado(mensaje);mostrarReintento(true);clearTimeout(reintento);
+ const demora=Math.min(30000,4000*Math.pow(1.6,fallos++));
+ reintento=setTimeout(()=>{void reconectar()},demora);
+}
+async function reconectar(){
+ clearTimeout(reintento);
+ if(!navigator.onLine){
+  estado(catalogo.length?'Sin conexión. Consultá los últimos precios guardados; pueden estar desactualizados.':'Sin conexión. Revisá los datos móviles o el Wi-Fi.');
+  mostrarReintento(true);return;
+ }
+ if(!db){await iniciar();return}
+ if(!autorizado){await entrar();return}
+ await actualizar();
+}
+async function actualizar(){
+ if(!db||!autorizado||sincronizando)return;
+ sincronizando=true;
+ estado(catalogo.length?'Comprobando precios nuevos; podés seguir buscando…':'Cargando precios de Tienda AMPHX…');
+ try{
+  const {data,error}=await limite(db.rpc('listar_catalogo_venta'),9000);
+  if(error)throw error;
+  if(!Array.isArray(data))throw new Error('Respuesta de catálogo incorrecta');
+  catalogo=data;
+  if(ultimoUsuario)guardarCache(ultimoUsuario,catalogo);
+  ultimaActualizacion=Date.now();fallos=0;clearTimeout(reintento);mostrarReintento(false);
+  estado(catalogo.length+' productos disponibles · Precios actualizados');
+  render();
+ }catch(e){
+  const mensaje=catalogo.length
+   ?'Sin conexión al servidor. Podés buscar en '+catalogo.length+' precios guardados; podrían estar desactualizados.'
+   :'No se pudieron cargar los precios. Comprobá tu conexión y reintentá.';
+  programarReintento(mensaje);
+ }finally{sincronizando=false}
+}
+async function entrar(){
+ if(!db||validando)return;
+ validando=true;
+ mostrarReintento(false);
+ try{
+  const resultado=await limite(db.auth.getSession(),8000);
+  if(resultado.error)throw resultado.error;
+  const session=resultado.data?.session;
+  const uid=session?.user?.id;
+  if(!uid){clearTimeout(reintento);fallos=0;mostrarLogin();return}
+  // El catálogo local es solo de precios de venta, asociado a la cuenta autorizada.
+  const cache=leerCache(uid);
+  if(cache&&cache.length){
+   catalogo=cache;ultimoUsuario=uid;mostrarBuscador();
+   estado('Mostrando '+cache.length+' precios guardados. Verificando novedades…');
+  }else if(ultimoUsuario!==uid){
+   autorizado=false;catalogo=[];show('app',false);show('login',false);show('salir',false);
+   estado('Validando la cuenta AMPHX…');
+  }
+  const {data:empleado,error}=await limite(
+   db.from('empleados').select('id,activo,auth_user_id').eq('auth_user_id',uid).maybeSingle(),9000);
+  if(error)throw error;
+  if(!empleado?.activo){
+   try{localStorage.removeItem(CACHE_KEY)}catch(_){}
+   mostrarLogin('Esta cuenta no está autorizada para consultar precios.');
+   return;
+  }
+  ultimoUsuario=uid;mostrarBuscador();
+  fallos=0;clearTimeout(reintento);mostrarReintento(false);
+  if(!catalogo.length)estado('Cuenta confirmada. Cargando catálogo…');
+  $('buscar').focus();
+  void actualizar();
+ }catch(e){
+  programarReintento(catalogo.length&&autorizado
+   ?'No se pudo verificar el servidor. Seguís viendo los últimos precios guardados.'
+   :'No se pudo conectar con el servidor. El buscador reintentará automáticamente.');
+ }finally{validando=false}
+}
+async function iniciar(){
+ if(arrancando)return;
+ arrancando=true;
+ estado('Preparando conexión con TIENDA AMPHX…');
+ try{
+  let createClient=null;
+  const urls=['https://esm.sh/@supabase/supabase-js@2.57.0','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm'];
+  for(const url of urls){
+   try{
+    const mod=await limite(import(url),8000);
+    if(typeof mod.createClient==='function'){createClient=mod.createClient;break}
+   }catch(_){}
+  }
+  if(!createClient)throw new Error('No se pudo cargar la conexión');
+  db=createClient('https://tdentkkksydawctcezrs.supabase.co','sb_publishable_WJJH9gIvf7vb-fMrVtz5Cw_MzHGK4wh',{auth:{persistSession:true,autoRefreshToken:true}});
+  await entrar();
+ }catch(e){programarReintento('No se pudo conectar. Revisá internet y tocá «Reintentar conexión».')}
+ finally{arrancando=false}
+}
+$('formLogin').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!db){await iniciar();if(!db)return}
+ estado('Iniciando sesión…');
+ try{
+  const {error}=await limite(db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}),10000);
+  if(error){estado('No se pudo iniciar sesión: '+error.message);return}
+  await entrar();
+ }catch(_){programarReintento('La conexión falló al ingresar. Volvé a intentar.')}
+});
+$('buscar').addEventListener('input',render);
+$('limpiar').addEventListener('click',()=>{$('buscar').value='';render();$('buscar').focus()});
+$('actualizar').addEventListener('click',()=>void actualizar());
+retry.addEventListener('click',()=>void reconectar());
+$('salir').addEventListener('click',async()=>{
+ clearTimeout(reintento);
+ try{localStorage.removeItem(CACHE_KEY)}catch(_){}
+ mostrarLogin('Cerrando sesión…');
+ try{if(db)await limite(db.auth.signOut(),7000)}
+ catch(_){estado('No se pudo cerrar la sesión en el servidor. Revisá tu conexión.');return}
+ mostrarLogin();
+});
+window.addEventListener('online',()=>{void reconectar()});
+window.addEventListener('offline',()=>{
+ clearTimeout(reintento);
+ if(catalogo.length)estado('Sin conexión. Podés buscar con los últimos precios guardados; podrían estar desactualizados.');
+ else estado('Sin conexión. Comprobá internet y reintentá.');
+ mostrarReintento(true);
+});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&autorizado&&navigator.onLine&&Date.now()-ultimaActualizacion>180000)void actualizar();
+});
+render();void iniciar();
 </script></body></html>

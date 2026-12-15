@@ -9,6 +9,7 @@ body{background:radial-gradient(ellipse at 28% -12%,#2b2b2b 0,transparent 43%),l
 
 /* Blanco perla: solo colores dentro de las fichas */
 section{background:#F5F3EE;color:#202124;border-color:#B9B9B6;color-scheme:light}section .listheading,section .datechip,section .statshead,section .bullet,section .history-toggle{color:#202124}section a{color:#202124}section button{background:#FFFFFF;color:#202124;border-color:#8B8D90}section button.primary{background:#303238;color:#FFFFFF;border-color:#303238}section input{background:#FFFFFF;color:#202124;border-color:#8B8D90}section input::placeholder{color:#595B5E}section .purchaseform input,section .repoform input[type=text]{border-bottom-color:#77797C}section .item{border-bottom-color:#CBC9C4}section .check,section .purchase .check{background:#FFFFFF;color:#202124;border-color:#77797C}section .done .check,section .purchase.done .check{background:#151515;color:#F5F3EE;border-color:#151515}section .done .nombre,section .done .cantidad{color:#505256}section .purchase .nombre,section .purchase.done .nombre{color:#202124}section .muted{color:#505256}section .error{color:#A51B1B}section button:focus-visible,section a:focus-visible,section input:focus-visible,section .history-toggle:focus-visible{outline-color:#505256}
+form button[hidden]{display:none!important}.repoform .repo-entry,.purchaseform .purchase-entry{grid-column:1;grid-row:1;justify-self:start;flex-shrink:0}.repoform input[type=text],.purchaseform input[type=text]{grid-column:2;grid-row:1;min-width:0;min-height:36px}.repoform input[type=number]{grid-column:3;grid-row:1}.completed-space .daylist:empty{min-height:36px}
 </style></head><body><main><header><h1>REPOSICIÓN Y COMPRAS</h1><a href="./costos-real.html">← COSTOS</a></header>
 <p id="estado" role="status" aria-live="polite">Comprobando acceso…</p><div id="acceso" hidden class="toolbar"><a href="./costos-real.html">ABRIR COSTOS E INICIAR SESIÓN</a><button id="reintentar" type="button">REINTENTAR</button></div><noscript>Activá JavaScript o abrí esta página en Chrome.</noscript>
 <div id="app" hidden><div id="days"></div><section><details class="history-panel"><summary class="history-toggle">HISTORIAL Y ESTADÍSTICAS</summary><p class="muted">Reposiciones, compras y tareas se contabilizan por separado. Las cantidades cuentan solo productos recogidos, no ventas.</p><div class="statsbuttons"><button id="stats">REPOSICIÓN · 30 DÍAS</button><button id="buyStats">COMPRAS · 30 DÍAS</button><button id="csv">HISTORIAL REPOSICIÓN CSV</button><button id="buyCsv">HISTORIAL COMPRAS CSV</button><button id="taskStats">POR HACER · 30 DÍAS</button><button id="taskCsv">HISTORIAL TAREAS CSV</button></div><div id="ranking" aria-live="polite"></div></details></section></div></main>
@@ -34,7 +35,7 @@ const tableFor=k=>k==='task'?taskTable:k?buyTable:table;
 const listFor=k=>k==='task'?tasks:k?buys:rows;
 const prefixFor=k=>k==='task'?'t':k?'b':'r';
 function setList(k,value){if(k==='task')tasks=value;else if(k)buys=value;else rows=value;}
-let rows=[],buys=[],tasks=[],busy=false,allowed=false,today=fechaLocal(),viewLimit=30;
+let rows=[],buys=[],tasks=[],busy=false,allowed=false,today=fechaLocal();
 const collapsed=new Map(),drafts=new Map();
 const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 function estado(msg,error=false){$('estado').textContent=msg;$('estado').classList.toggle('error',error);}
@@ -57,7 +58,8 @@ function makeList(date,isBuy){
  const top=node('div','repo-part'),bottom=node('div','repo-part');
  top.dataset.part='pending';bottom.dataset.part='done';
  top.append(pending);
- if(done.childElementCount)bottom.append(node('h3','listheading',isBuy==='task'?'HECHO':isBuy?'COMPRAS REALIZADAS':'PRODUCTOS REPUESTOS'),done);
+ if(isBuy!=='task')bottom.classList.add('completed-space');
+ if(isBuy!=='task'||done.childElementCount)bottom.append(node('h3','listheading',isBuy==='task'?'HECHO':isBuy?'COMPRAS REALIZADAS':'PRODUCTOS REPUESTOS'),done);
  wrap.append(top,bottom);return wrap;
 }
 function refreshLists(date){for(const isBuy of [false,true,'task']){const key=prefixFor(isBuy)+date;const target=[...$('days').querySelectorAll('[data-list]')].find(n=>n.dataset.list===key);if(target){const next=makeList(date,isBuy);for(const part of ['pending','done'])target.querySelector('[data-part='+part+']').replaceWith(next.querySelector('[data-part='+part+']'));}} $('ranking').replaceChildren();}
@@ -65,9 +67,9 @@ function captureDrafts(){for(const el of $('days').querySelectorAll('input[data-
 function formFor(date,isBuy){
  const form=node('form',isBuy?'purchaseform':'repoform');const input=node('input');input.type='text';input.required=true;input.maxLength=isBuy?500:240;input.autocomplete='off';input.enterKeyHint=isBuy?'done':'next';input.dataset.draft=prefixFor(isBuy)+date;input.value=drafts.get(input.dataset.draft)||'';upperInput(input);
  let qty;
- if(isBuy){const bullet=node('span','bullet','•');bullet.setAttribute('aria-hidden','true');input.placeholder=isBuy==='task'?'ESCRIBIR TAREA':'ESCRIBIR COMPRA';input.setAttribute('aria-label',isBuy==='task'?'Nueva tarea':'Nueva compra');form.append(bullet,input);}
+ if(isBuy){const bullet=isBuy===true?node('button','check purchase-entry',''):node('span','bullet','•');if(isBuy===true){bullet.type='submit';bullet.setAttribute('aria-label','Guardar nueva compra');}else bullet.setAttribute('aria-hidden','true');input.placeholder=isBuy==='task'?'ESCRIBIR TAREA':'ESCRIBIR COMPRA';input.setAttribute('aria-label',isBuy==='task'?'Nueva tarea':'Nueva compra');form.append(bullet,input);}
  else{
-  const bullet=node('span','bullet','•');bullet.setAttribute('aria-hidden','true');input.placeholder='PRODUCTO';input.setAttribute('aria-label','Producto');
+  const bullet=node('button','check repo-entry','');bullet.type='submit';bullet.setAttribute('aria-label','Guardar nuevo producto');input.placeholder='PRODUCTO';input.setAttribute('aria-label','Producto');
   qty=node('input');qty.type='number';qty.min='1';qty.max='100000';qty.step='1';qty.required=true;qty.inputMode='numeric';qty.enterKeyHint='done';qty.dataset.draft='q'+date;qty.value=drafts.get(qty.dataset.draft)||'1';qty.setAttribute('aria-label','Cantidad');
   form.append(bullet,input,qty);
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!busy&&clean(input.value)){qty.focus();qty.select();}}});
@@ -85,21 +87,20 @@ function card(date,isBuy){
  const section=node('section'),head=node('div','cardhead'),body=node('div');
  const chip=node('span','datechip',dateText(date)),title=node('h2','listheading',isBuy==='task'?'POR HACER':isBuy?'COMPRAS PENDIENTES':'PRODUCTOS POR REPONER');
  head.append(title,chip);section.append(head,body);
- const list=makeList(date,isBuy);if(date===today)list.insertBefore(formFor(date,isBuy),list.querySelector('[data-part=done]'));
+ const list=makeList(date,isBuy);if(date===today||isBuy===true)list.insertBefore(formFor(date,isBuy),list.querySelector('[data-part=done]'));
  body.append(list);
  return section;
 }
 function render(){
  captureDrafts();const root=$('days');root.replaceChildren();
  const dates=[...new Set([today,...rows.map(r=>r.fecha),...buys.map(r=>r.fecha),...tasks.map(r=>r.fecha)])].sort((a,b)=>b.localeCompare(a));
- for(const date of dates.slice(0,viewLimit)){const group=node('div','daily');group.append(card(date,false),card(date,true),card(date,'task'));root.append(group);}
- if(dates.length>viewLimit){const more=node('button','','VER MÁS FECHAS');more.type='button';more.onclick=()=>{viewLimit+=30;render();};root.append(more);}
+ for(const date of dates){const group=node('div','daily');for(const kind of [false,true,'task']){if(date===today||listFor(kind).some(r=>r.fecha===date))group.append(card(date,kind));}if(group.childElementCount)root.append(group);}
 }
 async function load(){const result=await Promise.all([all(),all(null,null,buyTable),all(null,null,taskTable)]);rows=result[0];buys=result[1];tasks=result[2];today=fechaLocal();render();}
 async function run(fn,after,keepInputs=false){if(busy||!allowed)return;lock(true,keepInputs);try{await fn();estado('Guardado y sincronizado.');}catch(e){estado('No se pudo completar: '+(e.message||e)+'. Revisá la conexión e intentá nuevamente.',true);}finally{lock(false);if(after)after();rollover();}}
 async function change(r,done,isBuy){await run(async()=>{const {data,error}=await db.from(tableFor(isBuy)).update({completado_en:done?new Date().toISOString():null}).eq('id',r.id).select().single();if(error)throw error;setList(isBuy,listFor(isBuy).map(x=>x.id===r.id?data:x));refreshLists(r.fecha);});}
 async function remove(r,isBuy){if(!confirm('¿Eliminar '+r.producto+' de esta lista?'))return;await run(async()=>{const {error}=await db.from(tableFor(isBuy)).delete().eq('id',r.id).select().single();if(error)throw error;setList(isBuy,listFor(isBuy).filter(x=>x.id!==r.id));refreshLists(r.fecha);});}
-function rollover(){if(!allowed||busy)return;const next=fechaLocal();if(next===today)return;const activeDraft=[...$('days').querySelectorAll('input[data-draft]')].some(i=>!i.dataset.draft.startsWith('q')&&i.value.trim());if(activeDraft)return;collapsed.set('r'+today,true);collapsed.set('b'+today,true);today=next;collapsed.delete('r'+today);collapsed.delete('b'+today);render();}
+function rollover(){if(!allowed||busy)return;const next=fechaLocal();if(next===today)return;const activeDraft=[...$('days').querySelectorAll('input[data-draft]')].some(i=>i.dataset.draft.slice(1)===today&&!i.dataset.draft.startsWith('q')&&i.value.trim());if(activeDraft)return;collapsed.set('r'+today,true);collapsed.set('b'+today,true);today=next;collapsed.delete('r'+today);collapsed.delete('b'+today);render();}
 setInterval(rollover,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover();});window.addEventListener('focus',rollover);
 async function stats(isBuy){await run(async()=>{const end=fechaLocal(),start=new Date(end+'T12:00:00Z');start.setUTCDate(start.getUTCDate()-29);const data=await all(start.toISOString().slice(0,10),end,tableFor(isBuy));const totals=new Map(),complete=data.filter(r=>r.completado_en);for(const r of complete)totals.set(r.producto,(totals.get(r.producto)||0)+(isBuy?1:r.cantidad));const root=$('ranking');root.replaceChildren(node('h2','statshead',isBuy==='task'?'POR HACER · 30 DÍAS':isBuy?'COMPRAS · 30 DÍAS':'REPOSICIÓN · 30 DÍAS'));if(isBuy)root.append(node('p','muted',complete.length+' REALIZADAS · '+(data.length-complete.length)+' PENDIENTES'));const list=node('ol','statslist');for(const [name,n] of [...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,20))list.append(node('li','',name+' — '+n+(isBuy?' VECES':' UNID.')));if(!totals.size)list.append(node('li','','No hay tareas completadas en este período.'));root.append(list);});}
 async function exportCsv(isBuy){await run(async()=>{const data=await all(null,null,tableFor(isBuy));const cell=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const title=isBuy==='task'?'FECHA,TAREA,ESTADO,COMPLETADO_EN':isBuy?'FECHA,COMPRA,ESTADO,COMPLETADO_EN':'FECHA,PRODUCTO,CANTIDAD,ESTADO,COMPLETADO_EN';const csv='\uFEFF'+[title,...data.map(r=>(isBuy?[r.fecha,r.producto,r.completado_en?(isBuy==='task'?'HECHO':'COMPRADO'):'PENDIENTE',r.completado_en]:[r.fecha,r.producto,r.cantidad,r.completado_en?'RECOGIDO':'PENDIENTE',r.completado_en]).map(cell).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=url;a.download='AMPHX_'+(isBuy==='task'?'TAREAS':isBuy?'COMPRAS':'REPOSICION')+'_'+fechaLocal()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});}

@@ -16,6 +16,7 @@ section .voice-title::after{content:" 🎙";font-size:.8em}
 section .voice-title:is(:focus-visible,[aria-pressed=true]){outline:2px solid #a96911;outline-offset:2px}
 section .voice-title[aria-pressed=true]::after{content:" · ESCUCHANDO";font-size:.7em}
 form button[hidden]{display:none!important}
+.purchaseform .purchase-entry{grid-column:1;grid-row:1;justify-self:start;flex-shrink:0}.purchaseform input[type=text]{grid-column:2;grid-row:1;min-width:0;min-height:36px;border-bottom:1px solid #77797C}
 </style></head><body><main><header><h1>REPOSICIÓN Y COMPRAS</h1><a href="./costos-real.html">← COSTOS</a></header>
 <p id="estado" role="status" aria-live="polite">Comprobando acceso…</p><div id="acceso" hidden class="toolbar"><a href="./costos-real.html">ABRIR COSTOS E INICIAR SESIÓN</a><button id="reintentar" type="button">REINTENTAR</button></div><noscript>Activá JavaScript o abrí esta página en Chrome.</noscript>
 <div id="app" hidden><p class="voice-help">Tocá dos veces el título de una ficha de hoy para dictar. Decí «siguiente tarea» para separar y «terminar tarea» para cerrar. El navegador puede usar su servicio de voz.</p><div id="days"></div><section><details class="history-panel"><summary class="history-toggle">HISTORIAL Y ESTADÍSTICAS</summary><p class="muted">Reposiciones, compras y tareas se contabilizan por separado. Las cantidades cuentan solo productos recogidos, no ventas.</p><div class="statsbuttons"><button id="stats">REPOSICIÓN · 30 DÍAS</button><button id="buyStats">COMPRAS · 30 DÍAS</button><button id="csv">HISTORIAL REPOSICIÓN CSV</button><button id="buyCsv">HISTORIAL COMPRAS CSV</button><button id="taskStats">POR HACER · 30 DÍAS</button><button id="taskCsv">HISTORIAL TAREAS CSV</button></div><div id="ranking" aria-live="polite"></div></details></section></div></main>
@@ -168,7 +169,7 @@ function voiceButton(text,label,selected){
 function formFor(date,isBuy){
  const form=node('form',isBuy?'purchaseform':'repoform');const input=node('input');input.type='text';input.required=true;input.maxLength=isBuy?500:240;input.autocomplete='off';input.enterKeyHint=isBuy?'done':'next';input.dataset.draft=prefixFor(isBuy)+date;input.value=drafts.get(input.dataset.draft)||'';upperInput(input);
  let qty;
- if(isBuy){const bullet=node('span','bullet','•');bullet.setAttribute('aria-hidden','true');input.placeholder=isBuy==='task'?'ESCRIBIR TAREA':'ESCRIBIR COMPRA';input.setAttribute('aria-label',isBuy==='task'?'Nueva tarea':'Nueva compra');form.append(bullet,input);}
+ if(isBuy){const bullet=isBuy===true?node('button','check purchase-entry',''):node('span','bullet','•');if(isBuy===true){bullet.type='submit';bullet.setAttribute('aria-label','Guardar nueva compra');bullet.title='Guardar compra';}else bullet.setAttribute('aria-hidden','true');input.placeholder=isBuy==='task'?'ESCRIBIR TAREA':'ESCRIBIR COMPRA';input.setAttribute('aria-label',isBuy==='task'?'Nueva tarea':'Nueva compra');form.append(bullet,input);}
  else{
   const bullet=node('span','bullet','•');bullet.setAttribute('aria-hidden','true');input.placeholder='PRODUCTO';input.setAttribute('aria-label','Producto');
   qty=node('input');qty.type='number';qty.min='1';qty.max='100000';qty.step='1';qty.required=true;qty.inputMode='numeric';qty.enterKeyHint='done';qty.dataset.draft='q'+date;qty.value=drafts.get(qty.dataset.draft)||'1';qty.setAttribute('aria-label','Cantidad');
@@ -182,7 +183,7 @@ function formFor(date,isBuy){
   const {data,error}=await db.from(tableFor(isBuy)).insert(payload).select().single();if(error)throw error;
   listFor(isBuy).push(data);if(clean(input.value)===producto){input.value='';drafts.delete(input.dataset.draft);}if(qty&&Number(qty.value)===cantidad){qty.value='1';drafts.delete(qty.dataset.draft);}refreshLists(date);
  },()=>{if(!fromVoice&&input.isConnected)input.focus();},!isBuy);};
- voiceForms.set(isBuy,{form,input,qty,save});
+ if(date===today)voiceForms.set(isBuy,{form,input,qty,save});
  form.onsubmit=e=>{e.preventDefault();if(busy||!allowed)return;if(!isBuy&&document.activeElement===input){qty.focus();qty.select();return;}void save();};
  return form;
 }
@@ -192,7 +193,7 @@ function card(date,isBuy){
  const chip=node('span','datechip',dateText(date)),title=node('h2','listheading');
  if(date===today)title.append(voiceButton(label,label+' · doble toque para activar o detener dictado',isBuy));else title.textContent=label;
  head.append(title,chip);section.append(head,body);
- const list=makeList(date,isBuy);if(date===today)list.insertBefore(formFor(date,isBuy),list.querySelector('[data-part=done]'));
+ const list=makeList(date,isBuy);if(date===today||isBuy===true)list.insertBefore(formFor(date,isBuy),list.querySelector('[data-part=done]'));
  body.append(list);
  return section;
 }
@@ -212,7 +213,7 @@ async function load(){const result=await Promise.all([all(),all(null,null,buyTab
 async function run(fn,after,keepInputs=false){if(busy||!allowed)return;lock(true,keepInputs);try{await fn();estado('Guardado y sincronizado.');return true;}catch(e){estado('No se pudo completar: '+(e.message||e)+'. Revisá la conexión e intentá nuevamente.',true);return false;}finally{lock(false);if(after)after();rollover();}}
 async function change(r,done,isBuy){await run(async()=>{const {data,error}=await db.from(tableFor(isBuy)).update({completado_en:done?new Date().toISOString():null}).eq('id',r.id).select().single();if(error)throw error;setList(isBuy,listFor(isBuy).map(x=>x.id===r.id?data:x));refreshLists(r.fecha);});}
 async function remove(r,isBuy){if(!confirm('¿Eliminar '+r.producto+' de esta lista?'))return;await run(async()=>{const {error}=await db.from(tableFor(isBuy)).delete().eq('id',r.id).select().single();if(error)throw error;setList(isBuy,listFor(isBuy).filter(x=>x.id!==r.id));refreshLists(r.fecha);});}
-function rollover(){if(!allowed||busy)return;const next=fechaLocal();if(next===today)return;const activeDraft=[...$('days').querySelectorAll('input[data-draft]')].some(i=>!i.dataset.draft.startsWith('q')&&i.value.trim());if(activeDraft)return;collapsed.set('r'+today,true);collapsed.set('b'+today,true);today=next;collapsed.delete('r'+today);collapsed.delete('b'+today);render();}
+function rollover(){if(!allowed||busy)return;const next=fechaLocal();if(next===today)return;const activeDraft=[...$('days').querySelectorAll('input[data-draft]')].some(i=>i.dataset.draft.slice(1)===today&&!i.dataset.draft.startsWith('q')&&i.value.trim());if(activeDraft)return;collapsed.set('r'+today,true);collapsed.set('b'+today,true);today=next;collapsed.delete('r'+today);collapsed.delete('b'+today);render();}
 setInterval(rollover,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover();});window.addEventListener('focus',rollover);
 async function stats(isBuy){await run(async()=>{const end=fechaLocal(),start=new Date(end+'T12:00:00Z');start.setUTCDate(start.getUTCDate()-29);const data=await all(start.toISOString().slice(0,10),end,tableFor(isBuy));const totals=new Map(),complete=data.filter(r=>r.completado_en);for(const r of complete)totals.set(r.producto,(totals.get(r.producto)||0)+(isBuy?1:r.cantidad));const root=$('ranking');root.replaceChildren(node('h2','statshead',isBuy==='task'?'POR HACER · 30 DÍAS':isBuy?'COMPRAS · 30 DÍAS':'REPOSICIÓN · 30 DÍAS'));if(isBuy)root.append(node('p','muted',complete.length+' REALIZADAS · '+(data.length-complete.length)+' PENDIENTES'));const list=node('ol','statslist');for(const [name,n] of [...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,20))list.append(node('li','',name+' — '+n+(isBuy?' VECES':' UNID.')));if(!totals.size)list.append(node('li','','No hay tareas completadas en este período.'));root.append(list);});}
 async function exportCsv(isBuy){await run(async()=>{const data=await all(null,null,tableFor(isBuy));const cell=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const title=isBuy==='task'?'FECHA,TAREA,ESTADO,COMPLETADO_EN':isBuy?'FECHA,COMPRA,ESTADO,COMPLETADO_EN':'FECHA,PRODUCTO,CANTIDAD,ESTADO,COMPLETADO_EN';const csv='\uFEFF'+[title,...data.map(r=>(isBuy?[r.fecha,r.producto,r.completado_en?(isBuy==='task'?'HECHO':'COMPRADO'):'PENDIENTE',r.completado_en]:[r.fecha,r.producto,r.cantidad,r.completado_en?'RECOGIDO':'PENDIENTE',r.completado_en]).map(cell).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=url;a.download='AMPHX_'+(isBuy==='task'?'TAREAS':isBuy?'COMPRAS':'REPOSICION')+'_'+fechaLocal()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});}

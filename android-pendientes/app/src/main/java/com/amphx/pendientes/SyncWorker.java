@@ -1,26 +1,29 @@
 package com.amphx.pendientes;
 import android.content.Context;
 import androidx.work.*;
-import org.json.JSONArray;
+import org.json.*;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
-
 public class SyncWorker extends Worker {
+ private static final Object LOCK=new Object();
  public SyncWorker(Context c,WorkerParameters p){super(c,p);}
- @Override public Result doWork(){
-  Context c=getApplicationContext();String notice="";
-  try{String row=getInputData().getString("row");if(row!=null){Api.complete(c,getInputData().getInt("kind",0),row);notice="Guardado · ";}}
-  catch(Api.Denied e){PendingWidget.blankAll(c,e.getMessage());return Result.success();}
-  catch(Exception e){notice="No se confirmó el cambio · ";}
-  JSONArray[] cache=new JSONArray[3];
-  for(int id:PendingWidget.ids(c)){
-   int k=PendingWidget.selected(c,id);
-   try{if(cache[k]==null)cache[k]=Api.pending(c,k);JSONArray rows=cache[k];
-    String time=ZonedDateTime.now(ZoneId.of("America/La_Paz")).format(DateTimeFormatter.ofPattern("HH:mm"));
-    PendingWidget.render(c,id,k,rows,notice+(rows.length()==150?"150 mostrados":rows.length()+" pendientes")+" · "+time);
-   }catch(Api.Denied e){PendingWidget.blankAll(c,e.getMessage());return Result.success();}
-   catch(Exception e){PendingWidget.render(c,id,k,new JSONArray(),notice+"Sin conexión o acceso. Pulsa ↻.");}
-  }
-  return Result.success();
- }
+ @Override public Result doWork(){synchronized(LOCK){
+  Context c=getApplicationContext();String owner=LocalStore.owner(c);
+  if(owner.isEmpty()||!Api.hasSession(c)){PendingWidget.blankAll(c,"Inicia sesión");return Result.success();}
+  try{
+   JSONObject action;
+   while((action=LocalStore.first(c,owner))!=null){
+    synchronized(Api.class){if(!owner.equals(LocalStore.owner(c)))return Result.success();int k=action.getInt("kind");
+     if("add".equals(action.getString("op")))Api.insertQueued(c,k,action.getJSONObject("row"));else Api.complete(c,k,action.getString("id"));
+     LocalStore.ack(c,owner,action);
+    }
+   }
+   for(int k=0;k<3;k++){synchronized(Api.class){if(!owner.equals(LocalStore.owner(c)))return Result.success();LocalStore.cache(c,owner,k,Api.pending(c,k));}}
+   if(!owner.equals(LocalStore.owner(c)))return Result.success();
+   int remaining=LocalStore.waiting(c,owner);
+   for(int id:PendingWidget.ids(c)){int k=PendingWidget.selected(c,id);JSONArray rows=LocalStore.view(c,k);String time=ZonedDateTime.now(ZoneId.of("America/La_Paz")).format(DateTimeFormatter.ofPattern("HH:mm"));PendingWidget.render(c,id,k,rows,remaining>0?"Guardado local · "+remaining+" por sincronizar":rows.length()+" pendientes · "+time);}
+   return remaining>0?Result.retry():Result.success();
+  }catch(Api.Denied e){synchronized(Api.class){if(owner.equals(LocalStore.owner(c)))Api.clear(c);}PendingWidget.blankAll(c,e.getMessage());return Result.success();}
+  catch(Exception e){if(owner.equals(LocalStore.owner(c))){PendingWidget.showLocalAll(c);for(int id:PendingWidget.ids(c)){int k=PendingWidget.selected(c,id);PendingWidget.render(c,id,k,LocalStore.view(c,k),"Sin sincronizar · datos locales · ↻");}}return Result.retry();}
+ }}
 }

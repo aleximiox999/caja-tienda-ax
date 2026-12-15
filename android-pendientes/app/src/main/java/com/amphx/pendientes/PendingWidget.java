@@ -37,19 +37,21 @@ public class PendingWidget extends AppWidgetProvider {
   AppWidgetManager.getInstance(c).updateAppWidget(id,v);
  }
  static void blankAll(Context c,String status){for(int id:ids(c))render(c,id,selected(c,id),new JSONArray(),status);}
+ static void showLocalAll(Context c){for(int id:ids(c))showLocal(c,id);}
+ static void showLocal(Context c,int id){int k=selected(c,id);int n=LocalStore.waiting(c,LocalStore.owner(c));render(c,id,k,LocalStore.view(c,k),!Api.hasSession(c)?"Inicia sesión":n>0?"Guardado local · "+n+" por sincronizar":"Última lista guardada · ↻ actualizar");}
  static void queue(Context c,String row,int k){
   Data.Builder b=new Data.Builder().putInt("kind",k);if(row!=null)b.putString("row",row);
-  WorkManager.getInstance(c).enqueueUniqueWork("amphx_widget_actions",ExistingWorkPolicy.APPEND_OR_REPLACE,new OneTimeWorkRequest.Builder(SyncWorker.class).setInputData(b.build()).build());
+  WorkManager.getInstance(c).enqueueUniqueWork("amphx_widget_actions",ExistingWorkPolicy.APPEND_OR_REPLACE,new OneTimeWorkRequest.Builder(SyncWorker.class).setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setInputData(b.build()).build());
  }
  static void refresh(Context c){queue(c,null,0);}
- @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)render(c,id,selected(c,id),new JSONArray(),"Actualizando…");refresh(c);}
- @Override public void onEnabled(Context c){WorkManager.getInstance(c).enqueueUniquePeriodicWork("amphx_widget_periodic",ExistingPeriodicWorkPolicy.KEEP,new PeriodicWorkRequest.Builder(SyncWorker.class,15,TimeUnit.MINUTES).build());}
+ @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)showLocal(c,id);refresh(c);}
+ @Override public void onEnabled(Context c){WorkManager.getInstance(c).enqueueUniquePeriodicWork("amphx_widget_periodic",ExistingPeriodicWorkPolicy.KEEP,new PeriodicWorkRequest.Builder(SyncWorker.class,15,TimeUnit.MINUTES).setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build());}
  @Override public void onDisabled(Context c){WorkManager.getInstance(c).cancelUniqueWork("amphx_widget_periodic");}
  @Override public void onDeleted(Context c,int[] ids){for(int id:ids)c.getSharedPreferences("widgets",0).edit().remove("tab"+id).apply();}
  @Override public void onReceive(Context c,Intent i){
   super.onReceive(c,i);int id=i.getIntExtra("widget",-1),k=Api.kind(i.getIntExtra("kind",0));
-  if(TAB.equals(i.getAction())){c.getSharedPreferences("widgets",0).edit().putInt("tab"+id,k).apply();render(c,id,k,new JSONArray(),"Actualizando…");refresh(c);}
-  else if(REFRESH.equals(i.getAction())){render(c,id,k,new JSONArray(),"Actualizando…");refresh(c);}
-  else if(DONE.equals(i.getAction())){String row=i.getStringExtra("row");if(row!=null){render(c,id,k,new JSONArray(),"Guardando…");queue(c,row,k);}}
+  if(TAB.equals(i.getAction())){c.getSharedPreferences("widgets",0).edit().putInt("tab"+id,k).apply();showLocal(c,id);refresh(c);}
+  else if(REFRESH.equals(i.getAction())){showLocal(c,id);refresh(c);}
+  else if(DONE.equals(i.getAction())){String row=i.getStringExtra("row");if(row!=null){try{LocalStore.done(c,k,row);showLocalAll(c);refresh(c);}catch(Exception e){render(c,id,k,LocalStore.view(c,k),"No se pudo guardar el cambio");}}}
  }
 }

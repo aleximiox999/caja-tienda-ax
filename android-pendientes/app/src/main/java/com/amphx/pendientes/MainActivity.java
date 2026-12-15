@@ -15,7 +15,7 @@ public class MainActivity extends Activity {
   if(Api.hasSession(this)){
    status.setText("Sesión guardada. Añade el widget al escritorio. Toca + para anotar.");
    Button pin=new Button(this);pin.setText("Añadir widget al escritorio");box.addView(pin);pin.setOnClickListener(v->{AppWidgetManager m=AppWidgetManager.getInstance(this);if(m.isRequestPinAppWidgetSupported())m.requestPinAppWidget(new ComponentName(this,PendingWidget.class),null,null);else status.setText("Mantén pulsado el escritorio → Widgets → AMPHX Pendientes.");});
-   Button logout=new Button(this);logout.setText("Cerrar sesión");box.addView(logout);logout.setOnClickListener(v->{logout.setEnabled(false);new Thread(()->{try{Api.signOut(this);}catch(Exception ignored){}runOnUiThread(()->{PendingWidget.blankAll(this,"Sesión cerrada");show();});}).start();});return;
+   Button logout=new Button(this);logout.setText("Cerrar sesión");box.addView(logout);logout.setOnClickListener(v->{if(LocalStore.waiting(this,LocalStore.owner(this))>0){status.setText("Hay cambios sin sincronizar. Actualiza antes de cerrar sesión.");return;}logout.setEnabled(false);new Thread(()->{try{Api.signOut(this);}catch(Exception ignored){}runOnUiThread(()->{PendingWidget.blankAll(this,"Sesión cerrada");show();});}).start();});return;
   }
   status.setText("Usa la misma cuenta de administrador de AMPHX.");
   EditText email=new EditText(this);email.setHint("Correo");email.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);box.addView(email);

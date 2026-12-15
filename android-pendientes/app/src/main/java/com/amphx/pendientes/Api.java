@@ -57,7 +57,7 @@ final class Api {
   String ok=request("POST","/rest/v1/rpc/soy_administrador",token,new JSONObject()).trim();if(!"true".equals(ok))throw new Denied();
  }
  static synchronized void signIn(Context c,String email,String password) throws Exception {
-  JSONObject s=auth("password",new JSONObject().put("email",email).put("password",password));administrator(s.getString("access_token"));save(c,s);
+  JSONObject s=auth("password",new JSONObject().put("email",email).put("password",password));administrator(s.getString("access_token"));save(c,s);if(!c.getSharedPreferences("auth",0).edit().putString("owner",s.getJSONObject("user").getString("id")).commit())throw new IOException("No se pudo identificar la sesión");
  }
  static String token(Context c) throws Exception {
   JSONObject s=load(c);if(s.optLong("expiry_local")<=System.currentTimeMillis()/1000+90){
@@ -72,16 +72,22 @@ final class Api {
  static synchronized JSONArray pending(Context c,int k) throws Exception {
   k=kind(k);String t=token(c);return new JSONArray(request("GET","/rest/v1/"+TABLES[k]+"?select=id,fecha,producto"+(k==0?",cantidad":"")+"&completado_en=is.null&order=fecha.desc,creado_en.desc,id.desc&limit=150",t,null));
  }
- static synchronized void insert(Context c,int k,String value,int qty) throws Exception {
-  k=kind(k);String clean=value.trim().replaceAll("\\s+"," ").toUpperCase(Locale.ROOT);
-  if(clean.isEmpty()||clean.length()>(k==0?240:500)||k==0&&(qty<1||qty>100000))throw new IllegalArgumentException("Revisa el texto y la cantidad.");
-  JSONObject body=new JSONObject().put("producto",clean).put("fecha",LocalDate.now(ZoneId.of("America/La_Paz")).toString());if(k==0)body.put("cantidad",qty);
-  JSONArray result=new JSONArray(request("POST","/rest/v1/"+TABLES[k],token(c),body));if(result.length()!=1)throw new IOException("No se confirmó el guardado");
+ static synchronized void insertQueued(Context c,int k,JSONObject body) throws Exception {
+  k=kind(k);String t=token(c),id=body.getString("id");
+  try {
+   JSONArray result=new JSONArray(request("POST","/rest/v1/"+TABLES[k],t,body));
+   if(result.length()!=1)throw new IOException("No se confirmó el guardado");
+  } catch(HttpError e) {
+   if(e.code!=409)throw e;
+   JSONArray existing=new JSONArray(request("GET","/rest/v1/"+TABLES[k]+"?id=eq."+id+"&select=id,fecha,producto"+(k==0?",cantidad":""),t,null));
+   JSONObject row=existing.optJSONObject(0);
+   if(row==null||!row.optString("producto").equals(body.getString("producto"))||!row.optString("fecha").equals(body.getString("fecha"))||(k==0&&row.optInt("cantidad")!=body.getInt("cantidad")))throw e;
+  }
  }
  static synchronized void complete(Context c,int k,String id) throws Exception {
   if(id==null||!id.matches("[A-Za-z0-9_-]{1,100}"))throw new IllegalArgumentException("Identificador inválido");
   String path="/rest/v1/"+TABLES[kind(k)]+"?id=eq."+id+"&completado_en=is.null";
   JSONArray result=new JSONArray(request("PATCH",path,token(c),new JSONObject().put("completado_en",Instant.now().toString())));
-  if(result.length()==0)throw new IOException("El pendiente ya cambió; actualiza la lista.");
+  if(result.length()==0){JSONArray check=new JSONArray(request("GET","/rest/v1/"+TABLES[kind(k)]+"?id=eq."+id+"&select=id,completado_en",token(c),null));JSONObject row=check.optJSONObject(0);if(row==null||row.isNull("completado_en"))throw new IOException("No se confirmó el completado");}
  }
 }

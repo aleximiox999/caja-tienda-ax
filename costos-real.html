@@ -4238,7 +4238,7 @@ html body main.wrap section#listado#listado#listado > .actions > .busqueda-wrap 
  font-size:16px!important;font-weight:750!important;line-height:1.25!important;
  text-shadow:none!important;color-scheme:dark!important;
 }
-html body main.wrap section#listado#listado#listado > .actions > .busqueda-wrap > input#buscar#buscar::placeholder{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important;font-weight:750!important;}
+html body main.wrap section#listado#listado#listado > .actions > .busqueda-wrap > input#buscar#buscar::placeholder{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important;font-weight:750!important;font-size:var(--amp-buscar-placeholder-size,12px)!important;letter-spacing:0!important;}
 html body main.wrap section#listado#listado#listado > .actions > .busqueda-wrap > input#buscar#buscar:focus{outline:2px solid #3989D9!important;outline-offset:2px!important;}
 html body main.wrap section#listado#listado#listado > .actions > .busqueda-wrap::before,html body main.wrap section#listado#listado#listado > .actions > .busqueda-wrap::after{content:none!important;display:none!important;}
 @media(max-width:760px){
@@ -7066,4 +7066,30 @@ if(location.hash.includes('type=recovery')){recuperando=true;mostrar(false);$('l
  escena.addEventListener('touchend',()=>{gesture=null},{passive:false});
  dialog.addEventListener('close',()=>{imagen.removeAttribute('src');reset();openedFromPress=false;lastTap=null});
 })();
-</script></body></html>
+</script><script id="amp-ajuste-texto-buscador-20261216">
+/* Ajustar solamente el texto de ayuda al ancho interior real del campo. */
+(function(){
+ const field=document.querySelector('#listado #buscar');
+ if(!field)return;
+ const ctx=document.createElement('canvas').getContext('2d');
+ if(!ctx)return;
+ function fit(){
+  if(!field.clientWidth)return;
+  const st=getComputedStyle(field);
+  const available=field.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)-8;
+  if(available<=0)return;
+  const base=parseFloat(st.fontSize)||16;
+  ctx.font='750 '+base+'px '+st.fontFamily;
+  const measured=ctx.measureText(field.placeholder.toUpperCase()).width;
+  if(!measured)return;
+  const size=Math.max(1,Math.floor(Math.min(base,base*available/measured)*10)/10);
+  field.style.setProperty('--amp-buscar-placeholder-size',size+'px');
+ }
+ fit();
+ if(typeof ResizeObserver==='function'){new ResizeObserver(fit).observe(field);}
+ window.addEventListener('resize',fit,{passive:true});
+ window.addEventListener('pageshow',fit);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+})();
+</script>
+</body></html>

@@ -1,7 +1,7 @@
 name: AMPHX Pendientes Android
 on:
   push:
-    branches: [feature/widget-pendientes-android]
+    branches: [feature/widget-pendientes-android, feature/widget-pendientes-controles]
     paths: ['android-pendientes/**', '.github/workflows/widget-pendientes.yml']
   workflow_dispatch:
 permissions:

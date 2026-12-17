@@ -40,7 +40,7 @@ public class RowsService extends RemoteViewsService {
    int alarm=TaskAlarm.state(c,TaskAlarm.key(owner,k,id));
    v.setViewVisibility(R.id.alarm,done?View.GONE:View.VISIBLE);
    v.setTextViewText(R.id.alarm,alarm==2?"◴":"◷");
-   v.setTextColor(R.id.alarm,alarm==2?0xFFD50000:alarm==1?0xFF008A24:0xFF808080);
+   v.setTextColor(R.id.alarm,alarm==2?(AlarmSound.bright()?0xFFD50000:0xFF810000):alarm==1?0xFF008A24:0xFF808080);
    v.setOnClickFillInIntent(R.id.alarm,new Intent().putExtra("command","alarm").putExtra("row",id).putExtra("owner",owner));
    return v;
   }

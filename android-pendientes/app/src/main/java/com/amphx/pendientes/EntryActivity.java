@@ -13,17 +13,18 @@ public class EntryActivity extends Activity {
  private static final int VOICE=501;
  private EditText text,qty;
  private TextView status;
- private int kind;
+ private int kind; private String editId;
  @Override public void onCreate(Bundle b){super.onCreate(b);
   if(!Api.hasSession(this)){startActivity(new Intent(this,MainActivity.class));finish();return;}
-  int k=Api.kind(getIntent().getIntExtra("kind",0));kind=k;setTitle(Api.LABELS[k]);
+  int k=Api.kind(getIntent().getIntExtra("kind",0));kind=k;editId=getIntent().getStringExtra("row");setTitle(Api.LABELS[k]);
   LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(24,16,24,16);
   TextView title=new TextView(this);title.setText(Api.LABELS[k]);title.setTextSize(19);box.addView(title);
   text=new EditText(this);text.setHint(k==0?"PRODUCTO":k==1?"COMPRA":"TAREA");text.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);text.setFilters(new InputFilter[]{new InputFilter.AllCaps(),new InputFilter.LengthFilter(k==0?240:500)});box.addView(text);
   qty=new EditText(this);qty.setHint("CANTIDAD");qty.setInputType(InputType.TYPE_CLASS_NUMBER);qty.setText("1");if(k==0)box.addView(qty);
-  status=new TextView(this);box.addView(status);Button mic=new Button(this);mic.setText("DICTAR");box.addView(mic);mic.setOnClickListener(v->startVoice());Button save=new Button(this);save.setText("AÑADIR");box.addView(save);Button close=new Button(this);close.setText("CERRAR");box.addView(close);close.setOnClickListener(v->finish());
+  if(editId!=null){org.json.JSONObject row=LocalStore.find(this,k,editId);if(row==null||LocalStore.completed(row)){finish();return;}text.setText(row.optString("producto"));qty.setText(row.optString("cantidad","1"));}
+  status=new TextView(this);box.addView(status);Button mic=new Button(this);mic.setText("DICTAR");box.addView(mic);mic.setOnClickListener(v->startVoice());Button save=new Button(this);save.setText(editId==null?"AÑADIR":"GUARDAR");box.addView(save);Button close=new Button(this);close.setText("CERRAR");box.addView(close);close.setOnClickListener(v->finish());
   setContentView(box);text.requestFocus();getWindow().setSoftInputMode(getIntent().getBooleanExtra("voice",false)?WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN:WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-  save.setOnClickListener(v->{String value=text.getText().toString().trim();int n=1;try{if(k==0)n=Integer.parseInt(qty.getText().toString());}catch(Exception ex){status.setText("Cantidad inválida");return;}if(value.isEmpty()||n<1||n>100000){status.setText("Completa los campos");return;}final int count=n;try{LocalStore.add(this,k,value,count);PendingWidget.showLocalAll(this);PendingWidget.refresh(this);finish();}catch(Exception ex){status.setText("No se guardó. Conservamos el texto; inténtalo de nuevo.");}});
+  save.setOnClickListener(v->{String value=text.getText().toString().trim();int n=1;try{if(k==0)n=Integer.parseInt(qty.getText().toString());}catch(Exception ex){status.setText("Cantidad inválida");return;}if(value.isEmpty()||n<1||n>100000){status.setText("Completa los campos");return;}final int count=n;try{if(editId==null)LocalStore.add(this,k,value,count);else LocalStore.edit(this,k,editId,value,count);PendingWidget.showLocalAll(this);PendingWidget.refresh(this);finish();}catch(Exception ex){status.setText("No se guardó. Conservamos el texto; inténtalo de nuevo.");}});
   if(getIntent().getBooleanExtra("voice",false)&&b==null)text.post(()->startVoice());
  }
  private void startVoice(){

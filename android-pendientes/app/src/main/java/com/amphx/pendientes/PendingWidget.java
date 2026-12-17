@@ -21,17 +21,21 @@ public class PendingWidget extends AppWidgetProvider {
   Intent i=new Intent(c,add?EntryActivity.class:MainActivity.class).setData(Uri.parse("amphx://entry/"+id+"/"+k+"/"+add)).putExtra("kind",k).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
   return PendingIntent.getActivity(c,0,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
  }
+ static PendingIntent voice(Context c,int id,int k){
+  Intent i=new Intent(c,EntryActivity.class).setData(Uri.parse("amphx://voice/"+id+"/"+k)).putExtra("kind",k).putExtra("voice",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+  return PendingIntent.getActivity(c,0,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+ }
  static void render(Context c,int id,int k,JSONArray rows,String message){
   if(selected(c,id)!=k)return;
   RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);int[] tabs={R.id.reponer,R.id.compras,R.id.hacer};
   for(int n=0;n<3;n++){v.setOnClickPendingIntent(tabs[n],action(c,id,TAB,n,false));v.setInt(tabs[n],"setBackgroundColor",Color.parseColor(n==k?"#D5E8D6":"#00000000"));}
-  v.setOnClickPendingIntent(R.id.title,activity(c,id,k,false));v.setOnClickPendingIntent(R.id.add,activity(c,id,k,true));v.setOnClickPendingIntent(R.id.refresh,action(c,id,REFRESH,k,false));
+  v.setOnClickPendingIntent(R.id.title,activity(c,id,k,false));v.setOnClickPendingIntent(R.id.mic,voice(c,id,k));v.setOnClickPendingIntent(R.id.add,activity(c,id,k,true));v.setOnClickPendingIntent(R.id.refresh,action(c,id,REFRESH,k,false));
   v.setTextViewText(R.id.status,message);
   RemoteViews.RemoteCollectionItems.Builder list=new RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(false).setViewTypeCount(1);
   for(int n=0;n<rows.length();n++){JSONObject r=rows.optJSONObject(n);if(r==null)continue;RemoteViews row=new RemoteViews(c.getPackageName(),R.layout.item);
    row.setTextViewText(R.id.itemtext,r.optString("producto")+(k==0?"  × "+r.optString("cantidad"):"")+"\n"+r.optString("fecha"));
    Intent fill=new Intent().putExtra("row",r.optString("id"));
-   row.setOnClickFillInIntent(R.id.row,fill);row.setOnClickFillInIntent(R.id.check,fill);list.addItem(n,row);
+   row.setOnClickFillInIntent(R.id.check,fill);list.addItem(n,row);
   }
   v.setRemoteAdapter(R.id.items,list.build());v.setPendingIntentTemplate(R.id.items,action(c,id,DONE,k,true));
   AppWidgetManager.getInstance(c).updateAppWidget(id,v);

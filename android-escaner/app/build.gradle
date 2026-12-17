@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'bo.amphx.escaner'
+ compileSdk 35
+ defaultConfig { applicationId 'bo.amphx.escaner'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ sourceSets { main { assets.srcDirs = ["$buildDir/generated/escanerAssets"] } }
+}
+tasks.register('prepareEscanerAssets', Copy) {
+ from rootProject.file('../consulta-precios.html')
+ from rootProject.file('../manifest-consulta.webmanifest')
+ from rootProject.file('../icono-consulta.svg')
+ into layout.buildDirectory.dir('generated/escanerAssets')
+}
+tasks.named('preBuild').configure { dependsOn 'prepareEscanerAssets' }

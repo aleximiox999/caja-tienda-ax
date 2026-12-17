@@ -37,6 +37,11 @@ public class RowsService extends RemoteViewsService {
    v.setOnClickFillInIntent(R.id.description,new Intent().putExtra("command","edit").putExtra("row",id).putExtra("owner",owner));
    v.setOnClickFillInIntent(R.id.check,new Intent().putExtra("command",done?"restore":"done").putExtra("row",id).putExtra("owner",owner));
    v.setOnClickFillInIntent(R.id.palette,new Intent().putExtra("command","color").putExtra("row",id).putExtra("owner",owner));
+   int alarm=TaskAlarm.state(c,TaskAlarm.key(owner,k,id));
+   v.setViewVisibility(R.id.alarm,done?View.GONE:View.VISIBLE);
+   v.setTextViewText(R.id.alarm,alarm==2?"◴":"◷");
+   v.setTextColor(R.id.alarm,alarm==2?0xFFD50000:alarm==1?0xFF008A24:0xFF808080);
+   v.setOnClickFillInIntent(R.id.alarm,new Intent().putExtra("command","alarm").putExtra("row",id).putExtra("owner",owner));
    return v;
   }
  }

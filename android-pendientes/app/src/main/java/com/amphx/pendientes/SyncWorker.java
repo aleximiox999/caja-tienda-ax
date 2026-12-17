@@ -14,7 +14,7 @@ public class SyncWorker extends Worker {
    JSONObject action;
    while((action=LocalStore.first(c,owner))!=null){
     synchronized(Api.class){if(!owner.equals(LocalStore.owner(c)))return Result.success();int k=action.getInt("kind");
-     if("add".equals(action.getString("op")))Api.insertQueued(c,k,action.getJSONObject("row"));else Api.setCompleted(c,k,action.getString("id"),"done".equals(action.getString("op")),action.optString("time",""));
+     if("add".equals(action.getString("op")))Api.insertQueued(c,k,action.getJSONObject("row"));else if("edit".equals(action.getString("op")))Api.editQueued(c,k,action);else Api.setCompleted(c,k,action.getString("id"),"done".equals(action.getString("op")),action.optString("time",""));
      LocalStore.ack(c,owner,action);
     }
    }

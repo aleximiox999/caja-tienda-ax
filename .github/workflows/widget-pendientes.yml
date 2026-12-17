@@ -23,9 +23,9 @@ jobs:
           packages: "platforms;android-35 build-tools;35.0.0 platform-tools"
       - run: gradle :app:assembleDebug :app:lintDebug
         working-directory: android-pendientes
-      - run: cp android-pendientes/app/build/outputs/apk/debug/app-debug.apk AMPHX-Pendientes-1.2.apk
+      - run: cp android-pendientes/app/build/outputs/apk/debug/app-debug.apk AMPHX-Pendientes-1.3.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: AMPHX-Pendientes-1.2
-          path: AMPHX-Pendientes-1.2.apk
+          name: AMPHX-Pendientes-1.3
+          path: AMPHX-Pendientes-1.3.apk
           if-no-files-found: error

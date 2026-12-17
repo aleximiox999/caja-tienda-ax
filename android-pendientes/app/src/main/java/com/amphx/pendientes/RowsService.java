@@ -32,9 +32,9 @@ public class RowsService extends RemoteViewsService {
    v.setInt(R.id.note,"setBackgroundColor",bg);v.setTextColor(R.id.itemtext,fg);v.setTextColor(R.id.itemdate,fg);v.setTextColor(R.id.check,fg);v.setTextColor(R.id.palette,fg);
    JSONObject prev=pos>0?rows.optJSONObject(pos-1):null;boolean heading=done&&(prev==null||!LocalStore.completed(prev)||!LocalStore.date(prev).split(" · ")[0].equals(date.split(" · ")[0]));
    v.setViewVisibility(R.id.section,heading?View.VISIBLE:View.GONE);if(heading)v.setTextViewText(R.id.section,"REALIZADAS · "+date.split(" · ")[0]);
-   v.setOnClickFillInIntent(R.id.row,new Intent().putExtra("command","none"));
-   v.setOnClickFillInIntent(R.id.itemtext,new Intent().putExtra("command","edit").putExtra("row",id).putExtra("owner",owner));
-   v.setOnClickFillInIntent(R.id.description,new Intent().putExtra("command","edit").putExtra("row",id).putExtra("owner",owner));
+   Intent edit=new Intent().putExtra("command","edit").putExtra("row",id).putExtra("owner",owner);
+   v.setOnClickFillInIntent(R.id.row,edit);
+   v.setOnClickFillInIntent(R.id.description,new Intent(edit));
    v.setOnClickFillInIntent(R.id.check,new Intent().putExtra("command",done?"restore":"done").putExtra("row",id).putExtra("owner",owner));
    v.setOnClickFillInIntent(R.id.palette,new Intent().putExtra("command","color").putExtra("row",id).putExtra("owner",owner));
    int alarm=TaskAlarm.state(c,TaskAlarm.key(owner,k,id));

@@ -21,6 +21,15 @@ final class LocalStore {
   if(k==0)row.put("cantidad",qty);
   JSONArray q=read(c,o,"queue");q.put(new JSONObject().put("op","add").put("kind",k).put("row",row));write(c,o,"queue",q);
  }
+ static synchronized void edit(Context c,int k,String id,String value,int qty)throws Exception{
+  String o=owner(c);if(o.isEmpty()||!Api.hasSession(c))throw new Api.Denied();
+  k=Api.kind(k);JSONObject old=find(c,k,id);if(old==null||completed(old))throw new IllegalStateException("La tarea ya no está pendiente");
+  String clean=value.trim().replaceAll("\\s+"," ").toUpperCase(Locale.ROOT);
+  if(clean.isEmpty()||clean.length()>(k==0?240:500)||k==0&&(qty<1||qty>100000))throw new IllegalArgumentException("Revisa el texto y la cantidad");
+  JSONObject a=new JSONObject().put("op","edit").put("kind",k).put("id",id).put("producto",clean);
+  if(k==0)a.put("cantidad",qty);
+  JSONArray q=read(c,o,"queue");q.put(a);write(c,o,"queue",q);
+ }
  static synchronized JSONObject find(Context c,int k,String id){if(id==null)return null;JSONArray a=view(c,k);for(int n=0;n<a.length();n++){JSONObject r=a.optJSONObject(n);if(r!=null&&id.equals(r.optString("id")))return r;}return null;}
  static synchronized void done(Context c,int k,String id)throws Exception{setDone(c,k,id,true);}
  static synchronized void setDone(Context c,int k,String id,boolean done)throws Exception{
@@ -39,6 +48,7 @@ final class LocalStore {
   String op=action.optString("op");
   if("add".equals(op)){JSONObject r=action.getJSONObject("row");map.put(r.getString("id"),r);return;}
   JSONObject r=map.get(action.optString("id"));
+  if(r!=null&&"edit".equals(op)){JSONObject copy=new JSONObject(r.toString());copy.put("producto",action.getString("producto"));if(action.has("cantidad"))copy.put("cantidad",action.getInt("cantidad"));map.put(copy.getString("id"),copy);return;}
   if(r!=null&&("done".equals(op)||"restore".equals(op))){JSONObject copy=new JSONObject(r.toString());copy.put("completado_en","done".equals(op)?(Object)action.optString("time",Instant.now().toString()):JSONObject.NULL);map.put(copy.getString("id"),copy);}
  }
  static LinkedHashMap<String,JSONObject> asMap(JSONArray a){LinkedHashMap<String,JSONObject> m=new LinkedHashMap<>();for(int n=0;n<a.length();n++){JSONObject r=a.optJSONObject(n);if(r!=null)m.put(r.optString("id"),r);}return m;}

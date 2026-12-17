@@ -36,6 +36,18 @@ input:focus-visible,.btn:focus-visible{outline:2px solid white;outline-offset:2p
 #estado.ok{border-color:#8e9d8e;color:#e5ffdf}
 #camara{width:100%;min-height:180px;overflow:hidden;border-radius:12px;background:#050505;border:1px solid #676767}
 #camara video{object-fit:cover}
+#camara #qr-shaded-region{opacity:0!important;pointer-events:none!important}
+#panelCamara{padding:0;margin-bottom:10px;border:0;background:none;box-shadow:none}
+main:has(#app:not(.hidden)){padding-top:6px}
+#estado:empty{display:none}
+.total-fila{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#abrirCalc{width:62px;height:62px;flex:none;padding:9px;display:grid;place-items:center}
+#abrirCalc svg{width:38px;height:38px}
+#calc{position:fixed;inset:auto 12px max(16px,env(safe-area-inset-bottom)) auto;width:min(340px,calc(100vw - 24px));max-height:90vh;overflow:auto;z-index:1000;padding:14px;box-shadow:0 5px 32px #000b}
+.calc-enc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;touch-action:none;cursor:move}
+#calcPantalla{display:block;text-align:right;font-size:30px;min-height:52px;padding:8px;background:#080808;border:1px solid #777;border-radius:10px;overflow-wrap:anywhere;margin:8px 0}
+.calc-teclas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.calc-teclas .btn{padding:8px;min-height:44px}
+#cerrar{width:100%;margin-top:8px}
 .ayuda{color:var(--sec);font-size:13px;line-height:1.5;margin-top:9px}
 .resultado{background:linear-gradient(130deg,#202020,#090909);border:1px solid #747474;border-radius:14px;padding:15px;margin-bottom:15px}
 .precio-grande{font-size:clamp(28px,7vw,42px);font-weight:850;line-height:1.2;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin:10px 0}
@@ -67,12 +79,9 @@ input:focus-visible,.btn:focus-visible{outline:2px solid white;outline-offset:2p
 </section>
 <section class="hidden" id="app">
 <section class="card" id="panelCamara">
-<h2>Escanear código de barras</h2>
-<p class="sub">Apunta al código. El producto se suma automáticamente al total; para el siguiente, toca <b>+ Escanear otro</b>.</p>
 <div id="camara"></div>
 <div class="actions" style="margin-top:12px">
 <button class="btn primary hidden" id="reintentar" type="button">Abrir cámara</button>
-<button class="btn hidden" id="cerrar" type="button">Cerrar cámara</button>
 </div>
 </section>
 <section id="ultimo" class="resultado hidden" aria-live="polite">
@@ -83,17 +92,19 @@ input:focus-visible,.btn:focus-visible{outline:2px solid white;outline-offset:2p
 </section>
 <section class="card">
 <h2>Total de la consulta</h2>
-<div id="total" class="total">0,00 Bs</div>
+<div class="total-fila"><div id="total" class="total">Bs 0,00</div><button id="abrirCalc" class="btn" type="button" aria-label="Abrir calculadora" aria-expanded="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2" width="22" height="28" rx="3"/><rect x="9" y="6" width="14" height="6" rx="1"/><path d="M10 17h2m8 0h2m-12 5h2m8 0h2m-12 4h2m8 0h2"/></svg></button></div>
 <p id="contador" class="sub">Ningún producto agregado.</p>
 <div class="actions">
 <button id="siguiente" class="btn primary" type="button">+ Escanear otro</button>
 <button id="vaciar" class="btn" type="button" disabled>Vaciar suma</button>
 </div>
+<button class="btn hidden" id="cerrar" type="button">Cerrar cámara</button>
 <div id="listado" style="margin-top:13px"><p class="sub">Escanea un producto para ver su precio y comenzar a sumar.</p></div>
 </section>
 <p class="pie">SOLO CONSULTA · No cobra, no guarda ventas y no modifica existencias.</p>
 </section>
 </main>
+<section id="calc" class="card hidden" aria-label="Calculadora independiente"><div id="calcMover" class="calc-enc"><strong>CALCULADORA</strong><button id="calcCerrar" class="btn" type="button" aria-label="Cerrar calculadora">×</button></div><output id="calcPantalla" aria-live="polite">0</output><div class="calc-teclas"><button class="btn" type="button" data-calc="AC">AC</button><button class="btn" type="button" data-calc="⌫">⌫</button><button class="btn" type="button" data-calc="%">%</button><button class="btn" type="button" data-calc="÷">÷</button><button class="btn" type="button" data-calc="7">7</button><button class="btn" type="button" data-calc="8">8</button><button class="btn" type="button" data-calc="9">9</button><button class="btn" type="button" data-calc="×">×</button><button class="btn" type="button" data-calc="4">4</button><button class="btn" type="button" data-calc="5">5</button><button class="btn" type="button" data-calc="6">6</button><button class="btn" type="button" data-calc="−">−</button><button class="btn" type="button" data-calc="1">1</button><button class="btn" type="button" data-calc="2">2</button><button class="btn" type="button" data-calc="3">3</button><button class="btn" type="button" data-calc="+">+</button><button class="btn" type="button" data-calc="±">±</button><button class="btn" type="button" data-calc="0">0</button><button class="btn" type="button" data-calc=",">,</button><button class="btn" type="button" data-calc="=">=</button></div></section>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const db=createClient('https://tdentkkksydawctcezrs.supabase.co','sb_publishable_WJJH9gIvf7vb-fMrVtz5Cw_MzHGK4wh');
@@ -107,7 +118,7 @@ function mostrar(id,si){$(id).classList.toggle('hidden',!si)}
 function totalConsulta(){let c=0;items.forEach(x=>c+=Math.round(Number(x.producto.precio_venta||0)*100)*x.cantidad);return c/100;}
 function pintar(){
  const lista=[...items.values()];
- $('total').textContent=fmt(totalConsulta());
+ $('total').textContent='Bs '+totalConsulta().toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
  const cantidad=lista.reduce((sum,x)=>sum+x.cantidad,0);
  $('contador').textContent=cantidad?cantidad+' producto(s) · '+lista.length+' referencia(s)':'Ningún producto agregado.';
  $('vaciar').disabled=!cantidad;
@@ -135,7 +146,7 @@ async function iniciar(){
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){estado('La cámara requiere HTTPS y permisos del navegador.','error');mostrar('reintentar',true);return;}
  if(typeof Html5Qrcode==='undefined'){estado('No se pudo cargar el lector. Revisa tu conexión y vuelve a abrir la página.','error');mostrar('reintentar',true);return;}
  abriendo=true;leyendo=false;mostrar('reintentar',false);
- estado('Abriendo cámara trasera…');
+ estado('');
  try{
   const formatos=typeof Html5QrcodeSupportedFormats==='undefined'?undefined:[
    Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,
@@ -147,11 +158,11 @@ async function iniciar(){
   camara=lector;
   await lector.start({facingMode:'environment'},{
    fps:15,disableFlip:true,
-   qrbox:(w,h)=>({width:Math.min(380,Math.floor(w*.88)),height:Math.min(180,Math.floor(h*.6))}),
+   qrbox:(w,h)=>({width:Math.floor(w),height:Math.min(180,Math.floor(h*.6))}),
    videoConstraints:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}
   },codigo=>{if(lector!==camara||leyendo)return;leyendo=true;void procesar(codigo)},()=>{});
   if(lector!==camara){try{await lector.stop()}catch(_){ }return}
-  activo=true;abriendo=false;mostrar('cerrar',true);estado('Cámara lista. Apunta al código de barras.','ok');
+  activo=true;abriendo=false;mostrar('cerrar',true);estado('');
  }catch(e){
   estado('No se pudo abrir la cámara: '+(e?.message||e)+'. Revisa el permiso de cámara y toca «Abrir cámara».','error');
   await detener();
@@ -167,7 +178,7 @@ async function procesar(codigo){
  $('ultimoPrecio').textContent=fmt(p.precio_venta);
  $('ultimoCodigo').textContent='Código: '+(p.codigo_barras||'Sin código');
  mostrar('ultimo',true);pintar();
- estado('Precio consultado y agregado a la suma. Toca «+ Escanear otro» para continuar.','ok');
+ estado('');
  $('ultimo').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 async function entrar(){
@@ -192,7 +203,7 @@ async function actualizarCatalogo(){
   if(error)throw error;
   catalogo=Array.isArray(data)?data:[];
   if(!catalogo.length)estado('No hay productos disponibles en el catálogo.','error');
-  else estado('Catálogo cargado ('+catalogo.length+' productos). Abriendo la cámara…','ok');
+  else estado('');
  }catch(e){catalogo=[];estado('No se pudieron cargar los precios. Comprueba tu conexión: '+(e?.message||e),'error')}
 }
 $('formLogin').addEventListener('submit',async e=>{
@@ -203,7 +214,7 @@ $('formLogin').addEventListener('submit',async e=>{
 });
 $('siguiente').addEventListener('click',async()=>{if(!catalogo.length)await actualizarCatalogo();if(catalogo.length)await iniciar()});
 $('reintentar').addEventListener('click',iniciar);
-$('cerrar').addEventListener('click',()=>{void detener();estado('Cámara cerrada. Puedes volver a escanear.')});
+$('cerrar').addEventListener('click',()=>{void detener();estado('')});
 $('vaciar').addEventListener('click',()=>{
  if(!items.size)return;
  items.clear();pintar();mostrar('ultimo',false);estado('Suma reiniciada. No se modificó el inventario.','ok');
@@ -211,6 +222,26 @@ $('vaciar').addEventListener('click',()=>{
 $('salir').addEventListener('click',async()=>{
  await detener();await db.auth.signOut();cuenta=null;catalogo=[];items.clear();pintar();mostrar('salir',false);mostrar('ultimo',false);await entrar();
 });
+let calcValue='0',calcLeft=null,calcOp=null,calcFresh=false;
+function calcDraw(){ $('calcPantalla').textContent=calcValue.replace('.',','); }
+function calcCompute(){const b=Number(calcValue),a=calcLeft;let n=b;if(calcOp==='+')n=a+b;else if(calcOp==='−')n=a-b;else if(calcOp==='×')n=a*b;else if(calcOp==='÷')n=b===0?NaN:a/b;calcValue=Number.isFinite(n)?String(Number(n.toPrecision(12))):'Error';calcLeft=null;calcOp=null;calcFresh=true;}
+function calcKey(k){
+ if(k==='AC'){calcValue='0';calcLeft=null;calcOp=null;calcFresh=false;}
+ else if(k==='⌫'){if(calcFresh||calcValue==='Error')calcValue='0';else calcValue=calcValue.slice(0,-1)||'0';if(calcValue==='-')calcValue='0';calcFresh=false;}
+ else if(k==='±'||k==='%'){if(calcValue!=='Error')calcValue=String(k==='±'?-Number(calcValue):Number(calcValue)/100);}
+ else if(k==='='){if(calcOp&&!calcFresh)calcCompute();}
+ else if(['+','−','×','÷'].includes(k)){if(calcOp&&!calcFresh)calcCompute();if(calcValue!=='Error'){calcLeft=Number(calcValue);calcOp=k;calcFresh=true;}}
+ else{if(calcFresh||calcValue==='Error'){calcValue='0';calcFresh=false;}if(k===','){if(!calcValue.includes('.'))calcValue+='.';}else if(calcValue.length<15)calcValue=calcValue==='0'?k:calcValue+k;}
+ calcDraw();
+}
+function calcOpen(open){mostrar('calc',open);$('abrirCalc').setAttribute('aria-expanded',String(open));}
+$('abrirCalc').addEventListener('click',()=>calcOpen($('calc').classList.contains('hidden')));
+$('calcCerrar').addEventListener('click',()=>calcOpen(false));
+$('calc').querySelectorAll('[data-calc]').forEach(b=>b.addEventListener('click',()=>calcKey(b.dataset.calc)));
+let calcDrag=null;
+$('calcMover').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const p=$('calc').getBoundingClientRect();calcDrag={x:e.clientX-p.left,y:e.clientY-p.top};e.currentTarget.setPointerCapture(e.pointerId);});
+$('calcMover').addEventListener('pointermove',e=>{if(!calcDrag)return;const c=$('calc');c.style.left=Math.max(0,Math.min(innerWidth-c.offsetWidth,e.clientX-calcDrag.x))+'px';c.style.top=Math.max(0,Math.min(innerHeight-c.offsetHeight,e.clientY-calcDrag.y))+'px';c.style.right='auto';c.style.bottom='auto';});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('calcMover').addEventListener(ev,()=>{calcDrag=null;});
 window.addEventListener('offline',()=>estado('Sin conexión. Se muestran solo precios ya cargados; podrían no estar actualizados.','error'));
 pintar();
 await entrar();

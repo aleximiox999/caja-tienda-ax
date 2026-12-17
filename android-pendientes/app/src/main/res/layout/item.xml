@@ -7,4 +7,5 @@
 <TextView android:id="@+id/itemdate" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#40534A" android:textSize="10sp"/>
 </LinearLayout>
 <TextView android:id="@+id/palette" android:layout_width="42dp" android:layout_height="48dp" android:gravity="center" android:text="◉" android:textColor="#245536" android:textSize="22sp" android:clickable="true" android:focusable="true" android:contentDescription="Elegir color de nota"/>
+<TextView android:id="@+id/alarm" android:layout_width="38dp" android:layout_height="48dp" android:gravity="center" android:text="◷" android:textSize="25sp" android:clickable="true" android:focusable="true" android:contentDescription="Alarma de tarea"/>
 </LinearLayout></LinearLayout>

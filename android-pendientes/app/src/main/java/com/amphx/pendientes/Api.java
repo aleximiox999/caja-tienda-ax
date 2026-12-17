@@ -87,6 +87,12 @@ final class Api {
    if(row==null||!row.optString("producto").equals(body.getString("producto"))||!row.optString("fecha").equals(body.getString("fecha"))||(k==0&&row.optInt("cantidad")!=body.getInt("cantidad")))throw e;
   }
  }
+ static synchronized void editQueued(Context c,int k,JSONObject action)throws Exception {
+  String id=action.getString("id");if(!id.matches("[A-Za-z0-9_-]{1,100}"))throw new IllegalArgumentException("Identificador inválido");
+  JSONObject body=new JSONObject().put("producto",action.getString("producto"));if(kind(k)==0)body.put("cantidad",action.getInt("cantidad"));
+  JSONArray rows=new JSONArray(request("PATCH","/rest/v1/"+TABLES[kind(k)]+"?id=eq."+id,token(c),body));
+  if(rows.length()!=1)throw new IOException("No se confirmó la edición");
+ }
  static synchronized void setCompleted(Context c,int k,String id,boolean done,String time) throws Exception {
   if(id==null||!id.matches("[A-Za-z0-9_-]{1,100}"))throw new IllegalArgumentException("Identificador inválido");
   String path="/rest/v1/"+TABLES[kind(k)]+"?id=eq."+id,t=token(c);

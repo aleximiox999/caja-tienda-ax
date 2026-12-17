@@ -14,7 +14,7 @@ public final class AlarmActivity extends Activity {
  JSONObject row=LocalStore.find(this,kind,id);if(row==null||LocalStore.completed(row)||!Api.hasSession(this)){finish();return;}
  if(TaskAlarm.state(this,key)==2){AlarmSound.stop(this,key);finish();return;}
  JSONObject old=TaskAlarm.read(this,key);when=Calendar.getInstance();when.setTimeInMillis(old.optLong("next",System.currentTimeMillis()+60000));when.set(Calendar.SECOND,0);when.set(Calendar.MILLISECOND,0);
- LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(24,16,24,16);
+ LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(24,16,24,16);
  TextView title=new TextView(this);title.setText("⏰ "+row.optString("producto"));title.setTextSize(18);box.addView(title);
  date=new Button(this);time=new Button(this);box.addView(date);box.addView(time);labels();
  date.setOnClickListener(v->new DatePickerDialog(this,(p,y,m,d)->{when.set(y,m,d);labels();},when.get(Calendar.YEAR),when.get(Calendar.MONTH),when.get(Calendar.DAY_OF_MONTH)).show());

@@ -14,7 +14,8 @@ public final class RowActivity extends Activity {
    if(now>=last&&now-last<=500){taps.edit().remove(key).apply();org.json.JSONObject row=LocalStore.find(this,k,id);if(row!=null&&!LocalStore.completed(row))startActivity(new Intent(this,EntryActivity.class).putExtra("kind",k).putExtra("row",id));}
    else taps.edit().putLong(key,now).apply();
   }
+  else if("alarm".equals(op)){String key=TaskAlarm.key(LocalStore.owner(this),k,id);if(TaskAlarm.state(this,key)==2)AlarmSound.stop(this,key);else startActivity(new Intent(this,AlarmActivity.class).putExtra("kind",k).putExtra("row",id));}
   else if("color".equals(op)){startActivity(new Intent(this,ColorActivity.class).putExtra("kind",k).putExtra("row",id).putExtra("owner",LocalStore.owner(this)));}
-  else if("done".equals(op)||"restore".equals(op)){LocalStore.setDone(this,k,id,"done".equals(op));PendingWidget.showLocalAll(this);PendingWidget.refresh(this);}
+  else if("done".equals(op)||"restore".equals(op)){LocalStore.setDone(this,k,id,"done".equals(op));if("done".equals(op))TaskAlarm.cancel(this,TaskAlarm.key(LocalStore.owner(this),k,id));PendingWidget.showLocalAll(this);PendingWidget.refresh(this);}
  }catch(Exception e){Toast.makeText(this,"No se pudo guardar el cambio",Toast.LENGTH_SHORT).show();}finally{finish();overridePendingTransition(0,0);}}
 }

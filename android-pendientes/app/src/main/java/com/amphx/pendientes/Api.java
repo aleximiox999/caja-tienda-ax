@@ -70,7 +70,10 @@ final class Api {
   try{if(hasSession(c)){String t=token(c);request("POST","/auth/v1/logout?scope=local",t,new JSONObject());}}finally{clear(c);}
  }
  static synchronized JSONArray pending(Context c,int k) throws Exception {
-  k=kind(k);String t=token(c);return new JSONArray(request("GET","/rest/v1/"+TABLES[k]+"?select=id,fecha,producto"+(k==0?",cantidad":"")+"&completado_en=is.null&order=fecha.desc,creado_en.desc,id.desc&limit=150",t,null));
+  k=kind(k);String t=token(c);JSONArray all=new JSONArray();int offset=0;
+  while(true){JSONArray page=new JSONArray(request("GET","/rest/v1/"+TABLES[k]+"?select=id,fecha,producto,creado_en,completado_en"+(k==0?",cantidad":"")+"&order=id.asc&limit=100&offset="+offset,t,null));
+   if(page.length()==0)break;for(int n=0;n<page.length();n++)all.put(page.getJSONObject(n));offset+=page.length();
+  }return all;
  }
  static synchronized void insertQueued(Context c,int k,JSONObject body) throws Exception {
   k=kind(k);String t=token(c),id=body.getString("id");
@@ -84,10 +87,11 @@ final class Api {
    if(row==null||!row.optString("producto").equals(body.getString("producto"))||!row.optString("fecha").equals(body.getString("fecha"))||(k==0&&row.optInt("cantidad")!=body.getInt("cantidad")))throw e;
   }
  }
- static synchronized void complete(Context c,int k,String id) throws Exception {
+ static synchronized void setCompleted(Context c,int k,String id,boolean done,String time) throws Exception {
   if(id==null||!id.matches("[A-Za-z0-9_-]{1,100}"))throw new IllegalArgumentException("Identificador inválido");
-  String path="/rest/v1/"+TABLES[kind(k)]+"?id=eq."+id+"&completado_en=is.null";
-  JSONArray result=new JSONArray(request("PATCH",path,token(c),new JSONObject().put("completado_en",Instant.now().toString())));
-  if(result.length()==0){JSONArray check=new JSONArray(request("GET","/rest/v1/"+TABLES[kind(k)]+"?id=eq."+id+"&select=id,completado_en",token(c),null));JSONObject row=check.optJSONObject(0);if(row==null||row.isNull("completado_en"))throw new IOException("No se confirmó el completado");}
+  String path="/rest/v1/"+TABLES[kind(k)]+"?id=eq."+id,t=token(c);
+  JSONObject body=new JSONObject().put("completado_en",done?(Object)(time.isEmpty()?Instant.now().toString():time):JSONObject.NULL);
+  JSONArray result=new JSONArray(request("PATCH",path+"&completado_en="+(done?"is.null":"not.is.null"),t,body));
+  if(result.length()==0){JSONArray check=new JSONArray(request("GET",path+"&select=id,completado_en",t,null));JSONObject r=check.optJSONObject(0);if(r==null||(!r.isNull("completado_en"))!=done)throw new IOException("No se confirmó el cambio");}
  }
 }

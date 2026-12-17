@@ -10,7 +10,7 @@ import org.json.*;
 import java.util.concurrent.TimeUnit;
 
 public class PendingWidget extends AppWidgetProvider {
- static final String TAB="com.amphx.pendientes.TAB",REFRESH="com.amphx.pendientes.REFRESH",DONE="com.amphx.pendientes.DONE";
+ static final String TAB="com.amphx.pendientes.TAB",REFRESH="com.amphx.pendientes.REFRESH",DONE="com.amphx.pendientes.DONE",UNDO="com.amphx.pendientes.UNDO";
  static int selected(Context c,int id){return Api.kind(c.getSharedPreferences("widgets",0).getInt("tab"+id,0));}
  static int[] ids(Context c){return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,PendingWidget.class));}
  static PendingIntent action(Context c,int id,String action,int kind,boolean mutable){
@@ -31,14 +31,13 @@ public class PendingWidget extends AppWidgetProvider {
   for(int n=0;n<3;n++){v.setOnClickPendingIntent(tabs[n],tab(c,id,n));v.setInt(tabs[n],"setBackgroundColor",Color.parseColor(n==k?"#D5E8D6":"#00000000"));}
   v.setOnClickPendingIntent(R.id.title,activity(c,id,k,false));v.setOnClickPendingIntent(R.id.add,activity(c,id,k,true));v.setOnClickPendingIntent(R.id.refresh,action(c,id,REFRESH,k,false));
   v.setTextViewText(R.id.status,message);
-  RemoteViews.RemoteCollectionItems.Builder list=new RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(false).setViewTypeCount(1);
-  for(int n=0;n<rows.length();n++){JSONObject r=rows.optJSONObject(n);if(r==null)continue;RemoteViews row=new RemoteViews(c.getPackageName(),R.layout.item);
-   row.setTextViewText(R.id.itemtext,r.optString("producto")+(k==0?"  × "+r.optString("cantidad"):"")+"\n"+r.optString("fecha"));
-   Intent fill=new Intent().putExtra("row",r.optString("id"));
-   row.setOnClickFillInIntent(R.id.check,fill);list.addItem(n,row);
-  }
-  v.setRemoteAdapter(R.id.items,list.build());v.setPendingIntentTemplate(R.id.items,action(c,id,DONE,k,true));
+  v.setOnClickPendingIntent(R.id.undo,action(c,id,UNDO,k,false));
+  Intent service=new Intent(c,RowsService.class).putExtra("kind",k).setData(Uri.parse("amphx://rows/"+id+"/"+k));
+  v.setRemoteAdapter(R.id.items,service);
+  Intent rowIntent=new Intent(c,RowActivity.class).setData(Uri.parse("amphx://row/"+id+"/"+k)).putExtra("widget",id).putExtra("kind",k).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_NO_ANIMATION);
+  v.setPendingIntentTemplate(R.id.items,PendingIntent.getActivity(c,0,rowIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE));
   AppWidgetManager.getInstance(c).updateAppWidget(id,v);
+  AppWidgetManager.getInstance(c).notifyAppWidgetViewDataChanged(id,R.id.items);
  }
  static void blankAll(Context c,String status){for(int id:ids(c))render(c,id,selected(c,id),new JSONArray(),status);}
  static void showLocalAll(Context c){for(int id:ids(c))showLocal(c,id);}
@@ -56,6 +55,6 @@ public class PendingWidget extends AppWidgetProvider {
   super.onReceive(c,i);int id=i.getIntExtra("widget",-1),k=Api.kind(i.getIntExtra("kind",0));
   if(TAB.equals(i.getAction())){c.getSharedPreferences("widgets",0).edit().putInt("tab"+id,k).apply();showLocal(c,id);refresh(c);}
   else if(REFRESH.equals(i.getAction())){showLocal(c,id);refresh(c);}
-  else if(DONE.equals(i.getAction())){String row=i.getStringExtra("row");if(row!=null){try{LocalStore.done(c,k,row);showLocalAll(c);refresh(c);}catch(Exception e){render(c,id,k,LocalStore.view(c,k),"No se pudo guardar el cambio");}}}
+  else if(UNDO.equals(i.getAction())&&selected(c,id)==k){try{LocalStore.undo(c,k);showLocalAll(c);refresh(c);}catch(Exception e){render(c,id,k,LocalStore.view(c,k),"No se pudo recuperar la tarea");}}
  }
 }

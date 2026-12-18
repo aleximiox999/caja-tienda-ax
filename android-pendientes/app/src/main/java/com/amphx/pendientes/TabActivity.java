@@ -13,7 +13,7 @@ public final class TabActivity extends Activity {
   super.onCreate(saved);
   try{
    int id=getIntent().getIntExtra("widget",-1);
-   int k=Api.kind(getIntent().getIntExtra("kind",0));
+   int k=PendingWidget.tabKind(getIntent().getIntExtra("kind",0));
    boolean exists=false;
    for(int widget:PendingWidget.ids(this))if(widget==id){exists=true;break;}
    if(!exists)return;
@@ -22,7 +22,7 @@ public final class TabActivity extends Activity {
    boolean doubleTap=last>=0&&now>=last&&now-last<=DOUBLE_TAP_MS&&p.getInt("tapKind"+id,-1)==k;
    if(doubleTap){
     p.edit().remove("tapTime"+id).remove("tapKind"+id).apply();
-    startActivity(new Intent(this,EntryActivity.class).putExtra("kind",k).putExtra("voice",true));
+    startActivity(new Intent(this,k==PendingWidget.NOTES?NoteEditorActivity.class:EntryActivity.class).putExtra("kind",k).putExtra("voice",true));
    }else{
     boolean changed=PendingWidget.selected(this,id)!=k;
     p.edit().putInt("tab"+id,k).putInt("tapKind"+id,k).putLong("tapTime"+id,now).apply();

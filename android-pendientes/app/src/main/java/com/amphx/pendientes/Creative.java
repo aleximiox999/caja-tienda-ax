@@ -26,7 +26,7 @@ final class Creative {
  Button button(LinearLayout row,String s,Runnable r){Button b=new Button(a);b.setText(s);b.setTextSize(13);b.setMinimumWidth(dp(44));b.setMinWidth(dp(44));b.setOnClickListener(v->r.run());row.addView(b);return b;}
  LinearLayout bar(LinearLayout parent){HorizontalScrollView scroll=new HorizontalScrollView(a);parent.addView(scroll);LinearLayout row=new LinearLayout(a);scroll.addView(row);return row;}
  Creative(NoteEditorActivity a,LinearLayout box){
-  this.a=a;body=a.body;media=new LinearLayout(a);media.setOrientation(1);a.paper.addView(media);
+  this.a=a;body=a.body;media=new LinearLayout(a);media.setOrientation(LinearLayout.VERTICAL);a.paper.addView(media);
   load();draw();
   LinearLayout tools=bar(box);
   Button pinned=button(tools,"",()->{});pinned.setText(pin?"📌 SOLTAR":"📌 FIJAR");
@@ -48,9 +48,9 @@ final class Creative {
  void apply(Object span){Editable e=body.getText();if(end>e.length()||end<=start){a.status.setText("Primero escribe o selecciona el texto");return;}
   for(CharacterStyle s:e.getSpans(start,end,CharacterStyle.class))if(supported(s)&&(span==null||s.getClass()==span.getClass()&&(!(s instanceof StyleSpan)||((StyleSpan)s).getStyle()==((StyleSpan)span).getStyle()))){
    int l=e.getSpanStart(s),r=e.getSpanEnd(s);e.removeSpan(s);
-   if(l<start)e.setSpan(s,l,start,33);if(r>end)e.setSpan(decode(code(s),value(s)),end,r,33);
+   if(l<start)e.setSpan(s,l,start,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);if(r>end)e.setSpan(decode(code(s),value(s)),end,r,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
   }
-  if(span!=null)e.setSpan(span,start,end,33);a.changed();
+  if(span!=null)e.setSpan(span,start,end,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);a.changed();
  }
  boolean supported(Object s){return s instanceof StyleSpan||s instanceof RelativeSizeSpan||s instanceof ForegroundColorSpan||s instanceof BackgroundColorSpan;}
  int code(Object s){return s instanceof StyleSpan?0:s instanceof RelativeSizeSpan?1:s instanceof ForegroundColorSpan?2:3;}
@@ -59,7 +59,7 @@ final class Creative {
  void insert(String s){body.requestFocus();int x=Math.max(0,body.getSelectionStart()),y=Math.max(0,body.getSelectionEnd());body.getText().replace(Math.min(x,y),Math.max(x,y),s);}
  String key(String s){return java.text.Normalizer.normalize(s.toUpperCase(Locale.ROOT),java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","");}
  void search(boolean sticker){
-  LinearLayout root=new LinearLayout(a);root.setOrientation(1);EditText q=new EditText(a);q.setHint("Buscar, por ejemplo CASA");root.addView(q);GridLayout g=new GridLayout(a);g.setColumnCount(4);ScrollView scroll=new ScrollView(a);scroll.addView(g);root.addView(scroll,new LinearLayout.LayoutParams(-1,dp(305)));
+  LinearLayout root=new LinearLayout(a);root.setOrientation(LinearLayout.VERTICAL);EditText q=new EditText(a);q.setHint("Buscar, por ejemplo CASA");root.addView(q);GridLayout g=new GridLayout(a);g.setColumnCount(4);ScrollView scroll=new ScrollView(a);scroll.addView(g);root.addView(scroll,new LinearLayout.LayoutParams(-1,dp(305)));
   AlertDialog dlg=new AlertDialog.Builder(a).setTitle(sticker?"STICKERS":"EMOJIS").setView(root).setNegativeButton("CERRAR",null).create();
   Runnable render=()->{g.removeAllViews();for(int n=0;n<(sticker?16:emojis.length);n++){
    final int i=n;String word=i<16?words[i]:new String[]{"HECHO LISTO","CHINCHETA FIJAR","DINERO","RELOJ HORA","TELÉFONO","LLAVE","BRILLO","ESTRELLA","TORTA CUMPLEAÑOS","BEBIDA","MANZANA","AUTO","FELIZ CARA","BIEN","FUEGO","ALERTA"}[i-16];
@@ -94,7 +94,7 @@ final class Creative {
  void load(){if(a.id==null)return;SharedPreferences p=TabPrefs.prefs(a);pin=p.getBoolean("pin"+a.id,false);
   try{JSONObject obj=new JSONObject(p.getString("art"+a.id,"{}"));JSONArray refs=obj.getJSONArray("items"),sizes=obj.getJSONArray("sizes");
    for(int i=0;i<refs.length();i++){items.add(refs.getString(i));widths.add(sizes.getInt(i));}
-   Editable e=body.getText();if(!obj.optString("text").equals(e.toString()))return;JSONArray arr=obj.getJSONArray("spans");for(int i=0;i<arr.length();i++){JSONArray s=arr.getJSONArray(i);int x=s.getInt(2),y=Math.min(e.length(),s.getInt(3));if(y>x)e.setSpan(decode(s.getInt(0),s.getInt(1)),x,y,33);}
+   Editable e=body.getText();if(!obj.optString("text").equals(e.toString()))return;JSONArray arr=obj.getJSONArray("spans");for(int i=0;i<arr.length();i++){JSONArray s=arr.getJSONArray(i);int x=s.getInt(2),y=Math.min(e.length(),s.getInt(3));if(y>x)e.setSpan(decode(s.getInt(0),s.getInt(1)),x,y,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
   }catch(JSONException ignored){}
  }
 }

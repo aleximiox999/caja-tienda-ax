@@ -15,7 +15,10 @@ public final class NotesActivity extends Activity {
  private final BroadcastReceiver changes=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){if(content!=null)render();}};
  @Override public void onCreate(Bundle state){super.onCreate(state);
   if(!Api.hasSession(this)){startActivity(new Intent(this,MainActivity.class));finish();return;}
-  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xFFF4F1E8);root.setPadding(dp(12),dp(8),dp(12),dp(8));
+  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xFFF4F1E8);root.setOnApplyWindowInsetsListener((view,insets)->{
+  android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());
+  view.setPadding(bars.left+dp(12),bars.top+dp(8),bars.right+dp(12),bars.bottom+dp(8));return insets;
+ });
   LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);root.addView(top);
   TextView title=new TextView(this);title.setText("NOTAS");title.setTextSize(23);title.setTypeface(null,Typeface.BOLD);title.setTextColor(0xFF203529);top.addView(title,new LinearLayout.LayoutParams(0,dp(48),1));
   Button add=new Button(this);add.setText("+");add.setContentDescription("Nueva nota");top.addView(add,new LinearLayout.LayoutParams(dp(56),dp(48)));add.setOnClickListener(v->edit(null)); 

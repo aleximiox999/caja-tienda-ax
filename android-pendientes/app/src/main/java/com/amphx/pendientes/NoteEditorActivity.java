@@ -25,7 +25,10 @@ public final class NoteEditorActivity extends Activity {
   if(state!=null&&state.containsKey("row")){id=state.getString("row");old=NoteStore.find(this,id);}if(id!=null)picked=NoteStore.color(this,id);
   if(state!=null)picked=state.getInt("color",picked);
   setTitle(id==null?"NUEVA NOTA":"EDITAR NOTA");
-  ScrollView scroll=new ScrollView(this);LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(16),dp(14),dp(16),dp(14));box.setBackgroundColor(0xFFF4F1E8);scroll.addView(box);setContentView(scroll);
+  ScrollView scroll=new ScrollView(this);LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setOnApplyWindowInsetsListener((view,insets)->{
+  android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());
+  view.setPadding(bars.left+dp(16),bars.top+dp(14),bars.right+dp(16),bars.bottom+dp(14));return insets;
+ });box.setBackgroundColor(0xFFF4F1E8);scroll.addView(box);setContentView(scroll);
   TextView heading=new TextView(this);heading.setText(id==null?"NUEVA NOTA":"EDITAR NOTA");heading.setTextColor(0xFF203529);heading.setTextSize(20);heading.setTypeface(null,Typeface.BOLD);box.addView(heading);
   paper=new LinearLayout(this);paper.setOrientation(LinearLayout.VERTICAL);paper.setPadding(dp(12),dp(12),dp(12),dp(12));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(12);box.addView(paper,lp);
   title=new EditText(this);title.setId(R.id.note_edit_title);title.setSingleLine(true);title.setHint("TÍTULO");title.setTextSize(19);title.setTypeface(null,Typeface.BOLD);

@@ -15,7 +15,7 @@ import java.util.*;
 public final class NoteEditorActivity extends Activity {
  private static final int VOICE=601;
  String owner,id; private int picked=NoteStore.DEFAULT_COLOR;
- EditText title,body; TextView preview,status; Creative art; boolean dirty,closed; private LinearLayout paper;
+ EditText title,body; TextView preview,status; Creative art; boolean dirty,closed; LinearLayout paper;
  @Override public void onCreate(Bundle state){
   super.onCreate(state);owner=NoteStore.owner(this);id=getIntent().getStringExtra("row");
   if(!Api.hasSession(this)||owner.isEmpty()){startActivity(new Intent(this,MainActivity.class));finish();return;}

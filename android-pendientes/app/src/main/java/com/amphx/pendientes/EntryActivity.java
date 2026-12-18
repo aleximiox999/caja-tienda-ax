@@ -19,7 +19,7 @@ public class EntryActivity extends Activity {
   int k=Api.kind(getIntent().getIntExtra("kind",0));kind=k;editId=getIntent().getStringExtra("row");setTitle(Api.LABELS[k]);
   LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(24,16,24,16);
   TextView title=new TextView(this);title.setText(Api.LABELS[k]);title.setTextSize(19);box.addView(title);
-  text=new EditText(this);text.setHint(k==0?"PRODUCTO":k==1?"COMPRA":"TAREA");text.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);text.setFilters(new InputFilter[]{new InputFilter.AllCaps(),new InputFilter.LengthFilter(k==0?240:500)});box.addView(text);
+  text=new EditText(this);text.setHint(k==0?"PRODUCTO":k==2?"TAREA":"COMPRA");text.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);text.setFilters(new InputFilter[]{new InputFilter.AllCaps(),new InputFilter.LengthFilter(k==0?240:500)});box.addView(text);
   qty=new EditText(this);qty.setHint("CANTIDAD");qty.setInputType(InputType.TYPE_CLASS_NUMBER);qty.setText("1");if(k==0)box.addView(qty);
   if(editId!=null){org.json.JSONObject row=LocalStore.find(this,k,editId);if(row==null||LocalStore.completed(row)){finish();return;}text.setText(row.optString("producto"));qty.setText(row.optString("cantidad","1"));}
   status=new TextView(this);box.addView(status);Button mic=new Button(this);mic.setText("DICTAR");box.addView(mic);mic.setOnClickListener(v->startVoice());Button save=new Button(this);save.setText(editId==null?"AÑADIR":"GUARDAR");box.addView(save);Button close=new Button(this);close.setText("CERRAR");box.addView(close);close.setOnClickListener(v->finish());

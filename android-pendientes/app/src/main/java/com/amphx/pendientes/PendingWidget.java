@@ -27,8 +27,8 @@ public class PendingWidget extends AppWidgetProvider {
  }
  static void render(Context c,int id,int k,JSONArray rows,String message){
   if(selected(c,id)!=k)return;
-  RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);int[] tabs={R.id.reponer,R.id.compras,R.id.hacer};
-  for(int n=0;n<3;n++){v.setOnClickPendingIntent(tabs[n],tab(c,id,n));v.setInt(tabs[n],"setBackgroundColor",Color.parseColor(n==k?"#D5E8D6":"#00000000"));}
+  RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);int[] tabs={R.id.reponer,R.id.compras,R.id.hacer,R.id.tienda};
+  for(int n=0;n<tabs.length;n++){v.setOnClickPendingIntent(tabs[n],tab(c,id,n));v.setInt(tabs[n],"setBackgroundColor",Color.parseColor(n==k?"#D5E8D6":"#00000000"));}
   v.setOnClickPendingIntent(R.id.title,activity(c,id,k,false));v.setOnClickPendingIntent(R.id.add,activity(c,id,k,true));v.setOnClickPendingIntent(R.id.refresh,action(c,id,REFRESH,k,false));
   v.setTextViewText(R.id.status,message);
   v.setOnClickPendingIntent(R.id.undo,action(c,id,UNDO,k,false));

@@ -18,7 +18,7 @@ public class SyncWorker extends Worker {
      LocalStore.ack(c,owner,action);
     }
    }
-   for(int k=0;k<3;k++){synchronized(Api.class){if(!owner.equals(LocalStore.owner(c)))return Result.success();LocalStore.cache(c,owner,k,Api.pending(c,k));}}
+   for(int k=0;k<Api.TABLES.length;k++){synchronized(Api.class){if(!owner.equals(LocalStore.owner(c)))return Result.success();LocalStore.cache(c,owner,k,Api.pending(c,k));}}
    if(!owner.equals(LocalStore.owner(c)))return Result.success();
    int remaining=LocalStore.waiting(c,owner);
    for(int id:PendingWidget.ids(c)){int k=PendingWidget.selected(c,id);JSONArray rows=LocalStore.view(c,k);String time=ZonedDateTime.now(ZoneId.of("America/La_Paz")).format(DateTimeFormatter.ofPattern("HH:mm"));PendingWidget.render(c,id,k,rows,remaining>0?"Guardado local · "+remaining+" por sincronizar":LocalStore.pendingCount(rows)+" pendientes · "+time);}

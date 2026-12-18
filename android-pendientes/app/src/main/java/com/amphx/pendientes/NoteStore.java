@@ -14,6 +14,7 @@ final class NoteStore {
  static JSONArray read(Context c,String o,String key){return LocalStore.read(c,o,key);}
  static String owner(Context c){return LocalStore.owner(c);}
  static void require(Context c,String o) throws Exception {if(o.isEmpty()||!o.equals(owner(c))||!Api.hasSession(c))throw new Api.Denied();}
+ static boolean pinned(Context c,JSONObject r){return TabPrefs.prefs(c).getBoolean("pin"+r.optString("id"),false);}
  static String title(JSONObject row){String t=row.optString("texto");int i=t.indexOf('\n');return i<0?t:t.substring(0,i);}
  static String body(JSONObject row){String t=row.optString("texto");int i=t.indexOf('\n');return i<0?"":t.substring(i+1);}
  static String date(JSONObject row){try{return OffsetDateTime.parse(row.optString("creada")).atZoneSameInstant(ZoneId.of("America/La_Paz")).format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));}catch(Exception e){return "";}}
@@ -27,7 +28,8 @@ final class NoteStore {
   LinkedHashMap<String,JSONObject> map=LocalStore.asMap(read(c,o,"notes_cache"));
   JSONArray q=read(c,o,"notes_queue");
   for(int i=0;i<q.length();i++){JSONObject a=q.optJSONObject(i);if(a!=null)apply(map,a);}
-  ArrayList<JSONObject> sorted=new ArrayList<>(map.values());sorted.sort((a,b)->{int n=when(b).compareTo(when(a));return n!=0?n:b.optString("id").compareTo(a.optString("id"));});
+  ArrayList<JSONObject> sorted=new ArrayList<>(map.values());java.text.Collator col=java.text.Collator.getInstance(new Locale("es","BO"));col.setStrength(java.text.Collator.PRIMARY);boolean alpha=TabPrefs.alpha(c,4);
+  sorted.sort((a,b)->{int pin=Boolean.compare(pinned(c,b),pinned(c,a));if(pin!=0)return pin;if(alpha){int cmp=col.compare(title(a),title(b));if(cmp!=0)return cmp;}int n=when(b).compareTo(when(a));return n!=0?n:b.optString("id").compareTo(a.optString("id"));});
   JSONArray out=new JSONArray();for(JSONObject r:sorted)out.put(r);return out;
  }
  static void apply(LinkedHashMap<String,JSONObject> m,JSONObject action){
@@ -68,3 +70,4 @@ final class NoteStore {
  static synchronized void cache(Context c,String o,JSONArray rows)throws Exception{LocalStore.write(c,o,"notes_cache",rows);}
  static String localStatus(Context c){if(!Api.hasSession(c))return "Inicia sesión";int n=waiting(c,owner(c));return n>0?n+" cambio(s) por sincronizar":view(c).length()+" notas · guardadas";}
 }
+

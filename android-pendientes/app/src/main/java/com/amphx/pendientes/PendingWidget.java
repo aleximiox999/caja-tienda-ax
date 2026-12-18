@@ -30,8 +30,19 @@ public class PendingWidget extends AppWidgetProvider {
  }
  static void render(Context c,int id,int k,JSONArray rows,String message){
   if(selected(c,id)!=k)return;
-  RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);int[] tabs={R.id.reponer,R.id.compras,R.id.hacer,R.id.tienda,R.id.notas};
-  for(int n=0;n<tabs.length;n++){v.setOnClickPendingIntent(tabs[n],tab(c,id,n));v.setInt(tabs[n],"setBackgroundColor",Color.parseColor(n==k?"#D5E8D6":"#00000000"));}
+  RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);int[] tabs={R.id.reponer,R.id.tienda,R.id.compras,R.id.hacer,R.id.notas};
+  int[] order=TabPrefs.order(c);
+  for(int pos=0;pos<5;pos++){
+   int n=order[pos],slot=tabs[pos];Integer custom=TabPrefs.color(c,n);
+   int bg=custom!=null?custom:(n==k?0xffd5e8d6:0xfffaf9f4);
+   v.setTextViewText(slot,(n==k?"• ":"")+TabPrefs.NAMES[n]);
+   v.setContentDescription(slot,TabPrefs.NAMES[n]+". Dos toques para dictar");
+   v.setTextColor(slot,TabPrefs.foreground(bg));v.setInt(slot,"setBackgroundColor",bg);
+   v.setOnClickPendingIntent(slot,tab(c,id,n));
+  }
+  v.setOnClickPendingIntent(R.id.sort,PendingIntent.getActivity(c,k,new Intent(c,SortActivity.class).putExtra("kind",k),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
+  v.setTextViewText(R.id.undo,"↶");v.setContentDescription(R.id.undo,"Deshacer último completado");
+  v.setContentDescription(R.id.add,k==NOTES?"Nueva nota":"Añadir pendiente");
   v.setOnClickPendingIntent(R.id.title,activity(c,id,k,false));v.setOnClickPendingIntent(R.id.add,activity(c,id,k,true));v.setOnClickPendingIntent(R.id.refresh,action(c,id,REFRESH,k,false));
   v.setTextViewText(R.id.status,message);
   if(k==NOTES){
@@ -75,3 +86,4 @@ public class PendingWidget extends AppWidgetProvider {
   else if(UNDO.equals(i.getAction())&&k!=NOTES&&selected(c,id)==k){try{LocalStore.undo(c,k);showLocalAll(c);refresh(c);}catch(Exception e){render(c,id,k,LocalStore.view(c,k),"No se pudo recuperar la tarea");}}
  }
 }
+

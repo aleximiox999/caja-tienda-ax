@@ -63,7 +63,7 @@ final class LocalStore {
   String o=owner(c);if(o.isEmpty()||!Api.hasSession(c))return new JSONArray();
   LinkedHashMap<String,JSONObject> map=asMap(read(c,o,"cache"+k));JSONArray q=read(c,o,"queue");
   for(int i=0;i<q.length();i++){JSONObject a=q.optJSONObject(i);if(a!=null&&a.optInt("kind")==k)try{apply(map,a);}catch(Exception ignored){}}
-  ArrayList<JSONObject> sorted=new ArrayList<>(map.values());sorted.sort((a,b)->{int group=Boolean.compare(completed(a),completed(b));if(group!=0)return group;int t=instant(b).compareTo(instant(a));return t!=0?t:b.optString("id").compareTo(a.optString("id"));});
+  ArrayList<JSONObject> sorted=new ArrayList<>(map.values());sorted.sort((a,b)->{int group=Boolean.compare(completed(a),completed(b));if(group!=0)return group;if(TabPrefs.alpha(c,k)&&!completed(a)){java.text.Collator col=java.text.Collator.getInstance(new Locale("es","BO"));col.setStrength(java.text.Collator.PRIMARY);int n=col.compare(a.optString("producto"),b.optString("producto"));if(n!=0)return n;}int t=instant(b).compareTo(instant(a));return t!=0?t:b.optString("id").compareTo(a.optString("id"));});
   JSONArray result=new JSONArray();for(JSONObject r:sorted)result.put(r);return result;
  }
  static int pendingCount(JSONArray a){int count=0;for(int n=0;n<a.length();n++){JSONObject r=a.optJSONObject(n);if(r!=null&&!completed(r))count++;}return count;}

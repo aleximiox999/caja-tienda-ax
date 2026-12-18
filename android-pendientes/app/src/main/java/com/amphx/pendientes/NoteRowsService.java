@@ -19,10 +19,11 @@ public final class NoteRowsService extends RemoteViewsService {
    String id=r.optString("id");int color=NoteStore.color(r),fg=Color.luminance(color)<0.179?Color.WHITE:0xFF202820;
    RemoteViews v=new RemoteViews(c.getPackageName(),grid?R.layout.note_postit:R.layout.note_row);
    v.setInt(R.id.note_card,"setBackgroundColor",color);
-   v.setTextViewText(R.id.note_title,NoteStore.title(r));v.setTextViewText(R.id.note_body,NoteStore.body(r));v.setTextViewText(R.id.note_date,NoteStore.date(r));
+   v.setTextViewText(R.id.note_title,(NoteStore.pinned(c,r)?"📌 ":grid?"📍 ":"")+NoteStore.title(r));v.setTextViewText(R.id.note_body,NoteStore.body(r));v.setTextViewText(R.id.note_date,NoteStore.date(r));
    v.setTextColor(R.id.note_title,fg);v.setTextColor(R.id.note_body,fg);v.setTextColor(R.id.note_date,fg);
    Intent fill=new Intent().putExtra("row",id).putExtra("owner",owner);v.setOnClickFillInIntent(R.id.note_card,fill);return v;
   }
   public RemoteViews getLoadingView(){return null;}public int getViewTypeCount(){return 1;}public long getItemId(int pos){return pos;}public boolean hasStableIds(){return false;}
  }
 }
+

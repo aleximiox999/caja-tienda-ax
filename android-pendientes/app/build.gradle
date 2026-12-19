@@ -2,7 +2,7 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
  namespace 'com.amphx.pendientes'
  compileSdk 35
- defaultConfig { applicationId 'com.amphx.pendientes.plus'; minSdk 31; targetSdk 35; versionCode 8; versionName '1.7' }
+ defaultConfig { applicationId 'com.amphx.pendientes.panel'; minSdk 31; targetSdk 35; versionCode 9; versionName '1.8' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies { implementation 'androidx.work:work-runtime:2.10.1' }

@@ -45,26 +45,27 @@ public class PendingWidget extends AppWidgetProvider {
   v.setContentDescription(R.id.add,k==NOTES?"Nueva nota":"Añadir pendiente");
   v.setOnClickPendingIntent(R.id.title,activity(c,id,k,false));v.setOnClickPendingIntent(R.id.add,activity(c,id,k,true));v.setOnClickPendingIntent(R.id.refresh,action(c,id,REFRESH,k,false));
   v.setTextViewText(R.id.status,message);
-  if(k==NOTES){
-   boolean grid=NoteStore.grid(c);
-   v.setTextViewText(R.id.undo,grid?"☰":"▦");v.setContentDescription(R.id.undo,grid?"Ver notas en lista":"Ver notas como pósits");
-   v.setOnClickPendingIntent(R.id.undo,action(c,id,NOTE_MODE,k,false));
-   v.setViewVisibility(R.id.items,grid?View.GONE:View.VISIBLE);v.setViewVisibility(R.id.note_grid,grid?View.VISIBLE:View.GONE);
-   int list=grid?R.id.note_grid:R.id.items;
-   Intent notes=new Intent(c,NoteRowsService.class).putExtra("grid",grid).setData(Uri.parse("amphx://notes/"+id+"/"+grid));
-   v.setRemoteAdapter(list,notes);
-   Intent note=new Intent(c,NoteEditorActivity.class).setData(Uri.parse("amphx://note/"+id+"/"+grid)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-   v.setPendingIntentTemplate(list,PendingIntent.getActivity(c,0,note,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE));
-   AppWidgetManager.getInstance(c).updateAppWidget(id,v);AppWidgetManager.getInstance(c).notifyAppWidgetViewDataChanged(id,list);return;
-  }
-  v.setViewVisibility(R.id.items,View.VISIBLE);v.setViewVisibility(R.id.note_grid,View.GONE);
-  v.setOnClickPendingIntent(R.id.undo,action(c,id,UNDO,k,false));
-  Intent service=new Intent(c,RowsService.class).putExtra("kind",k).setData(Uri.parse("amphx://rows/"+id+"/"+k));
-  v.setRemoteAdapter(R.id.items,service);
-  Intent rowIntent=new Intent(c,RowActivity.class).setData(Uri.parse("amphx://row/"+id+"/"+k)).putExtra("widget",id).putExtra("kind",k).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_NO_ANIMATION);
-  v.setPendingIntentTemplate(R.id.items,PendingIntent.getActivity(c,0,rowIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE));
+  boolean grid=TabPrefs.grid(c,k);
+  int list=grid?R.id.note_grid:R.id.items;
+  v.setTextViewText(R.id.view_mode,grid?"☰":"▦");
+  v.setContentDescription(R.id.view_mode,(grid?"Ver lista de ":"Ver tarjetas de ")+TabPrefs.NAMES[k]);
+  v.setOnClickPendingIntent(R.id.view_mode,action(c,id,NOTE_MODE,k,false));
+  v.setViewVisibility(R.id.undo,k==NOTES?View.GONE:View.VISIBLE);
+  if(k!=NOTES)v.setOnClickPendingIntent(R.id.undo,action(c,id,UNDO,k,false));
+  v.setViewVisibility(R.id.items,grid?View.GONE:View.VISIBLE);
+  v.setViewVisibility(R.id.note_grid,grid?View.VISIBLE:View.GONE);
+  // Android compares adapter intents without extras. Include the tab and view in the URI.
+  String path=id+"/"+k+"/"+grid;
+  Intent service=new Intent(c,k==NOTES?NoteRowsService.class:RowsService.class)
+      .putExtra("kind",k).putExtra("grid",grid).setData(Uri.parse("amphx://rows/"+path));
+  v.setRemoteAdapter(list,service);
+  Intent rowIntent=new Intent(c,k==NOTES?NoteEditorActivity.class:RowActivity.class)
+      .setData(Uri.parse("amphx://row/"+path)).putExtra("widget",id).putExtra("kind",k)
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+  if(k!=NOTES)rowIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+  v.setPendingIntentTemplate(list,PendingIntent.getActivity(c,0,rowIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE));
   AppWidgetManager.getInstance(c).updateAppWidget(id,v);
-  AppWidgetManager.getInstance(c).notifyAppWidgetViewDataChanged(id,R.id.items);
+  AppWidgetManager.getInstance(c).notifyAppWidgetViewDataChanged(id,list);
  }
  static void blankAll(Context c,String status){for(int id:ids(c))render(c,id,selected(c,id),new JSONArray(),status);}
  static void showLocalAll(Context c){for(int id:ids(c))showLocal(c,id);}
@@ -82,7 +83,7 @@ public class PendingWidget extends AppWidgetProvider {
   super.onReceive(c,i);int id=i.getIntExtra("widget",-1),k=tabKind(i.getIntExtra("kind",0));
   if(TAB.equals(i.getAction())){c.getSharedPreferences("widgets",0).edit().putInt("tab"+id,k).apply();showLocal(c,id);refresh(c);}
   else if(REFRESH.equals(i.getAction())){showLocal(c,id);refresh(c);}
-  else if(NOTE_MODE.equals(i.getAction())&&selected(c,id)==NOTES&&Api.hasSession(c)){NoteStore.setGrid(c,!NoteStore.grid(c));showLocalAll(c);}
+  else if(NOTE_MODE.equals(i.getAction())&&selected(c,id)==k&&Api.hasSession(c)){TabPrefs.toggleGrid(c,k);}
   else if(UNDO.equals(i.getAction())&&k!=NOTES&&selected(c,id)==k){try{LocalStore.undo(c,k);showLocalAll(c);refresh(c);}catch(Exception e){render(c,id,k,LocalStore.view(c,k),"No se pudo recuperar la tarea");}}
  }
 }

@@ -4,7 +4,7 @@ import android.graphics.Color;
 import java.util.*;
 final class TabPrefs {
  static final int NOTES=4;
- static final String[] NAMES={"REPONER","COMPRAS","POR HACER","TIENDA","NOTAS"};
+ static final String[] NAMES={"REPONER","COMPRAS","HACER","TIENDA","NOTAS"};
  static int kind(int k){return k>=0&&k<5?k:0;}
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("tab_options_"+LocalStore.owner(c),0);}
  static int[] order(Context c){
@@ -19,8 +19,15 @@ final class TabPrefs {
  }
  static boolean alpha(Context c,int k){return prefs(c).getBoolean("alpha"+kind(k),false);}
  static void setAlpha(Context c,int k,boolean b){prefs(c).edit().putBoolean("alpha"+kind(k),b).commit();PendingWidget.showLocalAll(c);}
- static boolean grid(Context c){return NoteStore.grid(c);}
- static void setGrid(Context c,boolean v){NoteStore.setGrid(c,v);PendingWidget.showLocalAll(c);}
+ static boolean grid(Context c,int k){
+  return k==NOTES?NoteStore.grid(c):prefs(c).getBoolean("grid"+kind(k),false);
+ }
+ static void toggleGrid(Context c,int k){
+  boolean next=!grid(c,k);
+  if(k==NOTES)NoteStore.setGrid(c,next);
+  else prefs(c).edit().putBoolean("grid"+kind(k),next).apply();
+  PendingWidget.showLocalAll(c);
+ }
  static Integer color(Context c,int k){String key="color"+kind(k);return prefs(c).contains(key)?prefs(c).getInt(key,0):null;}
  static void color(Context c,int k,Integer color){SharedPreferences.Editor e=prefs(c).edit();String key="color"+kind(k);if(color==null)e.remove(key);else e.putInt(key,color);e.commit();PendingWidget.showLocalAll(c);}
  static int foreground(int bg){return Color.luminance(bg)<0.179?Color.WHITE:Color.BLACK;}

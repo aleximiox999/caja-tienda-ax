@@ -18,7 +18,7 @@ final class Api {
  private static final String KEY="sb_publishable_WJJH9gIvf7vb-fMrVtz5Cw_MzHGK4wh";
  private static final String ALIAS="amphx_pendientes_session";
  static final String[] TABLES={"amp_reposicion","amp_compras_pendientes","amp_por_hacer","amp_compras_tienda"};
- static final String[] LABELS={"PRODUCTOS POR REPONER","COMPRAS PENDIENTES","POR HACER","TIENDA"};
+ static final String[] LABELS={"PRODUCTOS POR REPONER","COMPRAS PENDIENTES","HACER","TIENDA"};
  static class Denied extends Exception { Denied(){super("Inicia sesión con tu cuenta de administrador.");} }
  static class HttpError extends IOException { final int code; HttpError(int c){super("HTTP "+c);code=c;} }
  static int kind(int i){return i>=0&&i<TABLES.length?i:0;}

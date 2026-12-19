@@ -1,0 +1,31 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="3dp">
+    <LinearLayout android:id="@+id/note" android:layout_width="match_parent"
+        android:layout_height="132dp" android:orientation="vertical" android:background="#FFE9A8">
+        <LinearLayout android:id="@+id/description" android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"
+            android:paddingHorizontal="9dp" android:paddingTop="7dp">
+            <TextView android:id="@+id/itemtext" android:layout_width="match_parent"
+                android:layout_height="0dp" android:layout_weight="1" android:textSize="14sp"
+                android:gravity="top|start" android:maxLines="4" android:ellipsize="end"
+                android:textStyle="bold" android:includeFontPadding="false"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="42dp"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/check" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="match_parent" android:gravity="center" android:textSize="24sp"
+                android:clickable="true" android:contentDescription="Marcar o recuperar"/>
+            <TextView android:id="@+id/palette" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="match_parent" android:gravity="center" android:textSize="21sp"
+                android:clickable="true" android:contentDescription="Elegir color"/>
+            <ImageView android:id="@+id/alarm" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="match_parent" android:padding="9dp" android:scaleType="fitCenter"
+                android:clickable="true" android:contentDescription="Alarma de tarea"/>
+        </LinearLayout>
+        <TextView android:id="@+id/itemdate" android:layout_width="match_parent"
+            android:layout_height="20dp" android:paddingHorizontal="9dp" android:paddingBottom="3dp" android:gravity="end|center_vertical" android:textSize="10sp"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp"
+            android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="1sp" android:maxLines="1"/>
+    </LinearLayout>
+</LinearLayout>

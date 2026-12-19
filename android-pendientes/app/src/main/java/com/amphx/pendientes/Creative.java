@@ -23,25 +23,108 @@ final class Creative {
  String[] words={"CASA MODERNA HOGAR","CASA CAMPO CABAÑA","CASA BLANCA","CASA PLAYA","TIENDA NEGOCIO","CARRITO COMPRAS","BOLSA FRUTA MERCADO","CAMIÓN ENTREGA","PERRO MASCOTA","GATO MASCOTA","CORAZÓN AMOR","REGALO","FOCO IDEA LUZ","LIBRETA NOTAS","FLORES GIRASOL","CAFÉ TAZA"};
  String[] emojis={"🏠","🏡","🏘️","🏖️","🏪","🛒","🛍️","🚚","🐶","🐱","❤️","🎁","💡","📝","🌻","☕","✅","📌","💰","🕒","📞","🔑","✨","⭐","🎂","🥤","🍎","🚗","😊","👍","🔥","⚠️"};
  int dp(int n){return a.dp(n);}
- Button button(LinearLayout row,String s,Runnable r){Button b=new Button(a);b.setText(s);b.setTextSize(13);b.setMinimumWidth(dp(44));b.setMinWidth(dp(44));b.setOnClickListener(v->r.run());row.addView(b);return b;}
- LinearLayout bar(LinearLayout parent){HorizontalScrollView scroll=new HorizontalScrollView(a);parent.addView(scroll);LinearLayout row=new LinearLayout(a);scroll.addView(row);return row;}
+ android.graphics.drawable.GradientDrawable tile(int bg,int edge){
+  android.graphics.drawable.GradientDrawable d=a.background(bg,dp(13));
+  d.setStroke(Math.max(1,dp(1)),edge);return d;
+ }
+ void place(LinearLayout row,View view,String label,Runnable op){
+  android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
+  states.addState(new int[]{android.R.attr.state_pressed},tile(0xFFBCE7FC,0xFF70C4EE));
+  states.addState(new int[]{android.R.attr.state_activated},tile(0xFFD6EFFF,0xFF94CDE9));
+  states.addState(new int[]{},tile(0xFFFCFDFE,0xFFDCE5EC));
+  view.setBackgroundTintList(null);view.setStateListAnimator(null);view.setElevation(0);
+  view.setBackground(states);view.setContentDescription(label);view.setTooltipText(label);
+  view.setFocusable(true);view.setOnClickListener(v->op.run());
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(44),1);
+  lp.setMargins(dp(2),dp(2),dp(2),dp(2));row.addView(view,lp);
+ }
+ Button tool(LinearLayout row,String text,String label,Runnable op){
+  Button b=new Button(a);b.setAllCaps(false);b.setText(text);b.setTextColor(0xFF283D4B);
+  b.setSingleLine(true);b.setGravity(Gravity.CENTER);b.setIncludeFontPadding(false);
+  b.setMinimumWidth(0);b.setMinWidth(0);b.setMinHeight(0);b.setMinimumHeight(0);
+  place(row,b,label,op);b.setPadding(dp(2),0,dp(2),0);
+  b.setAutoSizeTextTypeUniformWithConfiguration(10,20,1,android.util.TypedValue.COMPLEX_UNIT_DIP);
+  return b;
+ }
+ Button button(LinearLayout row,String s,Runnable action){return tool(row,s,s,action);}
+ LinearLayout bar(LinearLayout parent){
+  LinearLayout row=new LinearLayout(a);row.setBaselineAligned(false);
+  parent.addView(row,new LinearLayout.LayoutParams(-1,-2));return row;
+ }
  Creative(NoteEditorActivity a,LinearLayout box){
   this.a=a;body=a.body;media=new LinearLayout(a);media.setOrientation(LinearLayout.VERTICAL);a.paper.addView(media);
   load();draw();
   LinearLayout tools=bar(box);
-  Button pinned=button(tools,"",()->{});pinned.setText(pin?"📌 SOLTAR":"📌 FIJAR");
-  pinned.setOnClickListener(v->{pin=!pin;pinned.setText(pin?"📌 SOLTAR":"📌 FIJAR");a.changed();});
-  button(tools,"EMOJI",()->search(false));button(tools,"STICKERS",()->search(true));
-  button(tools,"FOTO",()->{try{a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),603);}catch(Exception e){a.status.setText("No hay galería disponible");}});
-  button(tools,"PEGAR",()->{android.content.ClipboardManager cm=a.getSystemService(android.content.ClipboardManager.class);ClipData data=cm.getPrimaryClip();if(data==null)return;ClipData.Item i=data.getItemAt(0);Uri uri=i.getUri();if(uri!=null&&"content".equals(uri.getScheme()))photo(uri);else insert(i.coerceToText(a).toString());});
+  Button pinned=tool(tools,"📌","Fijar nota",()->{});
+  updatePin(pinned);
+  pinned.setOnClickListener(v->{pin=!pin;updatePin(pinned);a.changed();});
+  tool(tools,"😊","Emojis",()->search(false));
+  ImageView bulb=new ImageView(a);
+  // The illuminated bulb is cell 12 of the same sheet used by the sticker picker.
+  bulb.setImageBitmap(bitmap("s12"));bulb.setScaleType(ImageView.ScaleType.FIT_CENTER);
+  place(tools,bulb,"Stickers",()->search(true));bulb.setPadding(dp(3),dp(9),dp(3),dp(9));
+  tool(tools,"🖼️","Galería",()->{try{a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),603);}catch(Exception e){a.status.setText("No hay galería disponible");}});
+  tool(tools,"📋","Pegar",()->{android.content.ClipboardManager cm=a.getSystemService(android.content.ClipboardManager.class);ClipData data=cm.getPrimaryClip();if(data==null||data.getItemCount()==0)return;ClipData.Item i=data.getItemAt(0);Uri uri=i.getUri();if(uri!=null&&"content".equals(uri.getScheme()))photo(uri);else insert(i.coerceToText(a).toString());});
+  tool(tools,"🎨","Color de la nota",()->a.choose(602));
+  tool(tools,"☷","Viñetas y numeración",this::lists);
   LinearLayout styles=bar(box);
-  button(styles,"NEGRITA",()->format(new StyleSpan(Typeface.BOLD)));
-  button(styles,"CURSIVA",()->format(new StyleSpan(Typeface.ITALIC)));
-  button(styles,"RESALTAR",()->format(new BackgroundColorSpan(0xffffdc70)));
-  button(styles,"A+",()->format(new RelativeSizeSpan(1.45f)));
-  button(styles,"A−",()->format(new RelativeSizeSpan(.8f)));
-  button(styles,"TINTA",()->{range();a.choose(604);});
-  button(styles,"LIMPIAR",()->format(null));
+  tool(styles,"🖍️","Resaltar",()->format(new BackgroundColorSpan(0xffffdc70)));
+  tool(styles,"✒️","Color del texto",()->{range();a.choose(604);});
+  tool(styles,"Tₓ","Quitar formato",()->format(null));
+  tool(styles,"N","Negrita",()->format(new StyleSpan(Typeface.BOLD))).setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+  tool(styles,"K","Cursiva",()->format(new StyleSpan(Typeface.ITALIC))).setTypeface(Typeface.SERIF,Typeface.ITALIC);
+  tool(styles,"A+","Agrandar texto",()->format(new RelativeSizeSpan(1.45f)));
+  tool(styles,"A−","Reducir texto",()->format(new RelativeSizeSpan(.8f)));
+  body.addTextChangedListener(new TextWatcher(){
+   int newline=-1;
+   public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+   public void onTextChanged(CharSequence s,int start,int before,int count){
+    newline=count==1&&s.charAt(start)=='\n'?start:-1;
+   }
+   public void afterTextChanged(Editable e){
+    if(newline<0)return;
+    int pos=newline;newline=-1;
+    NoteLists.Change change=NoteLists.enter(e.toString(),pos);
+    if(change==null||e.length()+change.text.length()-(change.to-change.from)>2000)return;
+    e.replace(change.from,change.to,change.text);
+    body.setSelection(Math.min(e.length(),change.from+change.text.length()));
+   }
+  });
+ }
+ void updatePin(Button b){
+  b.setActivated(pin);b.setContentDescription(pin?"Soltar nota":"Fijar nota");b.setTooltipText(b.getContentDescription());
+ }
+ void lists(){
+  int l=Math.max(0,Math.min(body.getSelectionStart(),body.getSelectionEnd()));
+  int r=Math.max(l,Math.max(body.getSelectionStart(),body.getSelectionEnd()));
+  new AlertDialog.Builder(a).setTitle("Viñetas y numeración")
+   .setItems(NoteLists.CHOICES,(d,i)->listStyle(l,r,i))
+   .setNeutralButton("Quitar viñetas",(d,i)->listStyle(l,r,-1))
+   .setNegativeButton("Cancelar",null).show();
+ }
+ void listStyle(int l,int r,int type){
+  Editable e=body.getText();
+  ArrayList<NoteLists.Change> edits=NoteLists.select(e.toString(),l,r,type);
+  int total=e.length(),cursor=r;
+  for(NoteLists.Change c:edits){
+   total+=c.text.length()-(c.to-c.from);
+   cursor+=c.text.length()-Math.min(c.to-c.from,r-c.from);
+  }
+  if(total>2000){a.status.setText("Máximo 2000 caracteres");return;}
+  body.beginBatchEdit();
+  try{
+   for(int i=edits.size()-1;i>=0;i--){
+    NoteLists.Change c=edits.get(i);
+    if(c.to>c.from)e.delete(c.from,c.to);
+   }
+   int offset=0;
+   for(NoteLists.Change c:edits){
+    if(!c.text.isEmpty())e.insert(c.from+offset,c.text);
+    offset+=c.text.length()-(c.to-c.from);
+   }
+   body.requestFocus();body.setSelection(Math.max(0,Math.min(cursor,e.length())));
+  }finally{body.endBatchEdit();}
+  body.post(()->a.getSystemService(android.view.inputmethod.InputMethodManager.class).showSoftInput(body,0));
  }
  void range(){start=Math.max(0,Math.min(body.getSelectionStart(),body.getSelectionEnd()));end=Math.max(start,Math.max(body.getSelectionStart(),body.getSelectionEnd()));if(start==end){start=0;end=body.length();}}
  void format(Object span){range();apply(span);}

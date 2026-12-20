@@ -23,18 +23,20 @@ final class NoteStore {
  static int color(Context c,String id){return color(find(c,id));}
  static boolean grid(Context c){return prefs(c,owner(c)).getBoolean("note_grid",false);}
  static void setGrid(Context c,boolean grid){prefs(c,owner(c)).edit().putBoolean("note_grid",grid).apply();}
- static synchronized JSONArray view(Context c){
+ static synchronized JSONArray view(Context c){return view(c,0);}
+ static synchronized JSONArray view(Context c,int folder){
   String o=owner(c);if(o.isEmpty()||!Api.hasSession(c))return new JSONArray();
   LinkedHashMap<String,JSONObject> map=LocalStore.asMap(read(c,o,"notes_cache"));
   JSONArray q=read(c,o,"notes_queue");
   for(int i=0;i<q.length();i++){JSONObject a=q.optJSONObject(i);if(a!=null)apply(map,a);}
   ArrayList<JSONObject> sorted=new ArrayList<>(map.values());java.text.Collator col=java.text.Collator.getInstance(new Locale("es","BO"));col.setStrength(java.text.Collator.PRIMARY);boolean alpha=TabPrefs.alpha(c,4);
   sorted.sort((a,b)->{int pin=Boolean.compare(pinned(c,b),pinned(c,a));if(pin!=0)return pin;if(alpha){int cmp=col.compare(title(a),title(b));if(cmp!=0)return cmp;}int n=when(b).compareTo(when(a));return n!=0?n:b.optString("id").compareTo(a.optString("id"));});
-  JSONArray out=new JSONArray();for(JSONObject r:sorted)out.put(r);return out;
+  JSONArray out=new JSONArray();for(JSONObject r:sorted)if(Folders.folder(r)==folder&&!Folders.expired(r))out.put(r);return out;
  }
  static void apply(LinkedHashMap<String,JSONObject> m,JSONObject action){
   String id=action.optString("id");
-  if("delete".equals(action.optString("op")))m.remove(id);
+  if("folder".equals(action.optString("op")))Folders.apply(m,action);
+  else if("delete".equals(action.optString("op")))m.remove(id);
   else {JSONObject row=action.optJSONObject("row");if(row!=null)m.put(id,row);}
  }
  static synchronized JSONObject find(Context c,String id){
@@ -53,11 +55,6 @@ final class NoteStore {
   if(!prefs(c,expectedOwner).edit().putString("notes_queue",queue.toString()).commit())throw new java.io.IOException("No se pudo guardar");
   return id;
  }
- static synchronized void delete(Context c,String expectedOwner,String id)throws Exception {
-  require(c,expectedOwner);if(find(c,id)==null)return;
-  JSONArray q=read(c,expectedOwner,"notes_queue");q.put(new JSONObject().put("op","delete").put("id",id));
-  if(!prefs(c,expectedOwner).edit().putString("notes_queue",q.toString()).commit())throw new java.io.IOException("No se pudo borrar");
- }
  static synchronized JSONObject first(Context c,String o){return read(c,o,"notes_queue").optJSONObject(0);}
  static synchronized int waiting(Context c,String o){return o.isEmpty()?0:read(c,o,"notes_queue").length();}
  static synchronized void ack(Context c,String o,JSONObject a)throws Exception{
@@ -67,7 +64,6 @@ final class NoteStore {
   JSONArray cache=new JSONArray();for(JSONObject r:map.values())cache.put(r);q.remove(0);
   if(!prefs(c,o).edit().putString("notes_cache",cache.toString()).putString("notes_queue",q.toString()).commit())throw new java.io.IOException("No se pudo guardar");
  }
- static synchronized void cache(Context c,String o,JSONArray rows)throws Exception{LocalStore.write(c,o,"notes_cache",rows);}
+ static synchronized void cache(Context c,String o,JSONArray rows)throws Exception{Folders.cleanExpiredMedia(c,o,read(c,o,"notes_cache"),rows);LocalStore.write(c,o,"notes_cache",rows);}
  static String localStatus(Context c){if(!Api.hasSession(c))return "Inicia sesión";int n=waiting(c,owner(c));return n>0?n+" cambio(s) por sincronizar":view(c).length()+" notas · guardadas";}
 }
-

@@ -71,7 +71,7 @@ final class Api {
  }
  static synchronized JSONArray pending(Context c,int k) throws Exception {
   k=kind(k);String t=token(c);JSONArray all=new JSONArray();int offset=0;
-  while(true){JSONArray page=new JSONArray(request("GET","/rest/v1/"+TABLES[k]+"?select=id,fecha,producto,creado_en,completado_en"+(k==0?",cantidad":"")+"&order=id.asc&limit=100&offset="+offset,t,null));
+  while(true){JSONArray page=new JSONArray(request("GET","/rest/v1/"+TABLES[k]+"?select=id,fecha,producto,creado_en,completado_en,archivado_en,papelera_en"+(k==0?",cantidad":"")+"&order=id.asc&limit=100&offset="+offset,t,null));
    if(page.length()==0)break;for(int n=0;n<page.length();n++)all.put(page.getJSONObject(n));offset+=page.length();
   }return all;
  }

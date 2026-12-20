@@ -46,7 +46,8 @@ public class RowsService extends RemoteViewsService {
    v.setOnClickFillInIntent(R.id.check,new Intent().putExtra("command",done?"restore":"done").putExtra("row",id).putExtra("owner",owner));
    v.setOnClickFillInIntent(R.id.palette,new Intent().putExtra("command","color").putExtra("row",id).putExtra("owner",owner));
    int alarm=TaskAlarm.state(c,TaskAlarm.key(owner,k,id));
-   v.setViewVisibility(R.id.alarm,done?View.GONE:View.VISIBLE);
+   v.setViewVisibility(R.id.palette,View.GONE);
+   v.setViewVisibility(R.id.alarm,done||alarm==0?View.GONE:View.VISIBLE);
    v.setImageViewResource(R.id.alarm,alarm==2?(AlarmSound.bright()?R.drawable.ic_alarm_ringing:R.drawable.ic_alarm_dim):alarm==1?R.drawable.ic_alarm_set:R.drawable.ic_alarm_off);
    v.setContentDescription(R.id.alarm,alarm==2?"Apagar alarma":alarm==1?"Alarma programada":"Programar alarma");
    v.setOnClickFillInIntent(R.id.alarm,new Intent().putExtra("command","alarm").putExtra("row",id).putExtra("owner",owner));

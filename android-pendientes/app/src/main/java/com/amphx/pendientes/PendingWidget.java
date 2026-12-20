@@ -21,7 +21,7 @@ public class PendingWidget extends AppWidgetProvider {
   return PendingIntent.getBroadcast(c,0,i,PendingIntent.FLAG_UPDATE_CURRENT|(mutable?PendingIntent.FLAG_MUTABLE:PendingIntent.FLAG_IMMUTABLE));
  }
  static PendingIntent activity(Context c,int id,int k,boolean add){
-  Intent i=new Intent(c,k==NOTES?(add?NoteEditorActivity.class:NotesActivity.class):(add?EntryActivity.class:MainActivity.class)).setData(Uri.parse("amphx://entry/"+id+"/"+k+"/"+add)).putExtra("kind",k).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+  Intent i=new Intent(c,add?(k==NOTES?NoteEditorActivity.class:EntryActivity.class):NotesActivity.class).setData(Uri.parse("amphx://entry/"+id+"/"+k+"/"+add)).putExtra("kind",k).putExtra("panel",!add).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
   return PendingIntent.getActivity(c,0,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
  }
  static PendingIntent tab(Context c,int id,int k){
@@ -59,8 +59,8 @@ public class PendingWidget extends AppWidgetProvider {
   Intent service=new Intent(c,k==NOTES?NoteRowsService.class:RowsService.class)
       .putExtra("kind",k).putExtra("grid",grid).setData(Uri.parse("amphx://rows/"+path));
   v.setRemoteAdapter(list,service);
-  Intent rowIntent=new Intent(c,k==NOTES?NoteEditorActivity.class:RowActivity.class)
-      .setData(Uri.parse("amphx://row/"+path)).putExtra("widget",id).putExtra("kind",k)
+  Intent rowIntent=new Intent(c,k==NOTES?NotesActivity.class:RowActivity.class)
+      .setData(Uri.parse("amphx://row/"+path)).putExtra("widget",id).putExtra("kind",k).putExtra("panel",true)
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
   if(k!=NOTES)rowIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
   v.setPendingIntentTemplate(list,PendingIntent.getActivity(c,0,rowIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE));
@@ -87,4 +87,3 @@ public class PendingWidget extends AppWidgetProvider {
   else if(UNDO.equals(i.getAction())&&k!=NOTES&&selected(c,id)==k){try{LocalStore.undo(c,k);showLocalAll(c);refresh(c);}catch(Exception e){render(c,id,k,LocalStore.view(c,k),"No se pudo recuperar la tarea");}}
  }
 }
-

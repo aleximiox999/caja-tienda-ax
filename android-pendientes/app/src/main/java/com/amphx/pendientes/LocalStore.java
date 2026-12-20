@@ -46,6 +46,7 @@ final class LocalStore {
  static synchronized int waiting(Context c,String o){return o.isEmpty()?0:read(c,o,"queue").length();}
  static void apply(LinkedHashMap<String,JSONObject> map,JSONObject action)throws Exception{
   String op=action.optString("op");
+  if("folder".equals(op)){Folders.apply(map,action);return;}
   if("add".equals(op)){JSONObject r=action.getJSONObject("row");map.put(r.getString("id"),r);return;}
   JSONObject r=map.get(action.optString("id"));
   if(r!=null&&"edit".equals(op)){JSONObject copy=new JSONObject(r.toString());copy.put("producto",action.getString("producto"));if(action.has("cantidad"))copy.put("cantidad",action.getInt("cantidad"));map.put(copy.getString("id"),copy);return;}
@@ -59,12 +60,13 @@ final class LocalStore {
   if(!prefs(c,o).edit().putString("cache"+k,next.toString()).putString("queue",q.toString()).commit())throw new java.io.IOException("No se pudo guardar");
  }
  static synchronized void cache(Context c,String o,int k,JSONArray rows)throws Exception{write(c,o,"cache"+k,rows);}
- static synchronized JSONArray view(Context c,int k){
+ static synchronized JSONArray view(Context c,int k){return view(c,k,0);}
+ static synchronized JSONArray view(Context c,int k,int folder){
   String o=owner(c);if(o.isEmpty()||!Api.hasSession(c))return new JSONArray();
   LinkedHashMap<String,JSONObject> map=asMap(read(c,o,"cache"+k));JSONArray q=read(c,o,"queue");
   for(int i=0;i<q.length();i++){JSONObject a=q.optJSONObject(i);if(a!=null&&a.optInt("kind")==k)try{apply(map,a);}catch(Exception ignored){}}
   ArrayList<JSONObject> sorted=new ArrayList<>(map.values());sorted.sort((a,b)->{int group=Boolean.compare(completed(a),completed(b));if(group!=0)return group;if(TabPrefs.alpha(c,k)&&!completed(a)){java.text.Collator col=java.text.Collator.getInstance(new Locale("es","BO"));col.setStrength(java.text.Collator.PRIMARY);int n=col.compare(a.optString("producto"),b.optString("producto"));if(n!=0)return n;}int t=instant(b).compareTo(instant(a));return t!=0?t:b.optString("id").compareTo(a.optString("id"));});
-  JSONArray result=new JSONArray();for(JSONObject r:sorted)result.put(r);return result;
+  JSONArray result=new JSONArray();for(JSONObject r:sorted)if(Folders.folder(r)==folder&&!Folders.expired(r))result.put(r);return result;
  }
  static int pendingCount(JSONArray a){int count=0;for(int n=0;n<a.length();n++){JSONObject r=a.optJSONObject(n);if(r!=null&&!completed(r))count++;}return count;}
  static String colorKey(int k,String id){return "color_"+k+"_"+id;}

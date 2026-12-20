@@ -9,11 +9,12 @@ final class NoteApi {
  static JSONArray all(Context c,String owner)throws Exception {
   String token=Api.token(c);JSONArray result=new JSONArray();int off=0;
   while(true){
-   JSONArray page=new JSONArray(Api.request("GET",path(owner)+"&select=id,texto,creada,color_argb&order=id.asc&limit=100&offset="+off,token,null));
+   JSONArray page=new JSONArray(Api.request("GET",path(owner)+"&select=id,texto,creada,color_argb,archivado_en,papelera_en&order=id.asc&limit=100&offset="+off,token,null));
    if(page.length()==0)return result;for(int i=0;i<page.length();i++)result.put(page.getJSONObject(i));off+=page.length();
   }
  }
  static void apply(Context c,String owner,JSONObject a)throws Exception {
+  if("folder".equals(a.optString("op"))){Folders.sync(c,owner,a);return;}
   String token=Api.token(c),op=a.getString("op"),id=a.getString("id"),url=item(owner,id);
   if("add".equals(op)){
    String text=a.getJSONObject("row").getString("texto");

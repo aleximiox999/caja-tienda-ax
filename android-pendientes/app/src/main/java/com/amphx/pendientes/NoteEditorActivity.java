@@ -48,7 +48,6 @@ public final class NoteEditorActivity extends Activity {
   art=new Creative(this,dock);
   art.tool(controls,"✕","Cerrar",this::onBackPressed);
   art.tool(controls,"🎙️","Dictar",this::startVoice);
-  if(id!=null)art.tool(controls,"🗑️","Eliminar nota",()->new AlertDialog.Builder(this).setTitle("ELIMINAR NOTA").setMessage("¿Eliminar esta nota y sus elementos asociados de forma permanente?").setNegativeButton("CANCELAR",null).setPositiveButton("ELIMINAR",(d,w)->remove()).show());
   TextView heading=new TextView(this);heading.setText(id==null?"NUEVA NOTA":"EDITAR NOTA");
   heading.setTextColor(0xFF314857);heading.setTypeface(null,Typeface.BOLD);heading.setGravity(Gravity.CENTER);
   heading.setSingleLine(true);heading.setAutoSizeTextTypeUniformWithConfiguration(9,14,1,android.util.TypedValue.COMPLEX_UNIT_DIP);
@@ -79,7 +78,6 @@ public final class NoteEditorActivity extends Activity {
  void save(){if(write()){closed=true;finish();}}
  @Override public void onBackPressed(){if(!dirty||write()){closed=true;finish();}else new AlertDialog.Builder(this).setMessage("No se pudo guardar. ¿Descartar los cambios sin guardar?").setNegativeButton("VOLVER",null).setPositiveButton("DESCARTAR",(d,w)->{closed=true;finish();}).show();}
  @Override protected void onPause(){if(body!=null){body.removeCallbacks(auto);auto.run();}super.onPause();}
- void remove(){try{NoteStore.delete(this,owner,id);closed=true;body.removeCallbacks(auto);TabPrefs.prefs(this).edit().remove("pin"+id).remove("art"+id).apply();PendingWidget.showLocalAll(this);PendingWidget.refresh(this);finish();}catch(Exception e){status.setText("No se pudo eliminar la nota");}}
  void startVoice(){try{startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE,"es-BO").putExtra(RecognizerIntent.EXTRA_PROMPT,"DICTAR NOTA"),VOICE);}catch(ActivityNotFoundException e){status.setText("Dictado no disponible");}}
  @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);if(res==RESULT_OK&&data!=null){
  if(req==602){picked=data.getIntExtra("color",picked);applyColor();changed();}

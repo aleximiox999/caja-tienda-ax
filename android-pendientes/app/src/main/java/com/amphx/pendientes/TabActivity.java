@@ -19,14 +19,12 @@ public final class TabActivity extends Activity {
    if(!exists)return;
    SharedPreferences p=getSharedPreferences("widgets",0);
    long now=SystemClock.elapsedRealtime(),last=p.getLong("tapTime"+id,-1L);
-   boolean doubleTap=last>=0&&now>=last&&now-last<=DOUBLE_TAP_MS&&p.getInt("tapKind"+id,-1)==k;
+   boolean doubleTap=PendingWidget.selected(this,id)==k&&last>=0&&now>=last&&now-last<=DOUBLE_TAP_MS&&p.getInt("tapKind"+id,-1)==k;
    if(doubleTap){
     p.edit().remove("tapTime"+id).remove("tapKind"+id).apply();
     startActivity(new Intent(this,k==PendingWidget.NOTES?NoteEditorActivity.class:EntryActivity.class).putExtra("kind",k).putExtra("voice",true));
    }else{
-    boolean changed=PendingWidget.selected(this,id)!=k;
-    p.edit().putInt("tab"+id,k).putInt("tapKind"+id,k).putLong("tapTime"+id,now).apply();
-    if(changed){PendingWidget.showLocal(this,id);PendingWidget.refresh(this);}
+    PendingWidget.selectTab(this,id,k,now);
    }
   }finally{finish();overridePendingTransition(0,0);}
  }

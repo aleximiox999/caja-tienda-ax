@@ -28,7 +28,7 @@ public class PendingWidget extends AppWidgetProvider {
   Intent i=new Intent(c,TabActivity.class).setData(Uri.parse("amphx://tab/"+id+"/"+k)).putExtra("widget",id).putExtra("kind",k).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_NO_ANIMATION);
   return PendingIntent.getActivity(c,0,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
  }
- static void render(Context c,int id,int k,JSONArray rows,String message){
+ static synchronized void render(Context c,int id,int k,JSONArray rows,String message){
   if(selected(c,id)!=k)return;
   RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);int[] tabs={R.id.reponer,R.id.tienda,R.id.compras,R.id.hacer,R.id.notas};
   int[] order=TabPrefs.order(c);
@@ -38,7 +38,9 @@ public class PendingWidget extends AppWidgetProvider {
    v.setTextViewText(slot,(n==k?"• ":"")+TabPrefs.NAMES[n]);
    v.setContentDescription(slot,TabPrefs.NAMES[n]+". Dos toques para dictar");
    v.setTextColor(slot,TabPrefs.foreground(bg));v.setInt(slot,"setBackgroundColor",bg);
-   v.setOnClickPendingIntent(slot,tab(c,id,n));
+   // A change of list is handled by the widget itself, even on a cold start.
+   // Only the selected tab needs an Activity for a possible voice command.
+   v.setOnClickPendingIntent(slot,n==k?tab(c,id,n):action(c,id,TAB,n,false));
   }
   v.setOnClickPendingIntent(R.id.sort,PendingIntent.getActivity(c,k,new Intent(c,SortActivity.class).putExtra("kind",k),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
   v.setTextViewText(R.id.undo,"↶");v.setContentDescription(R.id.undo,"Deshacer último completado");
@@ -64,15 +66,28 @@ public class PendingWidget extends AppWidgetProvider {
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
   if(k!=NOTES)rowIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
   v.setPendingIntentTemplate(list,PendingIntent.getActivity(c,0,rowIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE));
+  // A sync may have started before the last tap.
+  if(selected(c,id)!=k)return;
   AppWidgetManager.getInstance(c).updateAppWidget(id,v);
   AppWidgetManager.getInstance(c).notifyAppWidgetViewDataChanged(id,list);
  }
  static void blankAll(Context c,String status){for(int id:ids(c))render(c,id,selected(c,id),new JSONArray(),status);}
  static void showLocalAll(Context c){for(int id:ids(c))showLocal(c,id);}
  static void showLocal(Context c,int id){int k=selected(c,id);int n=LocalStore.waiting(c,LocalStore.owner(c));if(k==NOTES){render(c,id,k,NoteStore.view(c),NoteStore.localStatus(c));return;}render(c,id,k,LocalStore.view(c,k),!Api.hasSession(c)?"Inicia sesión":n>0?"Guardado local · "+n+" por sincronizar":"Última lista guardada · ↻ actualizar");}
+ static void selectTab(Context c,int id,int k,long now){
+  boolean changed=selected(c,id)!=k;
+  c.getSharedPreferences("widgets",0).edit().putInt("tab"+id,k)
+     .putInt("tapKind"+id,k).putLong("tapTime"+id,now).apply();
+  // RemoteViewsService loads the actual data. Do not sort or parse it on a tap.
+  render(c,id,k,null,Api.hasSession(c)?TabPrefs.NAMES[k]+" · Vista local":"Inicia sesión");
+  if(changed)enqueue(c,null,k,ExistingWorkPolicy.KEEP);
+ }
  static void queue(Context c,String row,int k){
+  enqueue(c,row,k,ExistingWorkPolicy.APPEND_OR_REPLACE);
+ }
+ static void enqueue(Context c,String row,int k,ExistingWorkPolicy policy){
   Data.Builder b=new Data.Builder().putInt("kind",k);if(row!=null)b.putString("row",row);
-  WorkManager.getInstance(c).enqueueUniqueWork("amphx_widget_actions",ExistingWorkPolicy.APPEND_OR_REPLACE,new OneTimeWorkRequest.Builder(SyncWorker.class).setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setInputData(b.build()).build());
+  WorkManager.getInstance(c).enqueueUniqueWork("amphx_widget_actions",policy,new OneTimeWorkRequest.Builder(SyncWorker.class).setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setInputData(b.build()).build());
  }
  static void refresh(Context c){queue(c,null,0);}
  @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)showLocal(c,id);refresh(c);}
@@ -81,7 +96,9 @@ public class PendingWidget extends AppWidgetProvider {
  @Override public void onDeleted(Context c,int[] ids){for(int id:ids)c.getSharedPreferences("widgets",0).edit().remove("tab"+id).remove("tapTime"+id).remove("tapKind"+id).apply();}
  @Override public void onReceive(Context c,Intent i){
   super.onReceive(c,i);int id=i.getIntExtra("widget",-1),k=tabKind(i.getIntExtra("kind",0));
-  if(TAB.equals(i.getAction())){c.getSharedPreferences("widgets",0).edit().putInt("tab"+id,k).apply();showLocal(c,id);refresh(c);}
+  if(TAB.equals(i.getAction())){
+   if(id>0)selectTab(c,id,k,android.os.SystemClock.elapsedRealtime());
+  }
   else if(REFRESH.equals(i.getAction())){showLocal(c,id);refresh(c);}
   else if(NOTE_MODE.equals(i.getAction())&&selected(c,id)==k&&Api.hasSession(c)){TabPrefs.toggleGrid(c,k);}
   else if(UNDO.equals(i.getAction())&&k!=NOTES&&selected(c,id)==k){try{LocalStore.undo(c,k);showLocalAll(c);refresh(c);}catch(Exception e){render(c,id,k,LocalStore.view(c,k),"No se pudo recuperar la tarea");}}

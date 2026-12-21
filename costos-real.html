@@ -4418,6 +4418,20 @@ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.
  html body main.wrap section#listado#listado #indiceAlfabeticoCostos:not([hidden]){border:1px solid #a0a6b5!important;border-radius:8px!important}
 }
 </style>
+<style id="amp-codigo-camara-sin-teclado-20261221">
+html body #vincularCodigo{box-sizing:border-box!important;width:min(96vw,510px)!important;max-width:96vw!important;max-height:92dvh!important;padding:9px!important;background:#101019!important;color:#faf8ff!important}
+html body #vincularCodigo .amp-codigo-solo-lector{position:relative}
+html body #vincularCodigo #codigoTitulo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html body #vincularCodigo #lectorCodigoAsociar{box-sizing:border-box;width:100%!important;min-height:min(47dvh,370px);max-height:66dvh;overflow:hidden;border-radius:10px;background:#08080c}
+html body #vincularCodigo #lectorCodigoAsociar video{display:block;width:100%!important;max-height:66dvh;object-fit:contain}
+html body #vincularCodigo .amp-codigo-cerrar{position:absolute;z-index:5;top:5px;right:5px;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0!important;border-radius:50%!important;background:#171625ee!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #vincularCodigo #mensajeCodigoAsociar,html body #vincularCodigo #codigoError{margin:6px 0;text-align:center;color:#f4efff!important;-webkit-text-fill-color:#f4efff!important;font-size:13px}
+html body #vincularCodigo #codigoError:empty{display:none}
+html body #vincularCodigo .amp-codigo-acciones{display:flex;gap:6px;justify-content:center;margin:0}
+html body #vincularCodigo .amp-codigo-acciones [hidden]{display:none!important}
+html body #vincularCodigo #codigoGuardar{width:100%!important;min-height:42px!important;padding:6px!important;background:#16614f!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #vincularCodigo #codigoGuardar:disabled{opacity:.46}
+</style>
 </head><body><main class="wrap"><header id="ampCabeceraCostos"><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">
   <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
@@ -4582,7 +4596,7 @@ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.
 <p id="errorEditorCostos" class="error-costo" role="alert"></p>
 <div class="costos-acciones"><button id="guardarEditorCostos" type="submit">Guardar corrección</button><button type="button" id="cancelarEditorCostos" class="alt">Cancelar</button></div>
 </form></dialog>
-<dialog id="editorExistencias" aria-labelledby="editorTitulo"><form id="editorForm"><h2 id="editorTitulo">Editar producto</h2><p id="editorNombre" class="muted"></p><div class="field"><label for="editorPrecio" id="editorPrecioLabel">Precio de venta por unidad (Bs)</label><input id="editorPrecio" type="number" min="0" step=".01" inputmode="decimal" required></div><div class="field"><label for="editorStock" id="editorStockLabel">Existencias actuales</label><input id="editorStock" type="number" min="0" max="1000000" step="any" inputmode="decimal" required></div><p class="muted">Cambiar existencias registra un ajuste de inventario; no modifica las compras ni ventas anteriores.</p><div class="field" id="editorUnidadMedidaGrupo" style="padding:12px;background:#f0f7ff;border:1px solid #bddbf3;border-radius:10px"><strong id="editorUnidadActual">Unidad de medida: UNIDADES</strong><p style="margin:8px 0 10px;color:#415775">Si antes registraste kilos como unidades, podés corregirlo sin borrar este producto ni sus compras.</p><button type="button" id="editorConvertirKg" class="alt" style="width:100%;min-height:48px;font-weight:750">⚖️ CAMBIAR DE UNIDADES A KILOS (kg)</button></div><p id="editorError" role="alert"></p><div class="actions"><button type="submit" id="editorGuardar">Guardar cambios</button><button type="button" class="alt" id="abrirCostosDesdeEditor">💰 Editar costo de compra</button><button type="button" class="alt" id="editorCancelar">Cancelar</button></div></form></dialog><dialog id="vincularCodigo" aria-labelledby="codigoTitulo"><form id="codigoForm"><h2 id="codigoTitulo">Asociar código de barras</h2><p id="codigoProductoNombre" class="muted"></p><div class="field"><label for="codigoAsociar">Código de barras del producto</label><input id="codigoAsociar" type="text" inputmode="numeric" autocomplete="off" placeholder="Escaneá o escribí el código" required></div><div id="zonaCodigoAsociar"><div id="lectorCodigoAsociar" style="width:100%;max-width:440px;margin:auto"></div><p id="mensajeCodigoAsociar" class="muted" role="status">Preparando cámara…</p></div><p id="codigoError" role="alert"></p><div class="actions"><button id="codigoGuardar" type="submit">Guardar código</button><button id="codigoReintentar" type="button" class="alt">📷 Abrir cámara</button><button id="codigoCancelar" type="button" class="alt">Cancelar</button></div></form></dialog><div id="estado" class="status">Conectando de forma segura…</div></main><div id="exitoProductoNuevo" class="hidden" role="status" aria-live="polite" aria-atomic="true"><div class="mensaje-exito"><div class="marca-exito" aria-hidden="true">✓</div>PRODUCTO GUARDADO CON ÉXITO</div></div>
+<dialog id="editorExistencias" aria-labelledby="editorTitulo"><form id="editorForm"><h2 id="editorTitulo">Editar producto</h2><p id="editorNombre" class="muted"></p><div class="field"><label for="editorPrecio" id="editorPrecioLabel">Precio de venta por unidad (Bs)</label><input id="editorPrecio" type="number" min="0" step=".01" inputmode="decimal" required></div><div class="field"><label for="editorStock" id="editorStockLabel">Existencias actuales</label><input id="editorStock" type="number" min="0" max="1000000" step="any" inputmode="decimal" required></div><p class="muted">Cambiar existencias registra un ajuste de inventario; no modifica las compras ni ventas anteriores.</p><div class="field" id="editorUnidadMedidaGrupo" style="padding:12px;background:#f0f7ff;border:1px solid #bddbf3;border-radius:10px"><strong id="editorUnidadActual">Unidad de medida: UNIDADES</strong><p style="margin:8px 0 10px;color:#415775">Si antes registraste kilos como unidades, podés corregirlo sin borrar este producto ni sus compras.</p><button type="button" id="editorConvertirKg" class="alt" style="width:100%;min-height:48px;font-weight:750">⚖️ CAMBIAR DE UNIDADES A KILOS (kg)</button></div><p id="editorError" role="alert"></p><div class="actions"><button type="submit" id="editorGuardar">Guardar cambios</button><button type="button" class="alt" id="abrirCostosDesdeEditor">💰 Editar costo de compra</button><button type="button" class="alt" id="editorCancelar">Cancelar</button></div></form></dialog><dialog id="vincularCodigo" aria-labelledby="codigoTitulo"><form id="codigoForm"><h2 id="codigoTitulo">Asociar código de barras</h2><span id="codigoProductoNombre" hidden></span><input id="codigoAsociar" type="hidden"><div id="zonaCodigoAsociar" class="amp-codigo-solo-lector"><div id="lectorCodigoAsociar"></div><button id="codigoCancelar" type="button" class="amp-codigo-cerrar alt" aria-label="Cerrar cámara" autofocus>×</button></div><p id="mensajeCodigoAsociar" role="status">Preparando cámara…</p><p id="codigoError" role="alert"></p><div class="amp-codigo-acciones"><button id="codigoGuardar" type="submit" disabled>OK</button><button id="codigoReintentar" type="button" class="alt" hidden>Reintentar cámara</button></div></form></dialog><div id="estado" class="status">Conectando de forma segura…</div></main><div id="exitoProductoNuevo" class="hidden" role="status" aria-live="polite" aria-atomic="true"><div class="mensaje-exito"><div class="marca-exito" aria-hidden="true">✓</div>PRODUCTO GUARDADO CON ÉXITO</div></div>
 <script>
 (function(){
  const status=()=>document.getElementById('estado');
@@ -6895,28 +6909,30 @@ async function detenerLectorAsociar(){
 async function iniciarCamaraAsociar(){
  if(!productoCodigoEnEdicion||lectorAsociar||abriendoAsociar||guardandoAsociar)return;
  const p=productoCodigoEnEdicion;abriendoAsociar=true;
+ $('codigoReintentar').hidden=true;
  $('mensajeCodigoAsociar').textContent='Solicitando permiso para la cámara…';
- if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){$('mensajeCodigoAsociar').textContent='Para usar la cámara se requiere HTTPS y un navegador compatible. Podés escribir el código manualmente.';abriendoAsociar=false;return;}
- if(typeof Html5Qrcode==='undefined'){$('mensajeCodigoAsociar').textContent='El lector no terminó de cargar. Podés escribir el código manualmente.';abriendoAsociar=false;return;}
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){$('mensajeCodigoAsociar').textContent='La cámara necesita un navegador compatible. Si no abre, podés ingresar el código desde el lápiz, en Otros datos.';$('codigoReintentar').hidden=false;abriendoAsociar=false;return;}
+ if(typeof Html5Qrcode==='undefined'){$('mensajeCodigoAsociar').textContent='El lector no terminó de cargar. Tocá Reintentar cámara.';$('codigoReintentar').hidden=false;abriendoAsociar=false;return;}
  try{
   const lector=new Html5Qrcode('lectorCodigoAsociar',{verbose:false});lectorAsociar=lector;
   await lector.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.min(280,Math.floor(w*.8)),height:Math.min(180,Math.floor(h*.7))})},async codigo=>{
-   if(lectorAsociar!==lector||guardandoAsociar||productoCodigoEnEdicion!==p)return;
-   $('codigoAsociar').value=String(codigo).trim();
-   await guardarAsociacionCodigo();
+   if(lectorAsociar!==lector||guardandoAsociar||productoCodigoEnEdicion!==p||$('codigoAsociar').value)return;
+   const leido=String(codigo).trim();if(!leido)return;
+   $('codigoAsociar').value=leido;$('codigoGuardar').disabled=false;
+   $('mensajeCodigoAsociar').textContent='Código detectado. Tocá OK para guardar.';
   },()=>{});
   if(productoCodigoEnEdicion!==p){await detenerLectorAsociar();return;}
-  $('mensajeCodigoAsociar').textContent='Apuntá al código de barras: al leerlo se guardará directamente en este producto.';
+  if(!$('codigoAsociar').value)$('mensajeCodigoAsociar').textContent='Apuntá al código de barras.';
  }catch(err){
-  $('mensajeCodigoAsociar').textContent='No se pudo abrir la cámara. Revisá el permiso o escribí el código. '+(err?.message||String(err));
+  if(productoCodigoEnEdicion===p){$('mensajeCodigoAsociar').textContent='No se pudo abrir la cámara. Revisá el permiso y reintentá.';$('codigoReintentar').hidden=false;}
   await detenerLectorAsociar();
  }finally{abriendoAsociar=false;}
 }
 async function abrirVinculador(p){
  await detenerLectorAsociar();
  productoCodigoEnEdicion=p;$('codigoProductoNombre').textContent=p.detalles;
- $('codigoAsociar').value=p.codigo_barras||'';$('codigoError').textContent='';
- $('codigoGuardar').disabled=false;guardandoAsociar=false;
+ $('codigoAsociar').value='';$('codigoError').textContent='';$('mensajeCodigoAsociar').textContent='Preparando cámara…';
+ $('codigoGuardar').disabled=true;$('codigoReintentar').hidden=true;guardandoAsociar=false;
  const dialogo=$('vincularCodigo');if(typeof dialogo.showModal==='function')dialogo.showModal();else dialogo.setAttribute('open','');
  await iniciarCamaraAsociar();
 }
@@ -6927,9 +6943,9 @@ async function cerrarVinculador(){
 }
 async function guardarAsociacionCodigo(){
  const p=productoCodigoEnEdicion;if(!p||guardandoAsociar)return;
- const codigo=$('codigoAsociar').value.trim();if(!codigo){$('codigoError').textContent='Escaneá o escribí el código de barras.';return;}
+ const codigo=$('codigoAsociar').value.trim();if(!codigo){$('codigoError').textContent='Escaneá el código de barras antes de tocar OK.';return;}
  const asignado=productos.find(x=>x.id!==p.id&&x.codigo_barras===codigo);
- if(asignado){$('codigoError').textContent='Este código ya está asociado al producto '+asignado.detalles+'. No se realizó ningún cambio.';await detenerLectorAsociar();return;}
+ if(asignado){$('codigoError').textContent='Este código ya está asociado al producto '+asignado.detalles+'. No se realizó ningún cambio.';$('codigoGuardar').disabled=true;$('codigoReintentar').hidden=false;await detenerLectorAsociar();return;}
  if(codigo===p.codigo_barras){await cerrarVinculador();estado('Este código ya estaba asociado a '+p.detalles+'.');return;}
  guardandoAsociar=true;$('codigoGuardar').disabled=true;$('codigoError').textContent='Guardando código en Supabase…';
  await detenerLectorAsociar();
@@ -6942,7 +6958,7 @@ async function guardarAsociacionCodigo(){
  finally{guardandoAsociar=false;$('codigoGuardar').disabled=false;}
 }
 $('codigoForm').onsubmit=e=>{e.preventDefault();guardarAsociacionCodigo();};
-$('codigoReintentar').onclick=async()=>{await detenerLectorAsociar();iniciarCamaraAsociar();};
+$('codigoReintentar').onclick=async()=>{if(guardandoAsociar)return;await detenerLectorAsociar();$('codigoAsociar').value='';$('codigoGuardar').disabled=true;$('codigoError').textContent='';iniciarCamaraAsociar();};
 $('codigoCancelar').onclick=()=>{if(!guardandoAsociar)cerrarVinculador();};
 $('vincularCodigo').addEventListener('cancel',e=>{if(guardandoAsociar){e.preventDefault();return;}productoCodigoEnEdicion=null;detenerLectorAsociar();});
 $('vincularCodigo').addEventListener('close',()=>{productoCodigoEnEdicion=null;detenerLectorAsociar();});

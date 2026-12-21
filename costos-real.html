@@ -2071,8 +2071,11 @@ html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-i
 html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-mobile-row .amp-historial-trigger{padding:1px 2px!important;gap:2px!important}
 html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-mobile-row .amp-historial-trigger>.sheet-result{padding:1px 2px!important;min-height:22px!important}
 html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .amp-margen-porcentaje{margin-top:2px!important;padding-top:2px!important;line-height:1.25!important}
-html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-provider-row.sheet-mobile-row.amp-campo-titanio{min-height:30px!important;padding:3px 6px!important;gap:5px!important}
-html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-provider-row.sheet-mobile-row.amp-campo-titanio>input.sheet-input{min-height:25px!important;height:25px!important;font-size:13px!important;padding:2px 4px!important}
+html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-mobile-row[data-amp-campo="venta"]{grid-column:1!important}
+html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-mobile-row[data-amp-campo="total"]{grid-column:2!important}
+html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-provider-row.sheet-mobile-row.amp-campo-titanio{grid-column:1/-1!important;display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;align-items:center!important;min-height:0!important;height:auto!important;padding:1px 4px!important;gap:4px!important;margin:0!important}
+html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-provider-row.sheet-mobile-row.amp-campo-titanio>label{white-space:nowrap!important;line-height:1.1!important;text-align:left!important;margin:0!important;padding:0!important;width:auto!important}
+html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-provider-row.sheet-mobile-row.amp-campo-titanio>input.sheet-input{min-height:22px!important;height:22px!important;line-height:1.2!important;width:100%!important;min-width:0!important;font-size:13px!important;padding:0 3px!important;margin:0!important;text-align:left!important}
 html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-actions{padding:5px!important;row-gap:4px!important;margin:0!important}
 html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-actions>.amp-botones-etiquetas{padding:1px 0 4px!important;gap:5px!important}
 html body main.wrap section#listado #tarjetas article.sheet-card[data-producto-id="211"] .sheet-actions>.amp-botones-etiquetas>button{min-height:36px!important;padding:5px 4px!important;line-height:1.25!important}
@@ -3428,6 +3431,11 @@ function configurarEditorFila(p,compra,superficie,movil){
    }else cell.append(output);
   }
   superficie.append(cell);
+ }
+ if(movil && String(p.id)==='211'){
+  const venta=lista.findIndex(([clave])=>clave==='venta');
+  const total=lista.findIndex(([clave])=>clave==='total');
+  if(venta>total && total>=0)lista.splice(total,0,lista.splice(venta,1)[0]);
  }
  for(const [clave,titulo] of lista)incluirCampo(clave,titulo);
  const action=document.createElement(movil?'div':'td');action.className='sheet-actions';

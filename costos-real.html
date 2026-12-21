@@ -5904,7 +5904,7 @@ function dibujar(){
   const h=document.createElement('h3');h.className='sheet-card-title';h.append(nombreFilaHoja(p));const cabecera=document.createElement('div');cabecera.className='amp-minimal-product-head';cabecera.append(h);card.append(cabecera);
   const dato=document.createElement('p');dato.className='sheet-card-details';
   dato.textContent='Proveedor: '+(compra?.proveedor||'SIN REGISTRO')+' · Código: '+(p.codigo_barras||'SIN CÓDIGO')+' · Marca: '+(p.marca||'SIN MARCA')+' · Existencias: '+conMedida(d.stock,p)+' ';
-  if(String(p.id)==='211'){dato.textContent='Proveedor: '+(compra?.proveedor||'SIN REGISTRO')+' · Código: '+(p.codigo_barras||'SIN CÓDIGO');}else dato.append(botonEditarMarca(p));
+  if(String(p.id)==='211'){dato.replaceChildren(document.createTextNode('Proveedor: '+(compra?.proveedor||'SIN REGISTRO')),document.createElement('br'),document.createTextNode('Código: '+(p.codigo_barras||'SIN CÓDIGO')));}else dato.append(botonEditarMarca(p));
   if(recientes){
    const fechaRegistro=registroReciente.registros.get(Number(p.id))?.fecha;
    if(fechaRegistro){

@@ -4335,6 +4335,26 @@ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.
 #listado .sheet-card[data-producto-id="211"] .sheet-mobile-row[data-amp-campo="venta"]{background:linear-gradient(155deg,#666 0%,#202020 35%,#080808 70%,#393939 100%)!important;color:white!important;border-color:#777!important}
 #listado .sheet-card[data-producto-id="211"] .sheet-mobile-row[data-amp-campo="venta"] *{color:white!important;-webkit-text-fill-color:white!important}
 </style>
+<style id="amp-editor-cuadricula-211">
+html body #ampEditorPreciosPiloto{box-sizing:border-box;width:min(95vw,470px);max-width:95vw;max-height:90dvh;overflow:auto;padding:12px;border:1px solid #77618a;border-radius:14px;background:#161322;color:#faf8ff;color-scheme:dark}
+html body #ampEditorPreciosPiloto::backdrop{background:#0c0a16aa}
+html body #ampEditorPreciosPiloto :is(h2,p,label,strong,small){color:#f7f3ff!important}
+#ampEditorPreciosPiloto h2{margin:0 0 4px;font-size:18px}
+#ampEditorPreciosPiloto p{margin:0 0 8px;font-size:12px}
+#ampEditorPreciosPiloto .amp-editor-precios-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#ampEditorPreciosPiloto .sheet-mobile-row{display:grid;align-content:start;gap:4px;min-width:0;padding:6px;background:#241c30;border:1px solid #51415e;border-radius:8px}
+#ampEditorPreciosPiloto .sheet-mobile-row>label{font-size:11px;font-weight:750;line-height:1.2}
+html body #ampEditorPreciosPiloto .sheet-input{box-sizing:border-box;width:100%;min-width:0;margin:0;padding:5px 6px;background:#382b47!important;border:1px solid #9d7ebe!important;border-radius:6px;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:16px;min-height:36px;text-align:left}
+#ampEditorPreciosPiloto .amp-monto-campo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center}
+#ampEditorPreciosPiloto .amp-margen-porcentaje{display:flex;flex-direction:row-reverse;justify-content:space-between;gap:4px;font-size:12px}
+#ampEditorPreciosPiloto .sheet-result{font-size:15px;overflow-wrap:anywhere}
+#ampEditorPreciosPiloto .sheet-mobile-row[data-amp-campo="venta"]{background:#123f36;border-color:#498d78}
+#ampEditorPreciosPiloto :is([data-amp-campo="proveedor"],.sheet-actions){grid-column:1/-1}
+html body #ampEditorPreciosPiloto .sheet-actions{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 0;padding:0}
+html body #ampEditorPreciosPiloto .sheet-actions button{width:auto;min-width:0;padding:7px 8px;min-height:38px;margin:0}
+#ampEditorPreciosPiloto .sheet-message{flex-basis:100%;margin:0}
+#ampEditorPreciosPiloto .sheet-message:empty{display:none}
+</style>
 <style id="amp-afeitadora-obsidiana-al-ras-20261221">
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"] .sheet-actions{padding:3px 0 0!important;gap:3px!important}
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"] .sheet-actions>.sheet-tools{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;grid-template-columns:none!important;grid-template-rows:1fr!important;width:100%!important;padding:1px 0!important;gap:2px!important}
@@ -5307,7 +5327,20 @@ async function ampGuardarFichaCompleta(e){
  }
 }
 
-function abrirMenuEdicion(p){ampAbrirFichaCompleta(p);}
+function ampAbrirPreciosPiloto(p){
+ const compra=ultimaCompra(p);
+ if(!compra||typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function'){ampAbrirFichaCompleta(p);return;}
+ if(document.getElementById('ampEditorPreciosPiloto'))return;
+ const foco=document.activeElement,dialog=document.createElement('dialog');dialog.id='ampEditorPreciosPiloto';
+ dialog.setAttribute('aria-labelledby','ampEditorPreciosTitulo');
+ const titulo=document.createElement('h2');titulo.id='ampEditorPreciosTitulo';titulo.textContent='Editar precios y compra';titulo.tabIndex=-1;titulo.autofocus=true;
+ const info=document.createElement('p');info.textContent=p.detalles+' · Los resultados se calculan solos.';
+ const fila=document.createElement('div');fila.className='amp-editor-precios-grid';dialog.append(titulo,info,fila);
+ dialog.addEventListener('close',()=>{dialog.remove();if(foco?.isConnected)foco.focus();},{once:true});
+ try{configurarEditorFila(p,compra,fila,true,dialog);document.body.append(dialog);dialog.showModal();titulo.focus();}
+ catch(e){dialog.remove();ampAbrirFichaCompleta(p);}
+}
+function abrirMenuEdicion(p){if(String(p.id)==='211')ampAbrirPreciosPiloto(p);else ampAbrirFichaCompleta(p);}
 function cerrarMenuEdicion(){
  const menu=$('ampEditarMenu');
  if(menu.open){
@@ -5641,7 +5674,7 @@ document.addEventListener('scroll',e=>{
  if(ampHistorialCostosActivo&&!document.getElementById('ampHistorialCostos')?.contains(e.target))ampCerrarHistorialCostos();
 },true);
 
-function configurarEditorFila(p,compra,superficie,movil){
+function configurarEditorFila(p,compra,superficie,movil,editorPiloto=null){
  const lista=[
   ['compra','PRECIO DE COMPRA'],
   ['unidades',p.unidad_medida==='kg'?'KG X PAQ.':'UNID. X PAQ.'],
@@ -5703,7 +5736,7 @@ function configurarEditorFila(p,compra,superficie,movil){
     const resumen=document.createElement('span');resumen.className='amp-historial-trigger';
     const insignia=document.createElement('span');insignia.className='amp-historial-badge';
     resumen.append(output,insignia);cell.append(resumen);
-    ampAvisoPrecioHistorico(insignia,p);ampVincularHistorialCostos(cell,p);
+    if(!editorPiloto){ampAvisoPrecioHistorico(insignia,p);ampVincularHistorialCostos(cell,p);}
    }else if(clave==='utilidad'){
     cell.classList.add('amp-utilidad-celda');
     const margen=document.createElement('span');
@@ -5732,11 +5765,21 @@ function configurarEditorFila(p,compra,superficie,movil){
  const save=document.createElement('button');save.type='button';save.className='sheet-save';
  save.textContent='✓ Guardado';save.disabled=true;
  const err=document.createElement('p');err.className='sheet-message';err.setAttribute('role','status');
+ let otros=null,cancelar=null;
+ if(editorPiloto){
+  otros=document.createElement('button');otros.type='button';otros.className='alt';otros.textContent='Otros datos';
+  otros.onclick=()=>{if(guardando||estadoFila().dif)return;editorPiloto.close();ampAbrirFichaCompleta(p);};
+  cancelar=document.createElement('button');cancelar.type='button';cancelar.className='alt';cancelar.textContent='Cancelar';cancelar.onclick=()=>{if(!guardando)editorPiloto.close();};
+  editorPiloto.addEventListener('cancel',e=>{if(guardando)e.preventDefault();});
+  action.append(save,otros,cancelar,err);
+ }else{
  const tools=accionesFilaHoja(p);
  const statusRow=document.createElement('div');statusRow.className='amp-card-status-row';
  statusRow.append(save,ampCrearMarcasColor(p));
  if(movil&&String(p.id)==='211')action.append(statusRow,ampEtiquetasFichaPiloto(p,tools),err);
  else action.append(statusRow,ampEtiquetasUI.botones(p),tools,err);
+
+ }
  superficie.append(action);
  let guardando=false,edicionAutorizada=false;
  superficie.ampDesbloquearCostos=claves=>{
@@ -5802,7 +5845,8 @@ function configurarEditorFila(p,compra,superficie,movil){
    derivados.margen.classList.remove('sheet-negative');
   }
   save.disabled=guardando||!valid||!dif||!edicionAutorizada;
-  save.textContent=guardando?'Guardando…':(dif?'💾 Guardar cambios':'✓ Guardado');save.dataset.pending=String(guardando||dif);
+  if(editorPiloto){otros.disabled=guardando||dif;cancelar.disabled=guardando;}
+  save.textContent=guardando?'Guardando…':(editorPiloto||dif?'💾 Guardar cambios':'✓ Guardado');save.dataset.pending=String(guardando||dif);
   if(!guardando&&!err.classList.contains('sheet-error'))err.textContent=!valid?'Ingresá precio de compra, unidades o kg, precio de venta y proveedor válidos.':dif?'Cambios sin guardar.':'';
   return {valid,dif,comp,unid,vent,prov};
  }
@@ -5823,6 +5867,7 @@ function configurarEditorFila(p,compra,superficie,movil){
    const {data,error}=await db.rpc('guardar_fila_costos_amphx',args);
    if(error)throw error;
    if(!data||Number(data.producto_id)!==Number(p.id)||Number(data.compra_id)!==Number(compra.id))throw Error('Supabase no confirmó la corrección.');
+   if(editorPiloto?.open)editorPiloto.close();
    await cargar();
    estado('COSTOS guardados: '+p.detalles+'. Compra '+bs(valores.comp)+' / '+valores.unid+' '+unidadCorta(p)+'. Se recalcularon utilidad y costo unitario. Las existencias reales no cambiaron.');
   }catch(e){
@@ -5831,7 +5876,7 @@ function configurarEditorFila(p,compra,superficie,movil){
    estado('Error al corregir COSTOS: '+(e.message||String(e)),true);
   }finally{guardando=false;estadoFila();}
  };
- estadoFila();
+ if(editorPiloto)superficie.ampDesbloquearCostos(Object.keys(inputs));else estadoFila();
 }
 /* Entradas más recientes según registro efectivo en Supabase, sin importar la fecha de factura.
    Cada producto aparece una vez aunque tenga varias compras recientes. */

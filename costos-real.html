@@ -4396,6 +4396,24 @@ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id] .sheet-actions>.sheet-tools{margin:0!important;padding:0!important;min-height:0!important}
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id] .sheet-actions>.sheet-message:empty{display:none!important;margin:0!important}
 </style>
+<style id="amp-costos-az-sin-desliz-20261221">
+@media screen and (max-width:760px), screen and (hover:none) and (pointer:coarse){
+ html,body{min-width:0!important;max-width:100%!important;overflow-x:clip!important}
+ html body main.wrap{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:auto!important}
+ html body main.wrap section#listado#listado,
+ html body main.wrap section#listado#listado .listado-con-indice-costos,
+ html body main.wrap section#listado#listado .listado-contenido-costos,
+ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:0!important}
+ html body main.wrap section#listado#listado .listado-con-indice-costos{display:block!important;--amp-az-ancho:26px;--amp-az-margen:max(2px,env(safe-area-inset-right,0px))}
+ html body main.wrap section#listado#listado .listado-contenido-costos{padding-inline:0 calc(var(--amp-az-ancho) + var(--amp-az-margen) + 5px)!important}
+ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas{display:grid!important;grid-template-columns:minmax(0,1fr)!important;padding-inline:0!important}
+ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas>.sheet-card[data-producto-id]{box-sizing:border-box!important;grid-column:1!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:0!important}
+ html body main.wrap section#listado#listado #indiceAlfabeticoCostos.amp-indice-activo{position:fixed!important;left:auto!important;right:var(--amp-az-margen)!important;top:50%!important;transform:translateY(-50%)!important;box-sizing:border-box!important;width:var(--amp-az-ancho)!important;min-width:0!important;max-width:var(--amp-az-ancho)!important;z-index:1100!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ html body main.wrap section#listado#listado #indiceAlfabeticoCostos[hidden]{display:none!important}
+ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id] :is(.amp-minimal-product-head,.sheet-card-details,.sheet-card-title,.sheet-mobile-row,.sheet-actions,.sheet-tools){min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
+ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id] .sheet-mobile-row:is([data-amp-campo="unidades"],[data-amp-campo="utilidad"])>label{white-space:normal!important}
+}
+</style>
 </head><body><main class="wrap"><header id="ampCabeceraCostos"><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
  <div class="amp-fila-cabecera amp-fila-superior">
   <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
@@ -4897,7 +4915,12 @@ function ampMoverIndiceCostos(letra){
    destino=anclas.get(todas[i]);if(destino)break;
   }
  }
- if(destino)destino.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+ if(destino){
+  if(matchMedia('(max-width:760px), (hover:none) and (pointer:coarse)').matches){
+   const margen=parseFloat(getComputedStyle(destino).scrollMarginTop)||0;
+   window.scrollTo({left:0,top:Math.max(0,window.scrollY+destino.getBoundingClientRect().top-margen),behavior:'instant'});
+  }else destino.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+ }
 }
 function inicialNombreCostos(nombre){
  const c=String(nombre??'').trim().charAt(0).toLocaleUpperCase('es');

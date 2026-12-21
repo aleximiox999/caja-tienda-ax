@@ -4336,7 +4336,6 @@ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.
 #listado .sheet-card[data-producto-id="211"] .sheet-mobile-row[data-amp-campo="venta"] *{color:white!important;-webkit-text-fill-color:white!important}
 </style>
 <style id="amp-afeitadora-obsidiana-20261221">
-html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"] .amp-doble-toque-piloto{touch-action:manipulation;cursor:pointer}
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"] .sheet-actions{padding:3px 0 0!important;gap:3px!important}
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"] .sheet-actions>.sheet-tools{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;grid-template-columns:none!important;grid-template-rows:1fr!important;width:100%!important;padding:1px 0!important;gap:2px!important}
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"] .sheet-actions>.sheet-tools>button{width:100%!important;min-width:0!important;max-width:42px!important;height:36px!important;min-height:36px!important;padding:0!important}
@@ -5423,41 +5422,6 @@ function ampEtiquetasFichaPiloto(p,tools){
  return tools;
 }
 
-function ampActivarDobleToquePiloto(el,accion){
- let primero=null,inicio=null,ultimaActivacion=-Infinity;
- el.classList.add('amp-doble-toque-piloto');
- const ejecutar=()=>{
-  const ahora=performance.now();
-  if(ahora-ultimaActivacion<320)return;
-  ultimaActivacion=ahora;primero=null;accion();
- };
- el.addEventListener('dblclick',e=>{e.preventDefault();ejecutar();});
- el.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch'&&e.isPrimary)inicio={id:e.pointerId,x:e.clientX,y:e.clientY};
- });
- el.addEventListener('pointercancel',()=>{inicio=null;primero=null;});
- el.addEventListener('pointerup',e=>{
-  if(e.pointerType!=='touch'||!inicio||e.pointerId!==inicio.id)return;
-  const punto={x:e.clientX,y:e.clientY,t:performance.now()};
-  const distancia=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  if(distancia(inicio,punto)>12){inicio=null;primero=null;return;}
-  inicio=null;
-  if(primero&&punto.t-primero.t<=380&&distancia(primero,punto)<=26){ejecutar();}
-  else primero=punto;
- });
- return ejecutar;
-}
-
-function ampNombreFichaPiloto(p){
- const b=document.createElement('button');b.type='button';b.className='nombre-con-foto';
- b.textContent=String(p.detalles||'').toLocaleUpperCase('es');
- b.title='Doble clic o doble toque para editar toda la ficha. La foto se abre con la cámara.';
- b.setAttribute('aria-label',b.textContent+'. Doble toque para editar ficha completa.');
- const abrir=ampActivarDobleToquePiloto(b,()=>{ampOcultarVistaFotoTarjeta();abrirMenuEdicion(p);});
- b.addEventListener('click',e=>{if(e.detail===0)abrir();});
- return b;
-}
-
 function accionesFilaHoja(p){
  const tools=document.createElement('div');tools.className='sheet-tools';
  const opciones=[
@@ -5474,7 +5438,6 @@ function accionesFilaHoja(p){
   tools.append(btn);
  }
  for(const [clave,label,accion] of opciones){
-  if(clave==='editar'&&String(p.id)==='211')continue;
   const btn=document.createElement('button');btn.type='button';btn.dataset.accion=clave;
   btn.className='alt';btn.innerHTML=ampIconSvg(clave);
   if(clave==='foto'){
@@ -5839,17 +5802,6 @@ function configurarEditorFila(p,compra,superficie,movil){
   return {valid,dif,comp,unid,vent,prov};
  }
  Object.values(inputs).forEach(input=>{for(const ev of ['input','change'])input.addEventListener(ev,()=>{err.classList.remove('sheet-error');estadoFila();});});
- if(String(p.id)==='211'){
-  Object.entries(inputs).forEach(([clave,input])=>{
-   const celda=input.closest('.amp-campo-titanio');
-   const editar=()=>{if(input.readOnly)superficie.ampDesbloquearCostos([clave]);input.focus();};
-   ampActivarDobleToquePiloto(celda,editar);
-   input.tabIndex=0;input.title='Doble clic o doble toque para editar';
-   input.addEventListener('keydown',e=>{
-    if(e.key==='Enter'){e.preventDefault();if(input.readOnly)editar();else save.click();}
-   });
-  });
- }
  save.onclick=async()=>{
   const valores=estadoFila();
   if(!valores.valid||!valores.dif||guardando||!edicionAutorizada)return;
@@ -5960,7 +5912,7 @@ function dibujar(){
   for(const color of ['verde','rojo','amarillo'])card.classList.toggle('amp-card-'+color,p.marca_color_costos===color);
   const inicial=inicialNombreCostos(p.detalles);
   if(!ampAnclasIndiceCostos.has(inicial))ampAnclasIndiceCostos.set(inicial,card);
-  const h=document.createElement('h3');h.className='sheet-card-title';h.append(String(p.id)==='211'?ampNombreFichaPiloto(p):nombreFilaHoja(p));const cabecera=document.createElement('div');cabecera.className='amp-minimal-product-head';cabecera.append(h);card.append(cabecera);
+  const h=document.createElement('h3');h.className='sheet-card-title';h.append(nombreFilaHoja(p));const cabecera=document.createElement('div');cabecera.className='amp-minimal-product-head';cabecera.append(h);card.append(cabecera);
   const dato=document.createElement('p');dato.className='sheet-card-details';
   dato.textContent='Proveedor: '+(compra?.proveedor||'SIN REGISTRO')+' · Código: '+(p.codigo_barras||'SIN CÓDIGO')+' · Marca: '+(p.marca||'SIN MARCA')+' · Existencias: '+conMedida(d.stock,p)+' ';
   if(String(p.id)==='211'){dato.replaceChildren(document.createTextNode('Proveedor: '+(compra?.proveedor||'SIN REGISTRO')),document.createElement('br'),document.createTextNode('Código: '+(p.codigo_barras||'SIN CÓDIGO')));}else dato.append(botonEditarMarca(p));

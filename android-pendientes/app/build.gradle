@@ -3,6 +3,8 @@ android {
  namespace 'com.amphx.pendientes'
  compileSdk 35
  defaultConfig { applicationId 'com.amphx.pendientes.panel'; minSdk 31; targetSdk 35; versionCode 13; versionName '2.3' }
+ // Keep the old app and any unsynced rows when the debug signing key differs.
+ buildTypes { debug { applicationIdSuffix '.v23' } }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies { implementation 'androidx.work:work-runtime:2.10.1' }

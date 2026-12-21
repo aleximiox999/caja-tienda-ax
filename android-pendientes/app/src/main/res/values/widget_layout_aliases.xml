@@ -1,0 +1,12 @@
+<resources>
+    <item type="layout" name="widget_reponer">@layout/widget</item>
+    <item type="layout" name="widget_reponer_grid">@layout/widget</item>
+    <item type="layout" name="widget_compras">@layout/widget</item>
+    <item type="layout" name="widget_compras_grid">@layout/widget</item>
+    <item type="layout" name="widget_hacer">@layout/widget</item>
+    <item type="layout" name="widget_hacer_grid">@layout/widget</item>
+    <item type="layout" name="widget_tienda">@layout/widget</item>
+    <item type="layout" name="widget_tienda_grid">@layout/widget</item>
+    <item type="layout" name="widget_notas">@layout/widget</item>
+    <item type="layout" name="widget_notas_grid">@layout/widget</item>
+</resources>

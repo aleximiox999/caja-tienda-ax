@@ -1,5 +1,7 @@
 package com.amphx.pendientes;
 import android.app.PendingIntent;
+import android.app.ActivityOptions;
+import android.os.Build;
 import android.appwidget.*;
 import android.content.*;
 import android.graphics.Color;
@@ -25,12 +27,22 @@ public class PendingWidget extends AppWidgetProvider {
   return PendingIntent.getActivity(c,0,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
  }
  static PendingIntent tab(Context c,int id,int k){
-  Intent i=new Intent(c,TabActivity.class).setData(Uri.parse("amphx://tab/"+id+"/"+k)).putExtra("widget",id).putExtra("kind",k).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_NO_ANIMATION);
-  return PendingIntent.getActivity(c,0,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+  Intent i=new Intent(c,TabActivity.class).setData(Uri.parse("amphx://navigate/"+id+"/"+k)).putExtra("widget",id).putExtra("kind",k).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_NO_ANIMATION);
+  ActivityOptions options=ActivityOptions.makeBasic();
+  if(Build.VERSION.SDK_INT>=34)options.setPendingIntentCreatorBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+  return PendingIntent.getActivity(c,id*8+k,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE,options.toBundle());
+ }
+ static int layoutFor(int k,boolean grid){
+  int[] lists={R.layout.widget_reponer,R.layout.widget_compras,R.layout.widget_hacer,R.layout.widget_tienda,R.layout.widget_notas};
+  int[] grids={R.layout.widget_reponer_grid,R.layout.widget_compras_grid,R.layout.widget_hacer_grid,R.layout.widget_tienda_grid,R.layout.widget_notas_grid};
+  return (grid?grids:lists)[tabKind(k)];
  }
  static synchronized void render(Context c,int id,int k,JSONArray rows,String message){
   if(selected(c,id)!=k)return;
-  RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);int[] tabs={R.id.reponer,R.id.tienda,R.id.compras,R.id.hacer,R.id.notas};
+  boolean grid=TabPrefs.grid(c,k);
+  // A distinct layout resource per tab and mode forces the host to inflate a fresh
+  // collection rather than keeping a stale RemoteViews adapter or click mapping.
+  RemoteViews v=new RemoteViews(c.getPackageName(),layoutFor(k,grid));int[] tabs={R.id.reponer,R.id.tienda,R.id.compras,R.id.hacer,R.id.notas};
   int[] order=TabPrefs.order(c);
   for(int pos=0;pos<5;pos++){
    int n=order[pos],slot=tabs[pos];Integer custom=TabPrefs.color(c,n);
@@ -38,16 +50,14 @@ public class PendingWidget extends AppWidgetProvider {
    v.setTextViewText(slot,(n==k?"• ":"")+TabPrefs.NAMES[n]);
    v.setContentDescription(slot,TabPrefs.NAMES[n]+". Dos toques para dictar");
    v.setTextColor(slot,TabPrefs.foreground(bg));v.setInt(slot,"setBackgroundColor",bg);
-   // A change of list is handled by the widget itself, even on a cold start.
-   // Only the selected tab needs an Activity for a possible voice command.
-   v.setOnClickPendingIntent(slot,n==k?tab(c,id,n):action(c,id,TAB,n,false));
+   // All tabs use the same explicit, immutable, user-triggered navigation path.
+   v.setOnClickPendingIntent(slot,tab(c,id,n));
   }
   v.setOnClickPendingIntent(R.id.sort,PendingIntent.getActivity(c,k,new Intent(c,SortActivity.class).putExtra("kind",k),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
   v.setTextViewText(R.id.undo,"↶");v.setContentDescription(R.id.undo,"Deshacer último completado");
   v.setContentDescription(R.id.add,k==NOTES?"Nueva nota":"Añadir pendiente");
   v.setOnClickPendingIntent(R.id.title,activity(c,id,k,false));v.setOnClickPendingIntent(R.id.add,activity(c,id,k,true));v.setOnClickPendingIntent(R.id.refresh,action(c,id,REFRESH,k,false));
   v.setTextViewText(R.id.status,message);
-  boolean grid=TabPrefs.grid(c,k);
   int list=grid?R.id.note_grid:R.id.items;
   v.setTextViewText(R.id.view_mode,grid?"☰":"▦");
   v.setContentDescription(R.id.view_mode,(grid?"Ver lista de ":"Ver tarjetas de ")+TabPrefs.NAMES[k]);
@@ -74,7 +84,10 @@ public class PendingWidget extends AppWidgetProvider {
  static void blankAll(Context c,String status){for(int id:ids(c))render(c,id,selected(c,id),new JSONArray(),status);}
  static void showLocalAll(Context c){for(int id:ids(c))showLocal(c,id);}
  static void showLocal(Context c,int id){int k=selected(c,id);int n=LocalStore.waiting(c,LocalStore.owner(c));if(k==NOTES){render(c,id,k,NoteStore.view(c),NoteStore.localStatus(c));return;}render(c,id,k,LocalStore.view(c,k),!Api.hasSession(c)?"Inicia sesión":n>0?"Guardado local · "+n+" por sincronizar":"Última lista guardada · ↻ actualizar");}
- static void selectTab(Context c,int id,int k,long now){
+ static synchronized void selectTab(Context c,int id,int k,long now){
+  boolean exists=false;for(int widget:ids(c))if(widget==id){exists=true;break;}
+  if(!exists)return;
+  k=tabKind(k);
   boolean changed=selected(c,id)!=k;
   c.getSharedPreferences("widgets",0).edit().putInt("tab"+id,k)
      .putInt("tapKind"+id,k).putLong("tapTime"+id,now).apply();

@@ -2,7 +2,7 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
  namespace 'com.amphx.pendientes'
  compileSdk 35
- defaultConfig { applicationId 'com.amphx.pendientes.panel'; minSdk 31; targetSdk 35; versionCode 13; versionName '2.3' }
+ defaultConfig { applicationId 'com.amphx.pendientes.panel'; minSdk 31; targetSdk 35; versionCode 14; versionName '2.4' }
  // Keep the old app and any unsynced rows when the debug signing key differs.
  buildTypes { debug { applicationIdSuffix '.v23' } }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

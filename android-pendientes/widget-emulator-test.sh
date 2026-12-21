@@ -11,6 +11,6 @@ adb shell svc wifi disable
 adb shell svc data disable
 adb shell am instrument -w -r -e class com.amphx.pendientes.WidgetNavigationTest "$APP.test/androidx.test.runner.AndroidJUnitRunner" | tee widget-test-result.txt
 if ! grep -q 'OK (1 test)' widget-test-result.txt; then
-  adb logcat -d -t 1200 | grep -E 'AMPHX_WIDGET_TEST|RemoteViews|AppWidget|AndroidRuntime|ActivityTaskManager|Failed to' || true
+  adb logcat -d | grep -E 'AMPHX_WIDGET|RemoteViews|AppWidget|AndroidRuntime|ActivityTaskManager|Failed to' || true
   exit 1
 fi

@@ -39,6 +39,23 @@ public final class WidgetNavigationTest {
    if(ready.get())return;
    SystemClock.sleep(65);
   }
+  main(()->{
+   StringBuilder state=new StringBuilder("selected=").append(PendingWidget.selected(c,widget));
+   for(int slot:SLOTS){TextView tab=view.findViewById(slot);state.append(" tab=").append(tab==null?"null":tab.getText());}
+   for(boolean grid:new boolean[]{false,true}){
+    AbsListView lv=list(grid);
+    state.append(" grid=").append(grid).append(" vis=").append(lv==null?-1:lv.getVisibility());
+    if(lv!=null){state.append(" count=").append(lv.getAdapter()==null?-1:lv.getAdapter().getCount()).append(" children=").append(lv.getChildCount());
+      View item=lv.getChildCount()==0?null:lv.getChildAt(0);
+      if(item!=null){TextView label=item.findViewById(R.id.itemtext);if(label==null)label=item.findViewById(R.id.note_title);
+        TextView dot=item.findViewById(R.id.palette);View card=item.findViewById(R.id.note);if(card==null)card=item.findViewById(R.id.note_card);
+        state.append(" label=").append(label==null?"null":label.getText()).append(" circle=").append(dot==null?"null":dot.getText());
+        if(card!=null&&card.getBackground() instanceof ColorDrawable)state.append(" color=").append(Integer.toHexString(((ColorDrawable)card.getBackground()).getColor()));
+      }
+    }
+   }
+   android.util.Log.e("AMPHX_WIDGET_TEST","TIMEOUT "+description+" "+state);
+  });
   fail("Timed out: "+description);
  }
  private int slot(int k){for(int i=0;i<ORDER.length;i++)if(ORDER[i]==k)return SLOTS[i];throw new AssertionError();}
@@ -65,6 +82,7 @@ public final class WidgetNavigationTest {
  }
  private void click(int id){main(()->{View target=view.findViewById(id);assertNotNull(target);assertTrue(target.performClick());});}
  private void choose(int k,boolean grid,int color){
+  android.util.Log.d("AMPHX_WIDGET_TEST","choose tab="+k+" grid="+grid+" from="+PendingWidget.selected(c,widget));
   if(PendingWidget.selected(c,widget)!=k)click(slot(k));
   waitFor("tab "+k+" grid "+grid,()->shown(k,grid,color));
  }

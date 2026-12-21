@@ -21,6 +21,7 @@ public class PendingWidget extends AppWidgetProvider {
  static int[] ids(Context c){return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,PendingWidget.class));}
  static PendingIntent action(Context c,int id,String action,int kind,boolean mutable){
   Intent i=new Intent(c,PendingWidget.class).setAction(action).setData(Uri.parse("amphx://widget/"+id+"/"+action+"/"+kind)).putExtra("widget",id).putExtra("kind",kind);
+  i.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
   return PendingIntent.getBroadcast(c,0,i,PendingIntent.FLAG_UPDATE_CURRENT|(mutable?PendingIntent.FLAG_MUTABLE:PendingIntent.FLAG_IMMUTABLE));
  }
  static PendingIntent activity(Context c,int id,int k,boolean add){
@@ -45,11 +46,11 @@ public class PendingWidget extends AppWidgetProvider {
   if(rows==null)rows=k==NOTES?NoteStore.view(c):LocalStore.view(c,k);
   RemoteViews.RemoteCollectionItems collection=WidgetCollection.build(c,k,grid,owner,rows);
   boolean streamed=collection==null;
-  // Keep the ordinary root stable. Legacy streaming uses a separate layout identity so it
-  // cannot replace the in-memory adapter on the same view when a huge list is selected.
+  // Give each tab/mode its own identity, so Android must install the current collection
+  // and cannot retain the previous tab's child views or click bindings.
   int[] legacyLists={R.layout.widget_reponer,R.layout.widget_compras,R.layout.widget_hacer,R.layout.widget_tienda,R.layout.widget_notas};
   int[] legacyGrids={R.layout.widget_reponer_grid,R.layout.widget_compras_grid,R.layout.widget_hacer_grid,R.layout.widget_tienda_grid,R.layout.widget_notas_grid};
-  int root=streamed?(grid?legacyGrids:legacyLists)[k]:R.layout.widget;
+  int root=(grid?legacyGrids:legacyLists)[k];
   RemoteViews v=new RemoteViews(c.getPackageName(),root);int[] tabs={R.id.reponer,R.id.tienda,R.id.compras,R.id.hacer,R.id.notas};
   int[] order=TabPrefs.order(c);
   for(int pos=0;pos<5;pos++){
@@ -58,9 +59,8 @@ public class PendingWidget extends AppWidgetProvider {
    v.setTextViewText(slot,(n==k?"• ":"")+TabPrefs.NAMES[n]);
    v.setContentDescription(slot,TabPrefs.NAMES[n]+". Dos toques para dictar");
    v.setTextColor(slot,TabPrefs.foreground(bg));v.setInt(slot,"setBackgroundColor",bg);
-   // Inactive tabs use a broadcast: no invisible Activity starts on every navigation.
-   // The already selected tab alone supports the existing double-tap voice shortcut.
-   v.setOnClickPendingIntent(slot,n==k?tab(c,id,n):action(c,id,TAB,n,false));
+   // One explicit, immutable user-triggered navigation route for every tab.
+   v.setOnClickPendingIntent(slot,tab(c,id,n));
   }
   v.setOnClickPendingIntent(R.id.sort,PendingIntent.getActivity(c,k,new Intent(c,SortActivity.class).putExtra("kind",k),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
   v.setTextViewText(R.id.undo,"↶");v.setContentDescription(R.id.undo,"Deshacer último completado");
@@ -92,6 +92,7 @@ public class PendingWidget extends AppWidgetProvider {
   // Discard work started before a newer navigation, view toggle or local edit.
   synchronized(PUBLISH){
    if(selected(c,id)!=k||!Long.valueOf(generation).equals(generations.get(id))||!owner.equals(LocalStore.owner(c)))return;
+   android.util.Log.d("AMPHX_WIDGET","publish widget="+id+" tab="+k+" grid="+grid+" rows="+rows.length()+" streamed="+streamed);
    AppWidgetManager.getInstance(c).updateAppWidget(id,v);
    if(streamed)AppWidgetManager.getInstance(c).notifyAppWidgetViewDataChanged(id,list);
   }
@@ -108,6 +109,7 @@ public class PendingWidget extends AppWidgetProvider {
    c.getSharedPreferences("widgets",0).edit().putInt("tab"+id,k)
       .putInt("tapKind"+id,k).putLong("tapTime"+id,now).apply();
   }
+  android.util.Log.d("AMPHX_WIDGET","select widget="+id+" tab="+k);
   // Switching lists is local; periodic sync, refresh and edits retain their existing schedules.
   showLocal(c,id);
  }

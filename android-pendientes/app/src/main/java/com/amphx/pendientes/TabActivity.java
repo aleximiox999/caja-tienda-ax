@@ -14,6 +14,7 @@ public final class TabActivity extends Activity {
   try{
    int id=getIntent().getIntExtra("widget",-1);
    int k=PendingWidget.tabKind(getIntent().getIntExtra("kind",0));
+   android.util.Log.d("AMPHX_WIDGET","activity widget="+id+" tab="+k);
    boolean exists=false;
    for(int widget:PendingWidget.ids(this))if(widget==id){exists=true;break;}
    if(!exists)return;

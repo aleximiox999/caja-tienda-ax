@@ -4336,6 +4336,14 @@ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.
 #listado .sheet-card[data-producto-id="211"] .sheet-mobile-row[data-amp-campo="venta"] *{color:white!important;-webkit-text-fill-color:white!important}
 </style>
 <style id="amp-afeitadora-perla-sin-marcas-20261221">
+html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"] .sheet-actions{padding:3px 0 0!important;gap:3px!important}
+html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"] .sheet-actions>.sheet-tools{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;grid-template-columns:none!important;grid-template-rows:1fr!important;width:100%!important;padding:1px 0!important;gap:2px!important}
+html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"] .sheet-actions>.sheet-tools>button{width:100%!important;min-width:0!important;max-width:42px!important;height:36px!important;min-height:36px!important;padding:0!important}
+html body dialog.amp-piloto-etiquetas-dialog{box-sizing:border-box;width:min(342px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;padding:14px;border:1px solid #cbd2e2;border-radius:13px;background:#f7f9ff;color:#182235}
+html body dialog.amp-piloto-etiquetas-dialog h3{margin:0 0 8px;color:#182235}
+html body dialog.amp-piloto-etiquetas-dialog::backdrop{background:#10182873}
+html body dialog.amp-piloto-etiquetas-dialog>button{margin-top:9px}
+
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"]{background:linear-gradient(145deg,#ffffff 6%,#eef2fa 48%,#fdfdff 75%,#e9edf8 100%)!important;color:#202636!important;border-color:#cbd2e2!important;box-shadow:inset 0 1px #fff,0 2px 8px #243c601a!important;gap:3px!important}
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"] .amp-minimal-product-head{background:linear-gradient(168deg,#485365 0%,#303744 21%,#161b25 24%,#05080f 67%,#1c2230 100%)!important;border:1px solid #525d70!important;color:#fff!important;box-shadow:inset 0 1px #8e9ab2!important}
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id="211"] .amp-minimal-product-head :is(.sheet-card-title,.sheet-card-title *,.sheet-card-details,.sheet-card-details *){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
@@ -5383,6 +5391,25 @@ function ampCrearMarcasColor(p){
  return grupo;
 }
 
+function ampEtiquetasFichaPiloto(p,tools){
+ const boton=document.createElement('button');boton.type='button';boton.className='alt';
+ boton.dataset.accion='etiquetas-word';boton.title='Acciones de código y Word';
+ boton.setAttribute('aria-label',boton.title);boton.setAttribute('aria-haspopup','dialog');
+ boton.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor"><path d="M3 5h13l5 5v8H3zM7 8v7m3-7v7m3-7v7m3-3v3M16 5v5h5"/></svg>';
+ boton.onclick=()=>{
+  ampOcultarVistaFotoTarjeta();
+  const dlg=document.createElement('dialog');dlg.className='amp-piloto-etiquetas-dialog';dlg.setAttribute('aria-label','Código de barras y Word');
+  const titulo=document.createElement('h3');titulo.textContent='Código de barras y Word';
+  const cerrar=document.createElement('button');cerrar.type='button';cerrar.textContent='Cerrar';cerrar.className='alt';
+  cerrar.onclick=()=>dlg.close();
+  dlg.addEventListener('close',()=>{dlg.remove();if(boton.isConnected)boton.focus();},{once:true});
+  dlg.append(titulo,ampEtiquetasUI.botones(p),cerrar);document.body.append(dlg);dlg.showModal();
+ };
+ const balanza=tools.querySelector('[data-accion="kilos"]');
+ if(balanza)balanza.after(boton);else tools.prepend(boton);
+ return tools;
+}
+
 function accionesFilaHoja(p){
  const tools=document.createElement('div');tools.className='sheet-tools';
  const opciones=[
@@ -5691,7 +5718,9 @@ function configurarEditorFila(p,compra,superficie,movil){
  const tools=accionesFilaHoja(p);
  const statusRow=document.createElement('div');statusRow.className='amp-card-status-row';
  statusRow.append(save,ampCrearMarcasColor(p));
- action.append(statusRow,ampEtiquetasUI.botones(p),tools,err);superficie.append(action);
+ if(movil&&String(p.id)==='211')action.append(statusRow,ampEtiquetasFichaPiloto(p,tools),err);
+ else action.append(statusRow,ampEtiquetasUI.botones(p),tools,err);
+ superficie.append(action);
  let guardando=false,edicionAutorizada=false;
  superficie.ampDesbloquearCostos=claves=>{
   edicionAutorizada=true;
@@ -5891,7 +5920,10 @@ function dibujar(){
    const statusRow=document.createElement('div');statusRow.className='amp-card-status-row';
    const sinCompra=document.createElement('small');sinCompra.className='amp-sin-compra';sinCompra.textContent='Sin compra';
    statusRow.append(sinCompra,ampCrearMarcasColor(p));
-   acciones.append(statusRow,ampEtiquetasUI.botones(p),accionesFilaHoja(p));card.append(note,acciones);
+   const tools=accionesFilaHoja(p);
+   if(String(p.id)==='211')acciones.append(statusRow,ampEtiquetasFichaPiloto(p,tools));
+   else acciones.append(statusRow,ampEtiquetasUI.botones(p),tools);
+   card.append(note,acciones);
   }
   $('tarjetas').append(card);
  }

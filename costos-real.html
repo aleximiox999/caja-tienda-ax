@@ -4396,7 +4396,7 @@ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id] .sheet-actions>.sheet-tools{margin:0!important;padding:0!important;min-height:0!important}
 html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id] .sheet-actions>.sheet-message:empty{display:none!important;margin:0!important}
 </style>
-<style id="amp-costos-az-sin-desliz-20261221">
+<style id="amp-costos-az-columna-visible-20261221">
 @media screen and (max-width:760px), screen and (hover:none) and (pointer:coarse){
  html,body{min-width:0!important;max-width:100%!important;overflow-x:clip!important}
  html body main.wrap{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:auto!important}
@@ -4404,11 +4404,12 @@ html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.
  html body main.wrap section#listado#listado .listado-con-indice-costos,
  html body main.wrap section#listado#listado .listado-contenido-costos,
  html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:0!important}
- html body main.wrap section#listado#listado .listado-con-indice-costos{display:block!important;--amp-az-ancho:26px;--amp-az-margen:max(2px,env(safe-area-inset-right,0px))}
- html body main.wrap section#listado#listado .listado-contenido-costos{padding-inline:0 calc(var(--amp-az-ancho) + var(--amp-az-margen) + 5px)!important}
+ html body main.wrap section#listado#listado .listado-con-indice-costos{display:grid!important;grid-template-columns:minmax(0,1fr) 27px!important;grid-template-rows:auto!important;gap:4px!important;align-items:start!important;padding-inline:0 env(safe-area-inset-right,0px)!important}
+ html body main.wrap section#listado#listado .listado-contenido-costos{grid-column:1!important;grid-row:1!important;padding-inline:0!important;overflow-x:clip!important}
  html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas{display:grid!important;grid-template-columns:minmax(0,1fr)!important;padding-inline:0!important}
  html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas>.sheet-card[data-producto-id]{box-sizing:border-box!important;grid-column:1!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:0!important}
- html body main.wrap section#listado#listado #indiceAlfabeticoCostos.amp-indice-activo{position:fixed!important;left:auto!important;right:var(--amp-az-margen)!important;top:50%!important;transform:translateY(-50%)!important;box-sizing:border-box!important;width:var(--amp-az-ancho)!important;min-width:0!important;max-width:var(--amp-az-ancho)!important;z-index:1100!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ html body main.wrap section#listado#listado #indiceAlfabeticoCostos:not([hidden]){grid-column:2!important;grid-row:1!important;display:flex!important;flex-direction:column!important;position:sticky!important;inset:auto!important;top:4px!important;transform:none!important;align-self:start!important;justify-self:stretch!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:min(690px,calc(100dvh - 12px))!important;max-height:calc(100dvh - 12px)!important;margin:0!important;z-index:20!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ html body main.wrap section#listado#listado #indiceAlfabeticoCostos:not([hidden])>button{flex:1 1 0!important;min-height:0!important;width:100%!important;min-width:0!important}
  html body main.wrap section#listado#listado #indiceAlfabeticoCostos[hidden]{display:none!important}
  html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id] :is(.amp-minimal-product-head,.sheet-card-details,.sheet-card-title,.sheet-mobile-row,.sheet-actions,.sheet-tools){min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
  html body main.wrap section#listado#listado #tarjetas#tarjetas#tarjetas article.sheet-card[data-producto-id] .sheet-mobile-row:is([data-amp-campo="unidades"],[data-amp-campo="utilidad"])>label{white-space:normal!important}

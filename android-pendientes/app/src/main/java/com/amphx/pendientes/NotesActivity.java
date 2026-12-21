@@ -44,6 +44,10 @@ public final class NotesActivity extends Activity {
   if(owner.isEmpty()||!Api.hasSession(this)){startActivity(new Intent(this,MainActivity.class));finish();return;}
   if(getIntent().hasExtra("owner")&&!owner.equals(getIntent().getStringExtra("owner"))){finish();return;}
   kind=TabPrefs.kind(getIntent().getIntExtra("kind",4));focus=getIntent().getStringExtra("row");
+  if(kind==PendingWidget.NOTES&&"color".equals(getIntent().getStringExtra("command"))){
+   if(NoteStore.find(this,focus)!=null)openColor(focus,true);
+   finish();return;
+  }
   if(saved!=null){kind=saved.getInt("kind");folder=saved.getInt("folder");focus=saved.getString("focus");}
   root=box(true);root.setBackground(bg(PAPER,panel?22:0));root.setPadding(dp(12),dp(10),dp(12),dp(10));setContentView(root);
   if(panel){
@@ -111,10 +115,14 @@ public final class NotesActivity extends Activity {
   if(focus!=null){for(int i=0;i<rows.length();i++)if(focus.equals(rows.optJSONObject(i).optString("id"))){pos=i;y=0;break;}focus=null;}
   list.setSelectionFromTop(Math.min(pos,rows.length()-1),y);
  }
+ void openColor(String id,boolean note){
+  Intent intent=new Intent(this,ColorActivity.class).putExtra("kind",kind).putExtra("row",id).putExtra("owner",owner);
+  if(note)intent.putExtra("target","saved_note");
+  startActivity(intent);
+ }
  View card(JSONObject r){
   String id=r.optString("id");boolean note=kind==4,done=!note&&LocalStore.completed(r);
-  Integer chosen=note?Integer.valueOf(NoteStore.color(r)):LocalStore.color(this,kind,id);
-  int color=chosen!=null?chosen:done?0xffdceedb:grid?RowsService.Rows.PAPER[Math.floorMod(id.hashCode(),5)]:0xfffffefa;
+  int color=note?NoteStore.color(r):LocalStore.taskColor(this,kind,id,done);
   int fg=Color.luminance(color)<.179?Color.WHITE:0xff202820;
   LinearLayout card=box(true);card.setBackground(bg(color,13));card.setPadding(dp(9),dp(8),dp(9),dp(8));
   card.setMinimumHeight(dp(grid?(folder==2?192:158):74));
@@ -138,6 +146,14 @@ public final class NotesActivity extends Activity {
   String date=note?NoteStore.date(r):LocalStore.date(r);
   if(folder==2)try{date="Se elimina el "+RowState.deadline(r.getString(RowState.DELETED));}catch(Exception ignored){date="En papelera";}
   TextView stamp=label(date,11,false);stamp.setTextColor(fg);stamp.setPadding(0,dp(6),0,0);words.addView(stamp);
+  if(folder==0){
+   TextView dot=label("◉",22,false);dot.setGravity(Gravity.CENTER);dot.setTextColor(fg);
+   dot.setContentDescription("Cambiar color de "+heading);
+   dot.setOnClickListener(v->openColor(id,note));
+   LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(44),dp(44));
+   size.gravity=grid?Gravity.END:Gravity.CENTER_VERTICAL;
+   (grid?card:line).addView(dot,size);
+  }
   int from=folder;
   if(from!=0){
    TextView restore=label(from==2?"↶  RESTAURAR":"↶  DESARCHIVAR",12,true);restore.setTextColor(fg);restore.setGravity(Gravity.CENTER);

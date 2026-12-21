@@ -16,12 +16,12 @@
             <TextView android:id="@+id/check" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="match_parent" android:gravity="center" android:textSize="24sp"
                 android:clickable="true" android:contentDescription="Marcar o recuperar"/>
-            <TextView android:id="@+id/palette" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="match_parent" android:gravity="center" android:textSize="21sp"
-                android:clickable="true" android:contentDescription="Elegir color"/>
             <ImageView android:id="@+id/alarm" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="match_parent" android:padding="9dp" android:scaleType="fitCenter"
                 android:clickable="true" android:contentDescription="Alarma de tarea"/>
+            <TextView android:id="@+id/palette" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="match_parent" android:gravity="center" android:textSize="21sp"
+                android:clickable="true" android:contentDescription="Elegir color"/>
         </LinearLayout>
         <TextView android:id="@+id/itemdate" android:layout_width="match_parent"
             android:layout_height="20dp" android:paddingHorizontal="9dp" android:paddingBottom="3dp" android:gravity="end|center_vertical" android:textSize="10sp"

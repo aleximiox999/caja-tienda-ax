@@ -10,12 +10,18 @@ public final class ColorActivity extends Activity {
  int k;String id,owner,target;final float[] hsv={48f,0.45f,1f};TextView preview;Palette field;
  @Override public void onCreate(Bundle b){super.onCreate(b);
   target=getIntent().getStringExtra("target");k=TabPrefs.kind(getIntent().getIntExtra("kind",0));id=getIntent().getStringExtra("row");owner=getIntent().getStringExtra("owner");
-  boolean picker="note".equals(target);
+  boolean direct="saved_note".equals(target);
+  boolean picker="note".equals(target)||direct;
+  if(direct){
+   org.json.JSONObject row=NoteStore.find(this,id);
+   if(row==null){finish();return;}
+   getIntent().putExtra("color",NoteStore.color(row));
+  }
   if(!Api.hasSession(this)||!LocalStore.owner(this).equals(owner)||(!"tab".equals(target)&&!picker&&LocalStore.find(this,k,id)==null)){finish();return;}
   Integer old=picker?Integer.valueOf(getIntent().getIntExtra("color",NoteStore.DEFAULT_COLOR)):"tab".equals(target)?TabPrefs.color(this,k):LocalStore.color(this,k,id);if(old!=null)Color.colorToHSV(old,hsv);
   LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);int p=dp(16);box.setPadding(p,p,p,p);
-  TextView title=new TextView(this);title.setText("tab".equals(target)?"COLOR DE LA PESTAÑA":"note".equals(target)?"COLOR DE LA NOTA":"COLOR DE LA TAREA");title.setTextSize(18);box.addView(title);
-  preview=new TextView(this);preview.setGravity(Gravity.CENTER);preview.setText("tab".equals(target)?TabPrefs.NAMES[k]:"note".equals(target)?"VISTA PREVIA":LocalStore.find(this,k,id).optString("producto"));preview.setPadding(p,p,p,p);box.addView(preview,new LinearLayout.LayoutParams(-1,-2));
+  TextView title=new TextView(this);title.setText("tab".equals(target)?"COLOR DE LA PESTAÑA":picker?"COLOR DE LA NOTA":"COLOR DE LA TAREA");title.setTextSize(18);box.addView(title);
+  preview=new TextView(this);preview.setGravity(Gravity.CENTER);preview.setText("tab".equals(target)?TabPrefs.NAMES[k]:picker?"VISTA PREVIA":LocalStore.find(this,k,id).optString("producto"));preview.setPadding(p,p,p,p);box.addView(preview,new LinearLayout.LayoutParams(-1,-2));
   field=new Palette(this);box.addView(field,new LinearLayout.LayoutParams(-1,dp(220)));
   TextView hint=new TextView(this);hint.setText("TONO · desliza para elegir el color");box.addView(hint);
   SeekBar hue=new SeekBar(this);hue.setMax(359);hue.setProgress((int)hsv[0]);box.addView(hue);
@@ -28,7 +34,10 @@ public final class ColorActivity extends Activity {
  }
  int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
  void update(){int color=Color.HSVToColor(hsv);preview.setBackgroundColor(color);preview.setTextColor(Color.luminance(color)<0.179?Color.WHITE:Color.BLACK);field.invalidate();}
- void save(Integer color){try{if(!LocalStore.owner(this).equals(owner))throw new IllegalStateException();if("tab".equals(target))TabPrefs.color(this,k,color);else if("note".equals(target))setResult(RESULT_OK,new android.content.Intent().putExtra("color",color==null?NoteStore.DEFAULT_COLOR:color.intValue()));else LocalStore.saveColor(this,k,id,color);PendingWidget.showLocalAll(this);finish();}catch(Exception e){Toast.makeText(this,"No se pudo guardar el color",Toast.LENGTH_SHORT).show();}}
+ void save(Integer color){try{if(!LocalStore.owner(this).equals(owner))throw new IllegalStateException();if("tab".equals(target))TabPrefs.color(this,k,color);else if("saved_note".equals(target)){
+   NoteStore.saveColor(this,owner,id,color==null?NoteStore.DEFAULT_COLOR:color.intValue());
+   PendingWidget.refresh(this);
+  }else if("note".equals(target))setResult(RESULT_OK,new android.content.Intent().putExtra("color",color==null?NoteStore.DEFAULT_COLOR:color.intValue()));else LocalStore.saveColor(this,k,id,color);PendingWidget.showLocalAll(this);finish();}catch(Exception e){Toast.makeText(this,"No se pudo guardar el color",Toast.LENGTH_SHORT).show();}}
  final class Palette extends View {
   final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
   Palette(Context c){super(c);setContentDescription("Selecciona saturación y luminosidad");setClickable(true);}

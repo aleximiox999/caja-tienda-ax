@@ -42,6 +42,17 @@ final class NoteStore {
  static synchronized JSONObject find(Context c,String id){
   if(id==null)return null;JSONArray rows=view(c);for(int i=0;i<rows.length();i++){JSONObject r=rows.optJSONObject(i);if(r!=null&&id.equals(r.optString("id")))return r;}return null;
  }
+ static synchronized void saveColor(Context c,String expectedOwner,String id,int chosen)throws Exception{
+  require(c,expectedOwner);
+  JSONObject old=find(c,id);
+  if(old==null)throw new IllegalStateException("La nota ya no existe");
+  if(chosen==color(old))return;
+  JSONObject row=new JSONObject(old.toString()).put("color_argb",chosen);
+  JSONArray q=read(c,expectedOwner,"notes_queue");
+  q.put(new JSONObject().put("op","edit").put("id",id).put("row",row)
+    .put("text_changed",false).put("color_changed",true));
+  LocalStore.write(c,expectedOwner,"notes_queue",q);
+ }
  static synchronized String save(Context c,String expectedOwner,String id,String heading,String details,int color) throws Exception{
   require(c,expectedOwner);String h=heading.trim().replaceAll("[\\r\\n]+"," ").toUpperCase(Locale.ROOT),d=details.trim().toUpperCase(Locale.ROOT);
   if(h.isEmpty())throw new IllegalArgumentException("Escribe un título");

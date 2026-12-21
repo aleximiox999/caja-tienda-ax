@@ -69,6 +69,12 @@ final class LocalStore {
   JSONArray result=new JSONArray();for(JSONObject r:sorted)if(Folders.folder(r)==folder&&!Folders.expired(r))result.put(r);return result;
  }
  static int pendingCount(JSONArray a){int count=0;for(int n=0;n<a.length();n++){JSONObject r=a.optJSONObject(n);if(r!=null&&!completed(r))count++;}return count;}
+ // Task colors belong to the account, list and row, independently of the layout.
+ static int taskColor(Context c,int k,String id,boolean done){
+  Integer chosen=color(c,k,id);
+  if(chosen!=null)return chosen;
+  return done?0xFFDCEEDB:0xFFFFFEFA;
+ }
  static String colorKey(int k,String id){return "color_"+k+"_"+id;}
  static Integer color(Context c,int k,String id){SharedPreferences p=prefs(c,owner(c));String key=colorKey(k,id);return p.contains(key)?p.getInt(key,0):null;}
  static synchronized void saveColor(Context c,int k,String id,Integer color)throws Exception{String o=owner(c);if(o.isEmpty()||!Api.hasSession(c)||find(c,k,id)==null)throw new IllegalStateException();SharedPreferences.Editor e=prefs(c,o).edit();if(color==null)e.remove(colorKey(k,id));else e.putInt(colorKey(k,id),color);if(!e.commit())throw new java.io.IOException("No se pudo guardar el color");}

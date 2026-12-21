@@ -21,6 +21,9 @@ public final class NoteRowsService extends RemoteViewsService {
    v.setInt(R.id.note_card,"setBackgroundColor",color);
    v.setTextViewText(R.id.note_title,(NoteStore.pinned(c,r)?"📌 ":grid?"📍 ":"")+NoteStore.title(r));v.setTextViewText(R.id.note_body,NoteStore.body(r));v.setTextViewText(R.id.note_date,NoteStore.date(r));
    v.setTextColor(R.id.note_title,fg);v.setTextColor(R.id.note_body,fg);v.setTextColor(R.id.note_date,fg);
+   v.setTextColor(R.id.palette,fg);
+   v.setContentDescription(R.id.palette,"Cambiar color de "+NoteStore.title(r));
+   v.setOnClickFillInIntent(R.id.palette,new Intent().putExtra("command","color").putExtra("row",id).putExtra("owner",owner));
    Intent fill=new Intent().putExtra("row",id).putExtra("owner",owner);v.setOnClickFillInIntent(R.id.note_card,fill);return v;
   }
   public RemoteViews getLoadingView(){return null;}public int getViewTypeCount(){return 1;}public long getItemId(int pos){return pos;}public boolean hasStableIds(){return false;}

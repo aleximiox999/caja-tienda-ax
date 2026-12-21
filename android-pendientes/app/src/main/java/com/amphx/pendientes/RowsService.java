@@ -10,7 +10,6 @@ import org.json.*;
 public class RowsService extends RemoteViewsService {
  @Override public RemoteViewsFactory onGetViewFactory(Intent i){return new Rows(getApplicationContext(),Api.kind(i.getIntExtra("kind",0)),i.getBooleanExtra("grid",false));}
  static final class Rows implements RemoteViewsFactory {
-  static final int[] PAPER={0xFFFFE9A8,0xFFCDEBC9,0xFFCBE7FA,0xFFFFD4C2,0xFFE1D6F8};
   final Context c;final int k;final boolean grid;JSONArray rows=new JSONArray();String owner="";
   Rows(Context c,int k,boolean grid){this.c=c;this.k=k;this.grid=grid;}
   public void onCreate(){onDataSetChanged();}
@@ -31,8 +30,8 @@ public class RowsService extends RemoteViewsService {
    v.setTextViewText(R.id.itemdate,date);
    v.setInt(R.id.itemtext,"setPaintFlags",Paint.ANTI_ALIAS_FLAG|(done?Paint.STRIKE_THRU_TEXT_FLAG:0));
    v.setTextViewText(R.id.check,done?"●":"○");
-   Integer picked=LocalStore.color(c,k,id);int bg=picked!=null?picked:done?0xFFDCEEDB:grid?PAPER[Math.floorMod(id.hashCode(),PAPER.length)]:0x00000000;
-   int fg=bg!=0&&Color.luminance(bg)<0.179?Color.WHITE:Color.BLACK;
+   int bg=LocalStore.taskColor(c,k,id,done);
+   int fg=Color.luminance(bg)<0.179?Color.WHITE:Color.BLACK;
    v.setInt(R.id.note,"setBackgroundColor",bg);v.setTextColor(R.id.itemtext,fg);v.setTextColor(R.id.itemdate,fg);v.setTextColor(R.id.check,fg);v.setTextColor(R.id.palette,fg);
    if(!grid){
     JSONObject prev=pos>0?rows.optJSONObject(pos-1):null;
@@ -46,7 +45,9 @@ public class RowsService extends RemoteViewsService {
    v.setOnClickFillInIntent(R.id.check,new Intent().putExtra("command",done?"restore":"done").putExtra("row",id).putExtra("owner",owner));
    v.setOnClickFillInIntent(R.id.palette,new Intent().putExtra("command","color").putExtra("row",id).putExtra("owner",owner));
    int alarm=TaskAlarm.state(c,TaskAlarm.key(owner,k,id));
-   v.setViewVisibility(R.id.palette,View.GONE);
+   v.setTextViewText(R.id.palette,"◉");
+   v.setContentDescription(R.id.palette,"Cambiar color de "+name);
+   v.setViewVisibility(R.id.palette,View.VISIBLE);
    v.setViewVisibility(R.id.alarm,done||alarm==0?View.GONE:View.VISIBLE);
    v.setImageViewResource(R.id.alarm,alarm==2?(AlarmSound.bright()?R.drawable.ic_alarm_ringing:R.drawable.ic_alarm_dim):alarm==1?R.drawable.ic_alarm_set:R.drawable.ic_alarm_off);
    v.setContentDescription(R.id.alarm,alarm==2?"Apagar alarma":alarm==1?"Alarma programada":"Programar alarma");

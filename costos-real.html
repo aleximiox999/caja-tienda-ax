@@ -3893,8 +3893,11 @@ function ampBotonBuscarCodigoOnline(p){
  const b=document.createElement('button');b.type='button';b.className='alt';b.textContent='BUSCAR CÓDIGO DE BARRAS';b.style.cssText='margin:6px 0;max-width:100%;white-space:normal';b.setAttribute('aria-label','Buscar código de barras en línea para '+p.detalles);
  b.onclick=()=>document.getElementById('ampBuscarCodigosBolivia').dispatchEvent(new CustomEvent('ampBuscarIndividual',{detail:p.id}));return b;
 }
-function dibujar(){
- dibujarAlertas();mostrarSugerencias();
+let ampBusquedaTimer=null;let ampUltimaBusqueda=null;
+function dibujar(soloBusqueda=false){
+ if(ampBusquedaTimer!==null){clearTimeout(ampBusquedaTimer);ampBusquedaTimer=null;}
+ const claveBusqueda=$('buscar').value.trim();if(soloBusqueda===true&&ampUltimaBusqueda===claveBusqueda)return;ampUltimaBusqueda=claveBusqueda;
+ if(soloBusqueda!==true)dibujarAlertas();mostrarSugerencias();
  const vistaCostos=$('ampVistaCostos').value;
  const recientes=vistaCostos==='recientes', sinCodigo=vistaCostos==='sin_codigo';
  $('tituloListadoCostos').textContent=sinCodigo?'COSTOS · Productos sin código de barras':recientes?'COSTOS · Recién ingresados':vistaCostos==='alfabetico'?'COSTOS · Orden alfabético (A–Z)':'COSTOS · Fichas de productos';
@@ -3909,7 +3912,7 @@ function dibujar(){
   if(idsRecientes&&!idsRecientes.has(Number(p.id)))return false;
   // En PC el índice puede filtrar; en el móvil siempre conserva todas las fichas para saltar.
   if(!recientes&&!indiceNavegacionMovil&&letraActivaCostos&&inicialNombreCostos(p.detalles)!==letraActivaCostos)return false;
-  const nombres=proveedoresProducto(p),categoria=normalizarFlexible(p.categoria||''),marca=normalizarFlexible(p.marca||'');
+  const nombres=proveedorFiltro?proveedoresProducto(p):[],categoria=normalizarFlexible(p.categoria||''),marca=normalizarFlexible(p.marca||'');
   const coincideCategoria=!categoriaFiltro||(categoriaFiltro==='__SIN_DATO__'?!categoria:categoria===categoriaFiltro);
   const coincideMarca=!marcaFiltro||(marcaFiltro==='__SIN_DATO__'?!marca:marca===marcaFiltro);
   const coincideProveedor=!proveedorFiltro||(proveedorFiltro==='__SIN_PROVEEDOR__'?nombres.length===0:nombres.some(nombre=>normalizarFlexible(nombre)===proveedorFiltro));
@@ -5057,7 +5060,7 @@ $('ampVistaCostos').addEventListener('change',()=>{letraActivaCostos='';dibujar(
 $('filtrarProveedorCostos').addEventListener('change',dibujar);
 $('filtrarCategoriaCostos').addEventListener('change',dibujar);
 $('filtrarMarcaCostos').addEventListener('change',dibujar);
-$('buscar').addEventListener('input',e=>{const campo=e.currentTarget;const inicio=campo.selectionStart,fin=campo.selectionEnd;campo.value=campo.value.toLocaleUpperCase('es');try{campo.setSelectionRange(inicio,fin)}catch(err){}dibujar()});$('recargar').onclick=cargar;if(location.hash.includes('type=recovery')){recuperando=true;mostrar(false);$('login').classList.add('hidden');$('restablecer').classList.remove('hidden');estado('Establece tu nueva contraseña.')}else if(new URLSearchParams(location.search).get('acceso')==='1'){mostrar(false);estado('Ingresá con tu correo electrónico y contraseña de TIENDA AMPHX.')}else{try{await revisar()}catch(err){mostrar(false);estado('No se pudo verificar el acceso. Revisá la conexión y volvé a intentar.',true)}}
+$('buscar').addEventListener('input',e=>{const campo=e.currentTarget;clearTimeout(ampBusquedaTimer);if(e.isComposing)return;const mayus=campo.value.toLocaleUpperCase('es');if(campo.value!==mayus){const inicio=campo.selectionStart,fin=campo.selectionEnd;campo.value=mayus;try{campo.setSelectionRange(inicio,fin)}catch(err){}}ampBusquedaTimer=setTimeout(()=>{ampBusquedaTimer=null;dibujar(true)},200)});$('buscar').addEventListener('compositionend',()=>{$('buscar').dispatchEvent(new Event('input',{bubbles:true}))});$('recargar').onclick=cargar;if(location.hash.includes('type=recovery')){recuperando=true;mostrar(false);$('login').classList.add('hidden');$('restablecer').classList.remove('hidden');estado('Establece tu nueva contraseña.')}else if(new URLSearchParams(location.search).get('acceso')==='1'){mostrar(false);estado('Ingresá con tu correo electrónico y contraseña de TIENDA AMPHX.')}else{try{await revisar()}catch(err){mostrar(false);estado('No se pudo verificar el acceso. Revisá la conexión y volvé a intentar.',true)}}
 
 /* Catálogo público separado del inventario; solo se escribe codigo_barras
    después de revisión explícita, con RLS y restricción única existentes. */

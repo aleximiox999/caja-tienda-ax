@@ -2261,6 +2261,44 @@ html body main.wrap #listado .amp-busqueda-registro #buscar{flex:1 1 auto;min-wi
  }
 }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style id="amp-costos-inter-registro-20261222">
+/* Inter como familia única de COSTOS, en PC y móvil. Solo se cambia tipografía. */
+:root {--amp-costos-font:"Inter",system-ui,"Segoe UI",Arial,"Segoe UI Emoji","Apple Color Emoji",sans-serif}
+html body,html body :is(main.wrap,dialog,button,input,select,textarea,output),
+html body main.wrap :is(h1,h2,h3,h4,p,label,small,strong,span,a,button,input,select,textarea,output,legend),
+html body dialog :is(h1,h2,h3,h4,p,label,small,strong,span,button,input,select,textarea,output),
+html body main.wrap section#listado#listado #tarjetas#tarjetas article.sheet-card,
+html body main.wrap section#listado#listado #tarjetas#tarjetas article.sheet-card :is(h3,p,label,small,strong,span,button,input,select,textarea,output),
+html body main.wrap section#app#app #productoForm :is(label,input,select,textarea,output,button) {
+ font-family:var(--amp-costos-font)!important;
+}
+html body #ampMargenPromedioPanel#ampMargenPromedioPanel .amp-promedio-margen-titulo {
+ font-family:var(--amp-costos-font)!important;font-weight:600!important;letter-spacing:.025em!important;line-height:1.35!important;
+}
+html body #ampMargenPromedioPanel#ampMargenPromedioPanel .amp-promedio-margen-valor {
+ font-family:var(--amp-costos-font)!important;font-weight:700!important;font-variant-numeric:tabular-nums!important;line-height:1.2!important;
+}
+html body #ampMargenPromedioPanel#ampMargenPromedioPanel .amp-promedio-margen-detalle {font-weight:400!important}
+/* Registro: las modificaciones de estructura pedidas se limitan a escritorio. */
+@media screen and (min-width:761px) and (any-pointer:fine) {
+ html body main.wrap.wrap section#app#app {
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:0!important;
+ }
+ html body main.wrap.wrap section#app#app > :is(h2,p.muted) {display:none!important}
+ html body main.wrap.wrap section#app#app form#productoForm>.actions {
+  display:flex!important;justify-content:stretch!important;width:100%!important;
+  box-sizing:border-box!important;margin:12px 0 0!important;padding:0!important;
+ }
+ html body main.wrap.wrap section#app#app form#productoForm>.actions>button#guardar {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:1 1 100%!important;width:100%!important;max-width:none!important;
+  min-height:46px!important;text-align:center!important;padding:12px!important;
+ }
+}
+</style>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div><a href="./comparador-precios.html" style="display:inline-block;text-decoration:none;background:#111111;color:#fdfdfd;border:1px solid #515151;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0">COMPARADOR DE PRECIOS</a> <a href="./contactos.html" style="display:inline-block;text-decoration:none;background:linear-gradient(110deg,#0c0c0c,#121212);color:#fcfcfc;border:1px solid #505050;padding:10px 12px;border-radius:9px;font-weight:800;margin:5px 9px 5px 0">CONTACTOS</a> <a id="ampNotasAcceso" class="amp-cabecera-control hidden" href="./notas.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">NOTAS</a> <a id="ampReposicionAcceso" class="amp-cabecera-control hidden" href="./reposicion.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">REPOSICIÓN</a> <span id="estadoRolAMPHX" class="pill hidden">ESTADO: ADMINISTRADOR</span> <button id="configCuentaAMPHX" type="button" class="alt hidden" aria-label="Configuración de cuenta">⚙ Configuración</button> <button id="salir" class="alt hidden">Salir</button></div></header>
 <div id="ampPendientesZona" class="hidden" aria-label="Productos pendientes de registrar">
  <button type="button" id="ampPendientesAbrir" aria-expanded="false" aria-controls="ampPendientesPanel">📷 ESCANEAR PRODUCTOS PENDIENTES</button>

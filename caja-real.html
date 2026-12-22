@@ -816,14 +816,14 @@ main .itemcode{color:#fff!important}
 }
 </style>
 <link rel="stylesheet" href="./amp-dualidad.css?v=20261130-1">
-<script id="amp-seleccion-completa-pc-20261222">
+<style>input,textarea,[contenteditable=true]{user-select:text!important;-webkit-user-select:text!important}</style><script id="amp-seleccion-completa-pc-20261222">
 (function(){
- let last=null,time=0;
- function field(e){const c=e.target.closest?.('input,textarea,[contenteditable="true"]');return c&&!c.disabled&&!c.readOnly&&(c.isContentEditable||c.tagName==='TEXTAREA'||/^(text|search|tel|email|url|password|number)$/.test(c.type))?c:null;}
- function select(c){if(!c.isConnected)return;c.focus({preventScroll:true});if(c.isContentEditable){const r=document.createRange();r.selectNodeContents(c);const s=window.getSelection();s.removeAllRanges();s.addRange(r);}else{try{c.select()}catch(_){}try{c.setSelectionRange(0,c.value.length)}catch(_){}}}
- function apply(e,c){e.preventDefault();select(c);requestAnimationFrame(()=>select(c));}
- window.addEventListener('click',e=>{const c=field(e),now=performance.now();if(!c){last=null;return;}if(e.detail>=2||(last===c&&now-time<=650)){last=null;apply(e,c);}else{last=c;time=now;}},true);
- window.addEventListener('dblclick',e=>{const c=field(e);if(c)apply(e,c);},true);
+let last=null,at=0;
+function field(e){return e.target.closest?.('input,textarea,[contenteditable="true"]')}
+function all(c){if(!c||c.disabled||c.readOnly||!c.isConnected)return;if(c.isContentEditable){let r=document.createRange();r.selectNodeContents(c);let s=getSelection();s.removeAllRanges();s.addRange(r)}else if(c.tagName==='TEXTAREA'||/^(text|search|tel|email|url|password|number)$/.test(c.type)){try{c.select()}catch(_){}}}
+function finish(c){all(c);requestAnimationFrame(()=>all(c));setTimeout(()=>{if(document.activeElement===c)all(c)},80)}
+window.addEventListener('pointerup',e=>{let c=field(e),now=performance.now();if(c&&last===c&&now-at<700){finish(c);last=null}else{last=c;at=now}},true);
+window.addEventListener('dblclick',e=>{let c=field(e);if(c){e.preventDefault();finish(c)}},true);
 })();
 </script>
 </head><body>

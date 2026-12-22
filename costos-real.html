@@ -2299,6 +2299,64 @@ html body #ampMargenPromedioPanel#ampMargenPromedioPanel .amp-promedio-margen-de
  }
 }
 </style>
+<style id="amp-costos-mayusculas-cabecera-20261222">
+/* Regla visual de COSTOS: mayúsculas en todos los textos, tanto PC como móvil.
+   No modifica valores almacenados, correos, contraseñas ni códigos. */
+html body,
+html body :is(h1,h2,h3,h4,h5,h6,p,label,legend,strong,b,em,small,span,a,button,select,option,output,th,td,summary,caption,dt,dd,li,div) {
+ text-transform:uppercase!important;
+}
+html body :is(input,textarea)::placeholder {text-transform:uppercase!important}
+html body :is(input[type="email"],input[type="password"],input[type="url"],input[name="codigo_barras"],#codigoAsociar,#ampPendCodigo,[data-conservar-mayusculas],code,pre) {
+ text-transform:none!important;
+}
+/* Los accesos existentes se compactan en escritorio sin alterar sus eventos. */
+@media screen and (min-width:761px) and (any-pointer:fine) {
+ html body main.wrap header #ampEmpleadosCabecera:not(.hidden) {
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:100%!important;min-width:0!important;gap:6px!important;
+  box-sizing:border-box!important;align-items:stretch!important;
+ }
+ html body main.wrap header #ampEmpleadosCabecera :is(#ampAbrirEmpleadosCostos,#ampNotasAcceso,#ampReposicionAcceso,#salir) {
+  min-width:0!important;width:100%!important;margin:0!important;
+  text-align:center!important;justify-content:center!important;white-space:normal!important;
+ }
+ html body main.wrap header #ampEmpleadosCabecera #ampAbrirEmpleadosCostos {grid-area:1 / 1!important}
+ html body main.wrap header #ampEmpleadosCabecera #ampNotasAcceso {grid-area:1 / 2!important}
+ html body main.wrap header #ampEmpleadosCabecera #ampReposicionAcceso {grid-area:2 / 1!important}
+ html body main.wrap header #ampEmpleadosCabecera #salir {grid-area:2 / 2!important}
+}
+</style>
+<script id="amp-costos-cabecera-pc-20261222">
+/* Reubicar el MISMO botón de salir; conserva sesión, listeners y estado hidden.
+   Si la cabecera de empleados no existe, no crear accesos ficticios. */
+(function(){
+ const escritorio=matchMedia('screen and (min-width:761px) and (any-pointer:fine)');
+ let origen=null,boton=null;
+ function ordenar(){
+  const panel=document.getElementById('ampEmpleadosCabecera');
+  const salir=document.getElementById('salir');
+  if(!panel||!salir||!panel.querySelector('#ampAbrirEmpleadosCostos')||!panel.querySelector('#ampNotasAcceso')||!panel.querySelector('#ampReposicionAcceso'))return false;
+  if(escritorio.matches){
+   if(salir.parentElement!==panel){
+    origen=document.createComment('posición original del botón salir');
+    salir.before(origen);boton=salir;panel.append(salir);
+   }
+  }else if(origen&&boton&&origen.isConnected){
+   origen.replaceWith(boton);origen=null;boton=null;
+  }
+  return true;
+ }
+ function iniciar(){
+  if(!ordenar()){
+   const observador=new MutationObserver(()=>{if(ordenar())observador.disconnect()});
+   observador.observe(document.querySelector('header')||document.body,{childList:true,subtree:true});
+  }
+  escritorio.addEventListener?.('change',ordenar);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();
+})();
+</script>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div><a href="./comparador-precios.html" style="display:inline-block;text-decoration:none;background:#111111;color:#fdfdfd;border:1px solid #515151;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0">COMPARADOR DE PRECIOS</a> <a href="./contactos.html" style="display:inline-block;text-decoration:none;background:linear-gradient(110deg,#0c0c0c,#121212);color:#fcfcfc;border:1px solid #505050;padding:10px 12px;border-radius:9px;font-weight:800;margin:5px 9px 5px 0">CONTACTOS</a> <a id="ampNotasAcceso" class="amp-cabecera-control hidden" href="./notas.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">NOTAS</a> <a id="ampReposicionAcceso" class="amp-cabecera-control hidden" href="./reposicion.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">REPOSICIÓN</a> <span id="estadoRolAMPHX" class="pill hidden">ESTADO: ADMINISTRADOR</span> <button id="configCuentaAMPHX" type="button" class="alt hidden" aria-label="Configuración de cuenta">⚙ Configuración</button> <button id="salir" class="alt hidden">Salir</button></div></header>
 <div id="ampPendientesZona" class="hidden" aria-label="Productos pendientes de registrar">
  <button type="button" id="ampPendientesAbrir" aria-expanded="false" aria-controls="ampPendientesPanel">📷 ESCANEAR PRODUCTOS PENDIENTES</button>

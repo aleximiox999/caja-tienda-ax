@@ -6314,8 +6314,11 @@ function ampRecientesCostos(limite=30){
  return {lista,registros};
 }
 
-function dibujar(){
- dibujarAlertas();mostrarSugerencias();
+let ampBusquedaTimer=null;let ampUltimaBusqueda=null;
+function dibujar(soloBusqueda=false){
+ if(ampBusquedaTimer!==null){clearTimeout(ampBusquedaTimer);ampBusquedaTimer=null;}
+ const claveBusqueda=$('buscar').value.trim();if(soloBusqueda===true&&ampUltimaBusqueda===claveBusqueda)return;ampUltimaBusqueda=claveBusqueda;
+ if(soloBusqueda!==true)dibujarAlertas();mostrarSugerencias();
  const vistaCostos=$('ampVistaCostos').value;
  const recientes=vistaCostos==='recientes', sinCodigo=vistaCostos==='sin_codigo';
  $('tituloListadoCostos').textContent='BUSCADOR DE PRODUCTOS · FILTROS';
@@ -6328,7 +6331,7 @@ function dibujar(){
   if(sinCodigo&&String(p.codigo_barras??'').trim())return false;
   if(idsRecientes&&!idsRecientes.has(Number(p.id)))return false;
   // El abecedario no filtra productos: únicamente ayuda a navegar por el listado.
-  const nombres=proveedoresProducto(p),categoria=normalizarFlexible(p.categoria||''),marca=normalizarFlexible(p.marca||'');
+  const nombres=proveedorFiltro?proveedoresProducto(p):[],categoria=normalizarFlexible(p.categoria||''),marca=normalizarFlexible(p.marca||'');
   const okCategoria=!categoriaFiltro||(categoriaFiltro==='__SIN_DATO__'?!categoria:categoria===categoriaFiltro);
   const okMarca=!marcaFiltro||(marcaFiltro==='__SIN_DATO__'?!marca:marca===marcaFiltro);
   const okProveedor=!proveedorFiltro||(proveedorFiltro==='__SIN_PROVEEDOR__'?nombres.length===0:nombres.some(nombre=>normalizarFlexible(nombre)===proveedorFiltro));
@@ -7467,7 +7470,7 @@ $('productoForm').onsubmit=async e=>{e.preventDefault();const formulario=e.curre
 prepararIndiceAlfabeticoCostos();
 $('ampVistaCostos').addEventListener('change',()=>{letraActivaCostos='';dibujar();});
 $('filtrarProveedorCostos').addEventListener('change',dibujar);$('filtrarCategoriaCostos').addEventListener('change',dibujar);$('filtrarMarcaCostos').addEventListener('change',dibujar);
-$('buscar').addEventListener('input',e=>{const campo=e.currentTarget;const inicio=campo.selectionStart,fin=campo.selectionEnd;campo.value=campo.value.toLocaleUpperCase('es');try{campo.setSelectionRange(inicio,fin)}catch(err){}dibujar()});$('recargar').onclick=cargar;/* Administración de empleados reutilizando la misma función segura que VENTAS. */
+$('buscar').addEventListener('input',e=>{const campo=e.currentTarget;clearTimeout(ampBusquedaTimer);if(e.isComposing)return;const mayus=campo.value.toLocaleUpperCase('es');if(campo.value!==mayus){const inicio=campo.selectionStart,fin=campo.selectionEnd;campo.value=mayus;try{campo.setSelectionRange(inicio,fin)}catch(err){}}ampBusquedaTimer=setTimeout(()=>{ampBusquedaTimer=null;dibujar(true)},200)});$('buscar').addEventListener('compositionend',()=>{$('buscar').dispatchEvent(new Event('input',{bubbles:true}))});$('recargar').onclick=cargar;/* Administración de empleados reutilizando la misma función segura que VENTAS. */
 let ampEmpleadoCredencialesEnMemoria=null;
 function ampEmpleadoEstado(m,fallo=false){
  const el=$('ampEmpleadoEstadoCostos');el.textContent=m;el.style.color=fallo?'#ffb6b6':'#d5efff';

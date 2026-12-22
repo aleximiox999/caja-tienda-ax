@@ -4698,14 +4698,14 @@ html body :is(input[type="email"],input[type="password"],input[type="url"],input
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();
 })();
 </script>
-<script id="amp-seleccion-completa-pc-20261222">
+<style>input,textarea,[contenteditable=true]{user-select:text!important;-webkit-user-select:text!important}</style><script id="amp-seleccion-completa-pc-20261222">
 (function(){
- let last=null,time=0;
- function field(e){const c=e.target.closest?.('input,textarea,[contenteditable="true"]');return c&&!c.disabled&&!c.readOnly&&(c.isContentEditable||c.tagName==='TEXTAREA'||/^(text|search|tel|email|url|password|number)$/.test(c.type))?c:null;}
- function select(c){if(!c.isConnected)return;c.focus({preventScroll:true});if(c.isContentEditable){const r=document.createRange();r.selectNodeContents(c);const s=window.getSelection();s.removeAllRanges();s.addRange(r);}else{try{c.select()}catch(_){}try{c.setSelectionRange(0,c.value.length)}catch(_){}}}
- function apply(e,c){e.preventDefault();select(c);requestAnimationFrame(()=>select(c));}
- window.addEventListener('click',e=>{const c=field(e),now=performance.now();if(!c){last=null;return;}if(e.detail>=2||(last===c&&now-time<=650)){last=null;apply(e,c);}else{last=c;time=now;}},true);
- window.addEventListener('dblclick',e=>{const c=field(e);if(c)apply(e,c);},true);
+let last=null,at=0;
+function field(e){return e.target.closest?.('input,textarea,[contenteditable="true"]')}
+function all(c){if(!c||c.disabled||c.readOnly||!c.isConnected)return;if(c.isContentEditable){let r=document.createRange();r.selectNodeContents(c);let s=getSelection();s.removeAllRanges();s.addRange(r)}else if(c.tagName==='TEXTAREA'||/^(text|search|tel|email|url|password|number)$/.test(c.type)){try{c.select()}catch(_){}}}
+function finish(c){all(c);requestAnimationFrame(()=>all(c));setTimeout(()=>{if(document.activeElement===c)all(c)},80)}
+window.addEventListener('pointerup',e=>{let c=field(e),now=performance.now();if(c&&last===c&&now-at<700){finish(c);last=null}else{last=c;at=now}},true);
+window.addEventListener('dblclick',e=>{let c=field(e);if(c){e.preventDefault();finish(c)}},true);
 })();
 </script>
 <style id="amp-costos-terminacion-pc-20261222">
@@ -5498,7 +5498,7 @@ function nombreFilaHoja(p){
   const tactil=e.pointerType==='touch'||(!e.pointerType&&matchMedia('(hover:none), (pointer:coarse)').matches);
   e.preventDefault();e.stopPropagation();
   if(card&&tactil){ampAlternarVistaFotoTarjeta(p,b);return;}
-  if(!tactil&&matchMedia('(any-pointer:fine)').matches&&e.detail>0){
+  if(!tactil&&e.detail>0){
    if(e.detail>=2||clicPendiente!==null){editarNombre();return;}
    clicPendiente=setTimeout(()=>{clicPendiente=null;verFoto();},500);
    return;
@@ -5506,7 +5506,6 @@ function nombreFilaHoja(p){
   verFoto();
  };
  b.addEventListener('dblclick',e=>{
-  if(!matchMedia('(any-pointer:fine)').matches||e.pointerType==='touch')return;
   e.preventDefault();e.stopPropagation();editarNombre();
  });
  return b;
@@ -6111,7 +6110,7 @@ function configurarEditorFila(p,compra,superficie,movil,editorPiloto=null){
     cell.title='Doble clic para editar y seleccionar el valor completo';
     let ultimoClic=0;
     const activarCampo=e=>{
-     if(!matchMedia('(any-pointer:fine)').matches||e.pointerType==='touch'||guardando||input.disabled)return;
+     if(guardando||input.disabled)return;
      e.preventDefault();
      if(input.readOnly)superficie.ampDesbloquearCostos?.(clave==='compra'?['compra','unidades']:[clave]);
      input.focus({preventScroll:true});
@@ -6119,7 +6118,7 @@ function configurarEditorFila(p,compra,superficie,movil,editorPiloto=null){
     };
     cell.addEventListener('dblclick',activarCampo);
     cell.addEventListener('click',e=>{
-     if(!matchMedia('(any-pointer:fine)').matches||e.pointerType==='touch'||!input.readOnly)return;
+     if(!input.readOnly)return;
      const ahora=performance.now();
      if(e.detail>=2||(ultimoClic>0&&ahora-ultimoClic<=500)){ultimoClic=0;activarCampo(e);}
      else ultimoClic=ahora;

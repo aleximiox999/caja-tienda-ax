@@ -3,6 +3,7 @@ let pendienteSeleccionado = null;
 let pendientesDB = null;
 let lectorPend = null;
 let abriendoLectorPend = false;
+let sesionPend=0, filaRapidaPend=null, guardadoEnCurso=null, procesandoFotosPend=false, cerrandoPend=false, historialPend=false;
 let grabandoPend = false;
 let fotosNuevas = [];
 let editorPendActual = null;
@@ -14,7 +15,7 @@ const maxFotos = 4;
 
 function avisoPend(texto, error=false){
  const el=$p('ampPendAviso');
- if(el){el.textContent=texto;el.style.color=error?'#ffd5d5':'#f7f5ef';}
+ if(el){el.textContent=texto;el.dataset.error=String(error);}
 }
 function limpiarFotosNuevas(){
  for(const item of fotosNuevas) URL.revokeObjectURL(item.url);
@@ -45,7 +46,7 @@ function pintarFotosNuevas(){
   };
   botones.append(editar,descargar,borrar);card.append(img,botones);zona.append(card);
  }
- const cuenta=$p('ampPendCuentaFotos');if(cuenta)cuenta.textContent=fotosNuevas.length+' de '+maxFotos+' fotos seleccionadas';
+ const cuenta=$p('ampPendCuentaFotos');if(cuenta)cuenta.textContent=((filaRapidaPend?.fotos?.length||0)+fotosNuevas.length) ? ((filaRapidaPend?.fotos?.length||0)+fotosNuevas.length)+' de '+maxFotos+' fotos' : '';
 }
 
 /* Edición opcional de fotos: nunca modifica inventario, precios ni fotos persistentes. */
@@ -296,54 +297,110 @@ async function reducirFoto(file){
  }
 }
 async function agregarFotosArchivos(files){
- const lista=[...(files||[])];
- for(const file of lista){
-  if(fotosNuevas.length>=maxFotos){avisoPend('Máximo cuatro fotografías por producto.',true);break;}
-  let item=null;
-  try{
-   const blob=await reducirFoto(file);
-   item={originalBlob:blob,blob,url:URL.createObjectURL(blob)};
-   const confirmada=await editarFotoPend(item);
-   if(confirmada)fotosNuevas.push(item);
-   else URL.revokeObjectURL(item.url);
-  }catch(error){
-   if(item)URL.revokeObjectURL(item.url);
-   avisoPend('Fotografía no añadida: '+error.message,true);
+ if(procesandoFotosPend)return;
+ procesandoFotosPend=true;
+ try{
+  for(const file of [...(files||[])]){
+   if((filaRapidaPend?.fotos?.length||0)+fotosNuevas.length>=maxFotos){avisoPend('Máximo cuatro fotografías por producto.',true);break;}
+   try{
+    const blob=await reducirFoto(file);
+    fotosNuevas.push({originalBlob:blob,blob,url:URL.createObjectURL(blob),mode:'original'});
+   }catch(error){avisoPend('Fotografía no añadida: '+error.message,true);}
   }
- }
- pintarFotosNuevas();
+  pintarFotosNuevas();
+ }finally{procesandoFotosPend=false;}
+ if($p('ampPendCodigo').value.trim()&&$p('ampPendReferencia').value.trim())await guardarPendiente();
+}
+function controlesLectorPend(activo){
+ $p('ampPendEscanear').classList.toggle('hidden',activo);
+ if(!activo){$p('ampPendLinterna').classList.add('hidden');$p('ampPendLinterna').setAttribute('aria-pressed','false');}
 }
 async function detenerPend(){
+ ++sesionPend;
  const lector=lectorPend;lectorPend=null;
  if(lector){try{await lector.stop();}catch(_){}try{lector.clear();}catch(_){}}
  const z=$p('ampPendLector');if(z)z.replaceChildren();
+ controlesLectorPend(false);
+}
+function expandirUPCEPend(c){
+ if(!/^[01]\d{7}$/.test(c))return '';
+ const n=c[0],d=c.slice(1,7),v=c[7],u=d[5];
+ if('012'.includes(u))return n+d.slice(0,2)+u+'0000'+d.slice(2,5)+v;
+ if(u==='3')return n+d.slice(0,3)+'00000'+d.slice(3,5)+v;
+ if(u==='4')return n+d.slice(0,4)+'00000'+d[4]+v;
+ return n+d.slice(0,5)+'0000'+u+v;
+}
+function lecturaCamaraPend(c,resultado){
+ const f=String(resultado?.result?.format?.formatName||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ if(c.length<4||c.length>80||/[\r\n]/.test(c))return false;
+ if(f==='upce')return codigoEANValido(expandirUPCEPend(c));
+ if(f==='ean13')return /^\d{13}$/.test(c)&&codigoEANValido(c);
+ if(f==='ean8')return /^\d{8}$/.test(c)&&codigoEANValido(c);
+ if(f==='upca')return /^\d{12}$/.test(c)&&codigoEANValido(c);
+ if(f==='itf'&&/^\d{14}$/.test(c))return codigoEANValido(c);
+ if(f==='qrcode'||f==='data_matrix'||f==='datamatrix'||f==='aztec'||f==='pdf417')return false;
+ if(!f&&/^(?:\d{8}|\d{12,14})$/.test(c))return codigoEANValido(c)||codigoEANValido(expandirUPCEPend(c));
+ return !/^0+$/.test(c);
+}
+function confirmarLecturasPend(){
+ let ultima='',cuenta=0,anterior=0;
+ return (c,res,t=Date.now())=>{
+  if(!lecturaCamaraPend(c,res)){ultima='';cuenta=0;anterior=0;return false;}
+  if(c!==ultima||t-anterior>1500){ultima=c;cuenta=1;}
+  else cuenta++;
+  anterior=t;return cuenta>=3;
+ };
+}
+async function prepararBibliotecaPend(){
+ if(typeof window.Html5Qrcode==='function')return;
+ for(const src of ['https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js','https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js']){
+  try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s);});if(typeof window.Html5Qrcode==='function')return;}catch(e){}
+ }
+ throw new Error('No se cargó el lector; escribí el código manualmente.');
 }
 async function iniciarLectorPend(){
- if(lectorPend||abriendoLectorPend||grabandoPend)return;
- abriendoLectorPend=true;
- avisoPend('Solicitando permiso para usar la cámara del lector independiente…');
+ if(lectorPend||abriendoLectorPend||grabandoPend||cerrandoPend)return;
+ const sesion=++sesionPend;
+ abriendoLectorPend=true;controlesLectorPend(true);
+ avisoPend('Apuntá la cámara al código de barras.');
+ let lector=null;
  try{
   if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error('Abrí la página en HTTPS y autorizá la cámara.');
-  if(typeof window.Html5Qrcode!=='function')throw new Error('No se cargó el lector; escribí el código manualmente.');
-  const lector=new window.Html5Qrcode('ampPendLector',{verbose:false});lectorPend=lector;
-  let capturado=false;
+  await prepararBibliotecaPend();
+  if(sesion!==sesionPend)return;
+  const formatos=window.Html5QrcodeSupportedFormats;
+  const config={verbose:false};
+  if(formatos)config.formatsToSupport=['EAN_13','EAN_8','UPC_A','UPC_E','CODE_128','CODE_39','ITF','CODABAR'].map(x=>formatos[x]).filter(x=>x!==undefined);
+  lector=new window.Html5Qrcode('ampPendLector',config);lectorPend=lector;
+  let capturado=false;const confirmar=confirmarLecturasPend();
   await lector.start({facingMode:'environment'},{
-   fps:14,videoConstraints:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},
-   qrbox:(w,h)=>({width:Math.min(340,Math.floor(w*.85)),height:Math.min(155,Math.floor(h*.5))})
-  },codigo=>{
-   if(capturado)return;
+   fps:15,videoConstraints:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}
+  },(texto,resultado)=>{
+   if(capturado||sesion!==sesionPend)return;
+   const codigo=String(texto||'').trim();
+   if(!confirmar(codigo,resultado))return;
    capturado=true;
-   $p('ampPendCodigo').value=String(codigo).trim();
-   avisoPend('Código leído. Escribí una referencia y tomá las fotografías.');
+   $p('ampPendCodigo').value=codigo;
    void detenerPend();
+   avisoPend('Verificá el número y escribí el nombre. Enter para guardar.');
+   $p('ampPendReferencia').focus({preventScroll:true});
   },()=>{});
+  if(sesion!==sesionPend){try{await lector.stop()}catch(e){}return;}
+  let caps={};try{caps=lector.getRunningTrackCapabilities()||{};}catch(e){}
+  if(Array.isArray(caps.focusMode)&&caps.focusMode.includes('continuous')){
+   try{await lector.applyVideoConstraints({advanced:[{focusMode:'continuous'}]});}catch(e){}
+  }
+  if(sesion!==sesionPend)return;
+  if(caps.torch){
+   const b=$p('ampPendLinterna');b.classList.remove('hidden');
+   b.onclick=async()=>{if(lectorPend!==lector)return;const prender=b.getAttribute('aria-pressed')!=='true';try{await lector.applyVideoConstraints({advanced:[{torch:prender}]});b.setAttribute('aria-pressed',String(prender));}catch(e){avisoPend('La linterna no está disponible.',true);}};
+  }
  }catch(error){
-  avisoPend('No se pudo abrir el lector: '+(error?.message||error)+'. Podés escribir el código.',true);
-  await detenerPend();
- }finally{abriendoLectorPend=false;}
+  if(sesion===sesionPend){avisoPend('No se pudo abrir el lector: '+(error?.message||error)+'. Podés escribir el código.',true);await detenerPend();}
+ }finally{abriendoLectorPend=false;if(!lectorPend)controlesLectorPend(false);}
 }
 function codigoEANValido(c){
- if(!/^(?:\\d{8}|\\d{12,14})$/.test(c)||/^0+$/.test(c))return false;
+ if(!/^(?:\d{8}|\d{12,14})$/.test(c)||/^0+$/.test(c))return false;
  let suma=0;
  for(let i=c.length-2,j=0;i>=0;i--,j++)suma+=Number(c[i])*(j%2?1:3);
  return (10-suma%10)%10===Number(c.at(-1));
@@ -374,37 +431,80 @@ async function subirFotosDePendiente(fila,archivos){
  }
  return nuevas;
 }
+function tieneDatosPend(){
+ return Boolean($p('ampPendCodigo').value.trim()||$p('ampPendReferencia').value.trim()||fotosNuevas.length||filaRapidaPend);
+}
+function reiniciarRapidoPend(){
+ filaRapidaPend=null;$p('ampPendCodigo').readOnly=false;
+ $p('ampPendCodigo').value='';$p('ampPendReferencia').value='';
+ $p('ampPendEscanear').textContent='Escanear código';limpiarFotosNuevas();
+}
 async function guardarPendiente(){
- if(grabandoPend)return;
- const codigo=$p('ampPendCodigo').value.trim();
- const referencia=$p('ampPendReferencia').value.trim().toLocaleUpperCase('es');
- if(codigo.length<4||codigo.length>80||!referencia||referencia.length>180){
-  avisoPend('Ingresá un código de 4 a 80 caracteres y un nombre o referencia (máximo 180).',true);return;
- }
- grabandoPend=true;$p('ampPendGuardar').disabled=true;
- try{
-  await detenerPend();
-  await verificarCodigo(codigo);
-  const {data,error}=await pendientesDB.from(TABLA).insert({codigo_barras:codigo,nombre_referencia:referencia}).select('id,codigo_barras,nombre_referencia,fotos,estado').single();
-  if(error)throw error;
-  let fotoError='';
-  if(fotosNuevas.length){
-   const subidas=[];
-   for(const archivo of fotosNuevas){
-    try{subidas.push(...await subirFotosDePendiente(data,[archivo]));}
-    catch(err){fotoError=err.message;break;}
-   }
-   if(subidas.length){
-    const {error:actualizacion}=await pendientesDB.from(TABLA).update({fotos:subidas,actualizado_en:new Date().toISOString()}).eq('id',data.id);
-    if(actualizacion)fotoError+=' No se pudo enlazar las fotos: '+actualizacion.message;
-   }
+ if(guardadoEnCurso)return guardadoEnCurso;
+ guardadoEnCurso=(async()=>{
+  const codigo=$p('ampPendCodigo').value.trim();
+  const referencia=$p('ampPendReferencia').value.trim().toLocaleUpperCase('es');
+  if(!tieneDatosPend())return true;
+  if(codigo.length<4||codigo.length>80||!referencia||referencia.length>180){
+   avisoPend('Completá el código y el nombre para guardar.',true);return false;
   }
-  $p('ampPendCodigo').value='';$p('ampPendReferencia').value='';
-  limpiarFotosNuevas();
-  avisoPend(fotoError?'Referencia y código guardados. Atención: '+fotoError:'Producto pendiente guardado con su referencia, código y fotos.',!!fotoError);
-  await cargarPendientes();
- }catch(err){avisoPend('No se pudo guardar: '+(err?.message||err),true);}
- finally{grabandoPend=false;$p('ampPendGuardar').disabled=false;}
+  if(!filaRapidaPend&&/^(?:\d{8}|\d{12,14})$/.test(codigo)&&!codigoEANValido(codigo)&&!codigoEANValido(expandirUPCEPend(codigo))){
+   avisoPend('El dígito de control no coincide. Revisá el código antes de guardar.',true);return false;
+  }
+  grabandoPend=true;
+  const campos=['ampPendCodigo','ampPendReferencia','ampPendEscanear','ampPendTomarFoto','ampPendElegirFoto'];
+  for(const id of campos)$p(id).disabled=true;
+  try{
+   await detenerPend();
+   avisoPend('Guardando…');
+   if(!filaRapidaPend){
+    await verificarCodigo(codigo);
+    const {data,error}=await pendientesDB.from(TABLA).insert({codigo_barras:codigo,nombre_referencia:referencia}).select('id,codigo_barras,nombre_referencia,fotos,estado').single();
+    if(error||!data)throw error||new Error('No se confirmó el registro.');
+    filaRapidaPend=data;
+    $p('ampPendCodigo').readOnly=true;
+   }else if(filaRapidaPend.nombre_referencia!==referencia){
+    const {data,error}=await pendientesDB.from(TABLA).update({nombre_referencia:referencia,actualizado_en:new Date().toISOString()}).eq('id',filaRapidaPend.id).eq('estado','pendiente').select('id,codigo_barras,nombre_referencia,fotos,estado').single();
+    if(error||!data)throw error||new Error('No se confirmó el nombre.');
+    filaRapidaPend=data;
+   }
+   if(fotosNuevas.length){
+    const existentes=filaRapidaPend.fotos||[];
+    for(const archivo of fotosNuevas){
+     if(!archivo.ruta)archivo.ruta=(await subirFotosDePendiente(filaRapidaPend,[archivo]))[0];
+    }
+    const rutas=[...existentes,...fotosNuevas.map(x=>x.ruta)];
+    if(rutas.length>maxFotos)throw new Error('Máximo cuatro fotos.');
+    const {data,error}=await pendientesDB.from(TABLA).update({fotos:rutas,actualizado_en:new Date().toISOString()}).eq('id',filaRapidaPend.id).eq('estado','pendiente').select('id,codigo_barras,nombre_referencia,fotos,estado').single();
+    if(error||!data)throw error||new Error('No se confirmó la fotografía.');
+    filaRapidaPend=data;limpiarFotosNuevas();
+   }
+   $p('ampPendReferencia').value=referencia;
+   $p('ampPendEscanear').textContent='Otro código';
+   avisoPend('Pendiente guardado.');
+   await cargarPendientes();
+   return true;
+  }catch(err){avisoPend('No se pudo completar el guardado: '+(err?.message||err)+'. Los datos siguen en pantalla; volvé a intentar.',true);return false;}
+  finally{grabandoPend=false;for(const id of campos)$p(id).disabled=false;}
+ })();
+ try{return await guardadoEnCurso;}finally{guardadoEnCurso=null;}
+}
+async function cerrarRapidoPend(esRetroceso=false){
+ if(cerrandoPend)return;
+ cerrandoPend=true;
+ try{
+  if(procesandoFotosPend||editorPendActual){avisoPend('Esperá a terminar la fotografía.',true);if(esRetroceso){history.pushState({...history.state,ampPendientes:true},'');historialPend=true;}return;}
+  if(tieneDatosPend()&&!await guardarPendiente()){
+   if(esRetroceso){history.pushState({...history.state,ampPendientes:true},'');historialPend=true;}
+   return;
+  }
+  await detenerPend();reiniciarRapidoPend();
+  $p('ampPendientesPanel').classList.add('hidden');
+  $p('ampPendientesAbrir').setAttribute('aria-expanded','false');
+  document.body.style.overflow='';
+  const estaba=historialPend;historialPend=false;
+  if(estaba&&!esRetroceso&&history.state?.ampPendientes)history.back();
+ }finally{cerrandoPend=false;}
 }
 /* Acciones de fotos ya guardadas. Conservan el registro hasta confirmar cada cambio. */
 function verFotoGrandePend(src,descripcion){
@@ -559,7 +659,10 @@ async function cargarPendientes(){
   const fotos=document.createElement('div');fotos.className='amp-pend-fotos';card.append(fotos);
   void fotosFirmadas(fotos,fila);
   const crear=document.createElement('button');crear.type='button';crear.textContent='CREAR FICHA CON ESTE CÓDIGO';
-  crear.onclick=()=>{
+  crear.onclick=async()=>{
+   if(tieneDatosPend()&&!await guardarPendiente())return;
+   await cerrarRapidoPend();
+   if(!$p('ampPendientesPanel').classList.contains('hidden'))return;
    pendienteSeleccionado=fila;
    const form=$p('productoForm');if(!form){avisoPend('No está disponible el formulario de registro.',true);return;}
    form.elements.detalles.value=fila.nombre_referencia;
@@ -607,33 +710,29 @@ export function iniciarPendientesAmphx(db){
  pendientesDB=db;
  const panel=$p('ampPendientesPanel'),boton=$p('ampPendientesAbrir');
  if(!panel||!boton)return;
- boton.onclick=async()=>{
-  const abrir=panel.classList.contains('hidden');
-  panel.classList.toggle('hidden',!abrir);
-  boton.setAttribute('aria-expanded',String(abrir));
-  if(abrir)await cargarPendientes();else await detenerPend();
+ boton.onclick=()=>{
+  if(!panel.classList.contains('hidden')){void cerrarRapidoPend();return;}
+  panel.classList.remove('hidden');boton.setAttribute('aria-expanded','true');
+  document.body.style.overflow='hidden';panel.scrollTop=0;
+  if(!history.state?.ampPendientes){history.pushState({...history.state,ampPendientes:true},'');historialPend=true;}
+  void iniciarLectorPend();void cargarPendientes();
  };
- $p('ampPendEscanear').onclick=()=>void iniciarLectorPend();
- $p('ampPendDetener').onclick=()=>void detenerPend();
- $p('ampPendGuardar').onclick=()=>void guardarPendiente();
- $p('ampPendVolver').onclick=async()=>{
-  if(grabandoPend)return;
-  await detenerPend();
-  $p('ampPendCodigo').value='';
-  $p('ampPendReferencia').value='';
-  limpiarFotosNuevas();
-  $p('ampPendFotoCamara').value='';
-  $p('ampPendFotoGaleria').value='';
-  panel.classList.add('hidden');
-  boton.setAttribute('aria-expanded','false');
-  avisoPend('Se descartaron los datos sin guardar.');
-  boton.focus();
+ $p('ampPendEscanear').onclick=async()=>{
+  if(procesandoFotosPend||editorPendActual)return;
+  if(filaRapidaPend){if(!await guardarPendiente())return;reiniciarRapidoPend();}
+  await iniciarLectorPend();
  };
- $p('ampPendFotoCamara').onchange=async e=>{await agregarFotosArchivos(e.target.files);e.target.value='';};
- $p('ampPendFotoGaleria').onchange=async e=>{await agregarFotosArchivos(e.target.files);e.target.value='';};
- $p('ampPendTomarFoto').onclick=()=>$p('ampPendFotoCamara').click();
- $p('ampPendElegirFoto').onclick=()=>$p('ampPendFotoGaleria').click();
+ $p('ampPendDetener').onclick=()=>void cerrarRapidoPend();
+ $p('ampPendCodigo').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$p('ampPendReferencia').focus();}};
+ $p('ampPendReferencia').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();void guardarPendiente();}};
+ $p('ampPendFotoCamara').onchange=async e=>{const files=[...e.target.files];e.target.value='';await agregarFotosArchivos(files);};
+ $p('ampPendFotoGaleria').onchange=async e=>{const files=[...e.target.files];e.target.value='';await agregarFotosArchivos(files);};
+ $p('ampPendTomarFoto').onclick=()=>{void detenerPend();$p('ampPendFotoCamara').click();};
+ $p('ampPendElegirFoto').onclick=()=>{void detenerPend();$p('ampPendFotoGaleria').click();};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)void detenerPend();});
+ const zona=$p('ampPendientesZona');if(zona) new MutationObserver(()=>{if(zona.classList.contains('hidden')&&!panel.classList.contains('hidden')){void detenerPend();panel.classList.add('hidden');document.body.style.overflow='';historialPend=false;}}).observe(zona,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('popstate',()=>{if(!panel.classList.contains('hidden')){historialPend=false;void cerrarRapidoPend(true);}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.classList.contains('hidden')&&!editorPendActual){e.preventDefault();void cerrarRapidoPend();}});
  pintarFotosNuevas();
 }
 export async function finalizarPendienteAmphx(db,idProducto,codigoCreado){

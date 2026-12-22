@@ -4698,26 +4698,25 @@ html body :is(input[type="email"],input[type="password"],input[type="url"],input
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();
 })();
 </script>
-<script id="amp-costos-doble-clic-seleccionar-todo-20261222">
-/* PC: dos clics/toques del touchpad seleccionan todo el campo editable.
-   No reemplaza eventos de edición, validación o guardado. */
+<script id="amp-seleccion-completa-pc-20261222">
+/* Selección completa con dos clics/toques del panel táctil en campos editables.
+   Sirve también cuando el navegador informa dos clics separados. */
 (function(){
- const pc=matchMedia('(any-pointer:fine)');
- const tipos=new Set(['text','search','tel','email','url','password','number']);
- document.addEventListener('dblclick',function(e){
-  if(!pc.matches)return;
-  const campo=e.target;
-  const editable=campo instanceof HTMLTextAreaElement ||
-   (campo instanceof HTMLInputElement && tipos.has(campo.type));
-  if(!editable||campo.disabled||campo.readOnly)return;
+ const pc=matchMedia('(any-pointer:fine)'), tipos=new Set(['text','search','tel','email','url','password','number']);
+ let anterior=null,instante=0;
+ function seleccionar(e){
+  const c=e.target;
+  if(!pc.matches||e.pointerType==='touch'||!(c instanceof HTMLTextAreaElement||(c instanceof HTMLInputElement&&tipos.has(c.type)))||c.disabled||c.readOnly)return;
   e.preventDefault();
-  requestAnimationFrame(()=>{
-   if(!campo.isConnected||campo.disabled||campo.readOnly)return;
-   if(document.activeElement!==campo)campo.focus({preventScroll:true});
-   try{campo.select()}catch(_){}
-   try{campo.setSelectionRange(0,campo.value.length)}catch(_){}
-  });
+  requestAnimationFrame(()=>{if(!c.isConnected||c.disabled||c.readOnly)return;if(document.activeElement!==c)c.focus({preventScroll:true});try{c.select()}catch(_){}try{c.setSelectionRange(0,c.value.length)}catch(_){}});
+ }
+ document.addEventListener('click',e=>{
+  const c=e.target,ahora=performance.now();
+  if(!pc.matches||e.pointerType==='touch')return;
+  if(c===anterior&&(e.detail>=2||ahora-instante<=500)){anterior=null;instante=0;seleccionar(e);}
+  else{anterior=c;instante=ahora;}
  });
+ document.addEventListener('dblclick',seleccionar);
 })();
 </script>
 <style id="amp-costos-terminacion-pc-20261222">
@@ -5499,20 +5498,28 @@ function ultimaCompraHoja(p){
 function nombreFilaHoja(p){
  const b=document.createElement('button');b.type='button';b.className='nombre-con-foto';
  b.textContent=String(p.detalles||'').toLocaleUpperCase('es');
- b.title='En PC: pasar el cursor para ver la fotografía. En celular: tocar el nombre.';
+ b.title='PC: doble clic para editar el nombre; clic sencillo para fotografía. Celular: tocar para foto.';
  ampVincularHoverFoto(p,b);
+ let clicPendiente=null;
+ const cancelarClic=()=>{if(clicPendiente!==null){clearTimeout(clicPendiente);clicPendiente=null;}};
+ const editarNombre=()=>{cancelarClic();ampOcultarVistaFotoTarjeta();if(!$('editorNombreProducto').open)abrirEditarNombre(p);};
+ const verFoto=()=>{if(b.isConnected){ampOcultarVistaFotoTarjeta();abrirFotoProducto(p,'gestionar');}};
  b.onclick=e=>{
   const card=b.closest('.sheet-card');
   const tactil=e.pointerType==='touch'||(!e.pointerType&&matchMedia('(hover:none), (pointer:coarse)').matches);
   e.preventDefault();e.stopPropagation();
-  if(card&&tactil){
-   // Vista flotante original dentro de la ficha, sin cambiar la navegación.
-   ampAlternarVistaFotoTarjeta(p,b);
-  }else{
-   ampOcultarVistaFotoTarjeta();
-   abrirFotoProducto(p,'gestionar');
+  if(card&&tactil){ampAlternarVistaFotoTarjeta(p,b);return;}
+  if(!tactil&&matchMedia('(any-pointer:fine)').matches&&e.detail>0){
+   if(e.detail>=2||clicPendiente!==null){editarNombre();return;}
+   clicPendiente=setTimeout(()=>{clicPendiente=null;verFoto();},500);
+   return;
   }
+  verFoto();
  };
+ b.addEventListener('dblclick',e=>{
+  if(!matchMedia('(any-pointer:fine)').matches||e.pointerType==='touch')return;
+  e.preventDefault();e.stopPropagation();editarNombre();
+ });
  return b;
 }
 
@@ -6109,6 +6116,27 @@ function configurarEditorFila(p,compra,superficie,movil,editorPiloto=null){
    // COSTOS es de solo lectura hasta que se pulse el lapicito y se elija qué editar.
    input.readOnly=true;input.tabIndex=-1;input.setAttribute('aria-readonly','true');
    input.dataset.ampCampo=clave;inputs[clave]=input;
+   /* En PC, doble clic en el recuadro de una ficha desbloquea solo ese campo.
+      La validación y el guardado transaccional siguen siendo los existentes. */
+   if(!editorPiloto){
+    cell.title='Doble clic para editar y seleccionar el valor completo';
+    let ultimoClic=0;
+    const activarCampo=e=>{
+     if(!matchMedia('(any-pointer:fine)').matches||e.pointerType==='touch'||guardando||input.disabled)return;
+     e.preventDefault();
+     if(input.readOnly)superficie.ampDesbloquearCostos?.(clave==='compra'?['compra','unidades']:[clave]);
+     input.focus({preventScroll:true});
+     requestAnimationFrame(()=>{if(document.activeElement===input&&!input.readOnly){try{input.select()}catch(_){}try{input.setSelectionRange(0,input.value.length)}catch(_){}}});
+    };
+    cell.addEventListener('dblclick',activarCampo);
+    cell.addEventListener('click',e=>{
+     if(!matchMedia('(any-pointer:fine)').matches||e.pointerType==='touch'||!input.readOnly)return;
+     const ahora=performance.now();
+     if(e.detail>=2||(ultimoClic>0&&ahora-ultimoClic<=500)){ultimoClic=0;activarCampo(e);}
+     else ultimoClic=ahora;
+    });
+   }
+
 
    // La moneda se presenta a la derecha sin afectar valores numericos ni guardado.
    if(clave==='compra'||clave==='venta'){

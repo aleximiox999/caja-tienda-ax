@@ -816,6 +816,27 @@ main .itemcode{color:#fff!important}
 }
 </style>
 <link rel="stylesheet" href="./amp-dualidad.css?v=20261130-1">
+<script id="amp-seleccion-completa-pc-20261222">
+/* Selección completa con dos clics/toques del panel táctil en campos editables.
+   Sirve también cuando el navegador informa dos clics separados. */
+(function(){
+ const pc=matchMedia('(any-pointer:fine)'), tipos=new Set(['text','search','tel','email','url','password','number']);
+ let anterior=null,instante=0;
+ function seleccionar(e){
+  const c=e.target;
+  if(!pc.matches||e.pointerType==='touch'||!(c instanceof HTMLTextAreaElement||(c instanceof HTMLInputElement&&tipos.has(c.type)))||c.disabled||c.readOnly)return;
+  e.preventDefault();
+  requestAnimationFrame(()=>{if(!c.isConnected||c.disabled||c.readOnly)return;if(document.activeElement!==c)c.focus({preventScroll:true});try{c.select()}catch(_){}try{c.setSelectionRange(0,c.value.length)}catch(_){}});
+ }
+ document.addEventListener('click',e=>{
+  const c=e.target,ahora=performance.now();
+  if(!pc.matches||e.pointerType==='touch')return;
+  if(c===anterior&&(e.detail>=2||ahora-instante<=500)){anterior=null;instante=0;seleccionar(e);}
+  else{anterior=c;instante=ahora;}
+ });
+ document.addEventListener('dblclick',seleccionar);
+})();
+</script>
 </head><body>
 <header><div class="hrow"><div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></div><div><b>TIENDA AMPHX</b><small>CAJA · SISTEMA REAL</small></div></div><div class="headerTools"><span class="who" id="who"></span><button id="btnSalir" class="btn outline hidden">Salir</button></div></div></header>
 <main>

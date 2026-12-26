@@ -288,6 +288,17 @@ main .itemcode{color:#fff!important}
 }
 </style>
 <link rel="stylesheet" href="./amp-dualidad.css?v=20261130-1">
+<style id="amp-caja-modulos-compactos-20261225">
+/* Menú compacto: Productos y Empleados fuera de las pestañas grandes. */
+.tabs{overflow:visible!important;flex-wrap:wrap;align-items:center}
+.amp-caja-modulos{position:relative;align-self:center;flex:none;z-index:40}
+.amp-caja-modulos>summary{display:flex;align-items:center;min-height:34px;padding:7px 10px;font:750 12px/1.2 inherit;list-style:none;cursor:pointer;border:1px solid #666;border-radius:9px;background:#171717;color:#fff}
+.amp-caja-modulos>summary::-webkit-details-marker{display:none}
+.amp-caja-modulos>summary:focus-visible{outline:2px solid #ddd;outline-offset:2px}
+.amp-caja-menu{position:absolute;top:calc(100% + 6px);left:0;min-width:175px;max-width:min(90vw,260px);padding:6px;display:grid;gap:5px;border:1px solid #646464;border-radius:10px;background:#1a1a1a;box-shadow:0 6px 24px #0008}
+.amp-caja-menu .btn{width:100%;text-align:left;font-size:12px;padding:8px 10px;white-space:nowrap}
+@media(max-width:760px){.amp-caja-modulos>summary{min-height:32px;padding:6px 8px;font-size:11px}.amp-caja-menu .btn{font-size:11px}}
+</style>
 </head><body>
 <header><div class="hrow"><div class="brand"><div class="mark">A</div><div><b>TIENDA AMPHX</b><small>CAJA · SISTEMA REAL</small></div></div><div class="headerTools"><span class="who" id="who"></span><button id="btnSalir" class="btn outline hidden">Salir</button></div></div></header>
 <main>
@@ -303,9 +314,14 @@ main .itemcode{color:#fff!important}
 <div class="tabs" role="tablist">
 <button class="btn active" data-tab="venta">Vender</button>
 <button class="btn" data-tab="precio">Consultar precio</button>
-<button class="btn" data-tab="inventario">Inventario</button>
+<details id="ampCajaModulos" class="amp-caja-modulos">
+<summary>MÓDULOS</summary>
+<div class="amp-caja-menu">
+<button class="btn" data-tab="inventario" aria-label="Ver productos e inventario">PRODUCTOS</button>
+<button class="btn hidden" data-tab="empleados" id="tabEmpleados">EMPLEADOS</button>
+</div>
+</details>
 <button class="btn hidden" data-tab="entradas" id="tabEntradas">Ingresar mercadería</button>
-<button class="btn hidden" data-tab="empleados" id="tabEmpleados">Empleados</button>
 <button class="btn hidden" data-tab="reporte" id="tabReporte">Ventas</button>
 <button class="btn" data-tab="historial" id="tabHistorial" style="color:#ffffff;background:linear-gradient(145deg,#171717,#0e0e0e);border:1px solid #4b4b4b">Historial de ventas</button>
 </div>
@@ -545,7 +561,10 @@ async function boot(){
  $('who').textContent=rol.nombre+' · '+rol.rol;
  $('roleDesc').textContent=rol.rol==='administrador'?'Administrador · Ventas, inventario, personal y reportes':'Empleado · Ventas, consultas e inventario';
  show('btnSalir',true);show('tabEmpleados',rol.rol==='administrador');show('tabReporte',rol.rol==='administrador');show('tabEntradas',rol.rol==='administrador');show('tabHistorial',true);
- if(rol.rol!=='administrador'&&['entradas','empleados','reporte'].includes(tab))tab='venta';
+ const moduloSolicitado=decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  if(moduloSolicitado==='empleados'&&rol.rol==='administrador')tab='empleados';
+  else if(moduloSolicitado==='productos'||moduloSolicitado==='inventario')tab='inventario';
+  if(rol.rol!=='administrador'&&['entradas','empleados','reporte'].includes(tab))tab='venta';
  mostrarPantalla('app');selectTab(tab);await cargarCatalogo();pendingView();
  if(rol.rol==='administrador')await cargarEmpleados();
  if(colaOffline.length)void sincronizarCola();
@@ -759,6 +778,7 @@ $('btnComprobar').onclick=boot;
  let ampSolicitudCamaraTab=0;
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=async()=>{
   const destino=b.dataset.tab,solicitud=++ampSolicitudCamaraTab;
+   document.getElementById('ampCajaModulos')?.removeAttribute('open');
   const cierre=selectTab(destino);
   if(destino!=='venta'&&destino!=='precio')return;
   await cierre;

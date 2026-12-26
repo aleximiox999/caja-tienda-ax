@@ -2317,12 +2317,11 @@ html body :is(input[type="email"],input[type="password"],input[type="url"],input
   width:100%!important;min-width:0!important;gap:6px!important;
   box-sizing:border-box!important;align-items:stretch!important;
  }
- html body main.wrap header #ampEmpleadosCabecera :is(#ampAbrirEmpleadosCostos,#ampNotasAcceso,#ampReposicionAcceso,#salir) {
+ html body main.wrap header #ampEmpleadosCabecera :is(#ampAbrirEmpleadosCostos,#ampReposicionAcceso,#salir) {
   min-width:0!important;width:100%!important;margin:0!important;
   text-align:center!important;justify-content:center!important;white-space:normal!important;
  }
  html body main.wrap header #ampEmpleadosCabecera #ampAbrirEmpleadosCostos {grid-area:1 / 1!important}
- html body main.wrap header #ampEmpleadosCabecera #ampNotasAcceso {grid-area:1 / 2!important}
  html body main.wrap header #ampEmpleadosCabecera #ampReposicionAcceso {grid-area:2 / 1!important}
  html body main.wrap header #ampEmpleadosCabecera #salir {grid-area:2 / 2!important}
 }
@@ -2336,7 +2335,7 @@ html body :is(input[type="email"],input[type="password"],input[type="url"],input
  function ordenar(){
   const panel=document.getElementById('ampEmpleadosCabecera');
   const salir=document.getElementById('salir');
-  if(!panel||!salir||!panel.querySelector('#ampAbrirEmpleadosCostos')||!panel.querySelector('#ampNotasAcceso')||!panel.querySelector('#ampReposicionAcceso'))return false;
+  if(!panel||!salir||!panel.querySelector('#ampAbrirEmpleadosCostos')||!panel.querySelector('#ampReposicionAcceso'))return false;
   if(escritorio.matches){
    if(salir.parentElement!==panel){
     origen=document.createComment('posición original del botón salir');
@@ -2560,7 +2559,7 @@ html body #ampDescuentosDialog #ampDescuentosEstado{font-size:12px!important;mar
  html body #ampHistorialCostos.amp-hist-lateral .amp-hist-item-click{align-items:flex-start;flex-direction:column;}
 }
 </style>
-</head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div><a href="./comparador-precios.html" style="display:inline-block;text-decoration:none;background:#111111;color:#fdfdfd;border:1px solid #515151;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0">COMPARADOR DE PRECIOS</a> <a href="./contactos.html" style="display:inline-block;text-decoration:none;background:linear-gradient(110deg,#0c0c0c,#121212);color:#fcfcfc;border:1px solid #505050;padding:10px 12px;border-radius:9px;font-weight:800;margin:5px 9px 5px 0">CONTACTOS</a> <a id="ampNotasAcceso" class="amp-cabecera-control hidden" href="./notas.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">NOTAS</a> <a id="ampReposicionAcceso" class="amp-cabecera-control hidden" href="./reposicion.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">REPOSICIÓN</a> <details id="ampModulosCompactos" class="amp-modulos-compactos hidden">
+</head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div><a href="./comparador-precios.html" style="display:inline-block;text-decoration:none;background:#111111;color:#fdfdfd;border:1px solid #515151;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0">COMPARADOR DE PRECIOS</a> <a href="./contactos.html" style="display:inline-block;text-decoration:none;background:linear-gradient(110deg,#0c0c0c,#121212);color:#fcfcfc;border:1px solid #505050;padding:10px 12px;border-radius:9px;font-weight:800;margin:5px 9px 5px 0">CONTACTOS</a> <a id="ampReposicionAcceso" class="amp-cabecera-control hidden" href="./reposicion.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">REPOSICIÓN</a> <details id="ampModulosCompactos" class="amp-modulos-compactos hidden">
 <summary>MÓDULOS</summary>
 <div id="ampModulosLista" class="amp-modulos-lista">
 <button id="ampIrDescuentos" type="button">DESCUENTOS AMPHX</button>
@@ -2780,7 +2779,7 @@ function mostrarExitoProductoNuevo(){
  tiempoAvisoExitoProducto=setTimeout(()=>aviso.classList.add('hidden'),3600);
 }
 function estado(m,error=false){$('estado').textContent=m;$('estado').classList.toggle('error',error)}
-let recuperando=false;function mostrar(ok){$('accesoCargando').classList.add('hidden');if(!ok)$('alertasInventario').classList.add('hidden');$('login').classList.toggle('hidden',ok);$('app').classList.toggle('hidden',!ok);$('listado').classList.toggle('hidden',!ok);$('salir').classList.toggle('hidden',!ok);$('ampPendientesZona').classList.toggle('hidden',!ok);$('estadoRolAMPHX').classList.toggle('hidden',!ok);$('configCuentaAMPHX').classList.toggle('hidden',!ok);$('ampNotasAcceso').classList.toggle('hidden',!ok);$('ampReposicionAcceso').classList.toggle('hidden',!ok);$('ampModulosCompactos').classList.toggle('hidden',!ok);if(!ok){$('configCuentaDialogAMPHX').close();if($('ampDescuentosDialog').open)$('ampDescuentosDialog').close()}}
+let recuperando=false;function mostrar(ok){$('accesoCargando').classList.add('hidden');if(!ok)$('alertasInventario').classList.add('hidden');$('login').classList.toggle('hidden',ok);$('app').classList.toggle('hidden',!ok);$('listado').classList.toggle('hidden',!ok);$('salir').classList.toggle('hidden',!ok);$('ampPendientesZona').classList.toggle('hidden',!ok);$('estadoRolAMPHX').classList.toggle('hidden',!ok);$('configCuentaAMPHX').classList.toggle('hidden',!ok);$('ampReposicionAcceso').classList.toggle('hidden',!ok);$('ampModulosCompactos').classList.toggle('hidden',!ok);if(!ok){$('configCuentaDialogAMPHX').close();if($('ampDescuentosDialog').open)$('ampDescuentosDialog').close()}}
 let ampVerificandoAcceso=false;
 function ampLimiteAcceso(p,ms=8000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('La verificación de sesión está tardando demasiado')),ms)})]).finally(()=>clearTimeout(timer))}
 function ampErrorAcceso(mensaje){

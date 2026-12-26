@@ -4,7 +4,7 @@
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
-<application android:label="AMPHX 2.5.1 SUMAS" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false">
+<application android:label="AMPHX 2.5.2 SUMAS" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false">
 <activity android:name=".SumsActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
 <service android:name=".SumRowsService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS"/>
 <activity android:name=".OrganizeActivity" android:exported="false"/>

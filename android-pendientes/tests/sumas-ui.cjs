@@ -8,11 +8,11 @@ const path=require('path');
  p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
  await p.addInitScript(()=>{let bytes='[]';window.AmphxSheets={load:()=>bytes,save:s=>{bytes=s;window.__saved=s;return true},initial:()=>'',close:()=>{}}});
  await p.goto('file://'+path.resolve(__dirname,'../app/src/main/assets/sumas/index.html'));
- await p.locator('#new').click();
+ await p.locator('#new').click();await p.locator('#title').fill('ventas y depósito');assert.equal(await p.locator('#title').inputValue(),'VENTAS Y DEPÓSITO');
  const cell=(r,c)=>p.locator('td[data-r="'+r+'"][data-c="'+c+'"]');
  const entry=p.locator('#entry');
  async function put(r,c,v){await cell(r,c).click();await entry.fill(v);await p.locator('#commit').click()}
- await put(0,2,'5000');await put(0,3,'500');await cell(0,4).click();await entry.fill('=');
+ await put(0,1,'venta diaria y depósito');assert.equal(await cell(0,1).locator('.val').innerText(),'VENTA DIARIA Y DEPÓSITO');await put(0,2,'5000');await put(0,3,'500');await cell(0,4).click();await entry.fill('=');
  assert.equal(await cell(0,4).locator('.val').innerText(),'=');
  assert.equal(await cell(0,4).evaluate(el=>el.classList.contains('error')),false);
  await entry.fill('=C1-');
@@ -35,9 +35,9 @@ const path=require('path');
  assert.equal(await p.locator('#table').evaluate(el=>el.style.zoom),'0.6');
  assert.equal((await p.locator('#formula').boundingBox()).height,toolbarBefore.height);
  await p.locator('#back').click();await p.locator('.card').click();
- assert.equal(await p.locator('#zoomValue').innerText(),'60%');
+ assert.equal(await p.locator('#zoomValue').innerText(),'60%');assert.equal(await p.locator('#title').inputValue(),'VENTAS Y DEPÓSITO');assert.equal(await cell(0,1).locator('.val').innerText(),'VENTA DIARIA Y DEPÓSITO');
  assert.equal(await cell(0,4).locator('.val').innerText(),'4300');
  assert.deepEqual(errors,[]);
- console.log('SUMAS UI: igualdad, borrador, cálculo, recálculo, pellizco, zoom persistente: OK');
+ console.log('SUMAS UI: mayúsculas de títulos y detalles, igualdad, cálculo, pellizco y persistencia: OK');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

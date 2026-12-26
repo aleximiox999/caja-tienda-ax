@@ -2,9 +2,9 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
  namespace 'com.amphx.pendientes'
  compileSdk 35
- defaultConfig { applicationId 'com.amphx.pendientes.panel'; minSdk 31; targetSdk 35; versionCode 17; versionName '2.5.1'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
+ defaultConfig { applicationId 'com.amphx.pendientes.panel'; minSdk 31; targetSdk 35; versionCode 18; versionName '2.5.2'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
  // Keep the old app and any unsynced rows when the debug signing key differs.
- buildTypes { debug { applicationIdSuffix '.v251sumas' } }
+ buildTypes { debug { applicationIdSuffix '.sumas' } }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {

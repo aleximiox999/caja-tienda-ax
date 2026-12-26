@@ -4748,7 +4748,7 @@ html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos :is(h1,h2,span,st
 html body #ampEmpleadoCredClaveCostos#ampEmpleadoCredClaveCostos,
 html body #ampEmpleadoCredCodigoCostos#ampEmpleadoCredCodigoCostos {text-transform:none!important}
 </style>
-</head><body><main class="wrap"><header id="ampCabeceraCostos"><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div id="ampEmpleadosCabecera" class="amp-empleados-cabecera hidden">
+</head><body><main class="wrap"><header id="ampCabeceraCostos"><div id="ampSalidaRapida" class="hidden"><button id="ampSalirX" type="button" aria-label="Opciones de salida" aria-controls="ampSalidaMenu" aria-expanded="false" title="Opciones de salida">×</button><div id="ampSalidaMenu" class="hidden"><button id="salir" type="button">CERRAR SESIÓN</button></div></div><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1><div class="amp-estado-en-titulo"><span id="estadoRolAMPHX" class="pill hidden amp-cabecera-control">ESTADO: ADMINISTRADOR</span></div></div></div><div id="ampEmpleadosCabecera" class="amp-empleados-cabecera hidden">
 <details id="ampModulosCostos" class="amp-modulos-costos">
 <summary>MÓDULOS</summary>
 <div class="amp-modulos-contenido">
@@ -4762,18 +4762,17 @@ html body #ampEmpleadoCredCodigoCostos#ampEmpleadoCredCodigoCostos {text-transfo
 <a class="amp-cabecera-control" href="./caja-real.html" title="Abrir caja y ventas de TIENDA AMPHX">VENTAS</a>
 <a class="amp-cabecera-control amp-modulo-nuevo" href="./contactos.html">CONTACTOS</a>
 <button id="configCuentaAMPHX" type="button" class="alt hidden amp-cabecera-control amp-control-icono" aria-label="Configuración de cuenta" title="Configuración de cuenta"><span class="amp-config-icono" aria-hidden="true">⚙</span><span class="amp-config-etiqueta">CONFIGURACIÓN</span></button>
-<button id="salir" type="button" class="alt hidden amp-cabecera-control amp-control-icono" aria-label="Cerrar sesión y salir" title="Salir de COSTOS"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-2"/><path d="M3 12h12"/><path d="m11 8 4 4-4 4"/></svg><span class="amp-salir-etiqueta">SALIR</span></button>
-<button type="button" class="alt" id="ampAbrirEmpleadosCostos" title="Crear y administrar los accesos de los empleados de la tienda">EMPLEADOS</button>
+
+<button type="button" class="alt" id="ampAbrirCreadorCodigos">CÓDIGOS DE BARRA · CREADOR</button><button type="button" class="alt" id="ampAbrirEmpleadosCostos" title="Crear y administrar los accesos de los empleados de la tienda">EMPLEADOS</button>
 <button type="button" class="alt" id="ampAbrirProductosCostos" title="Abrir la ficha para registrar productos y compras">REGISTRAR PRODUCTO</button>
 <button type="button" class="alt" id="ampVolverBuscadorCostos" title="Volver al buscador y a las fichas">BUSCADOR Y FICHAS</button>
 <button type="button" class="alt" id="ampNotasAcceso" title="Abrir notas, tareas y compras" onclick="location.href='./notas.html'">NOTAS</button>
 <button type="button" class="alt" id="ampReposicionAcceso" title="Abrir lista de reposición" onclick="location.href='./reposicion.html'">REPOSICIÓN</button>
 </div>
-<div class="amp-modulos-estado"><span id="estadoRolAMPHX" class="pill hidden amp-cabecera-control">ESTADO: ADMINISTRADOR</span></div>
+
 </div>
 </details>
 </div>
-<div id="ampMargenPromedioPanel" class="amp-promedio-margen hidden" role="status" aria-live="polite" aria-atomic="true"><div class="amp-promedio-margen-texto"><span class="amp-promedio-margen-titulo">MARGEN DE GANANCIA</span><span class="amp-promedio-margen-subtitulo">PROMEDIO GENERAL</span><span id="ampMargenPromedioDetalle" class="amp-promedio-margen-detalle">Calculando todas las fichas…</span><span id="ampMargenPromedioNota" class="amp-promedio-margen-nota">SIN DEPENDER DE LOS FILTROS · ÚLTIMA COMPRA</span></div><strong id="ampMargenPromedioValor" class="amp-promedio-margen-valor">— %</strong></div>
 </header>
 <dialog id="ampLogoDialog" aria-label="Logo ampliado de TIENDA AMPHX" aria-modal="true">
  <div class="amp-logo-panel">
@@ -4842,6 +4841,7 @@ html body #ampEmpleadoCredCodigoCostos#ampEmpleadoCredCodigoCostos {text-transfo
   </div>
  </section>
 </div><div id="resultadoBusqueda" role="status" aria-live="polite" style="margin:8px 0;font-weight:600"></div></div></div><div class="listado-con-indice-costos"><nav id="indiceAlfabeticoCostos" class="indice-alfabetico-costos" aria-label="Navegar por letras del catálogo"></nav><div class="listado-contenido-costos"><div class="scroll"><table><thead><tr><th>PRODUCTOS</th><th>PRECIO DE COMPRA</th><th>UNIDADES O KILOS X PAQ. O BOLSA</th><th>COSTO UNIT. · KG</th><th>UTILIDADES</th><th>UTILIDAD TOTAL</th><th>PRECIO DE VENTA EN TIENDA</th><th>PROVEEDOR</th><th>ACCIONES</th></tr></thead><tbody id="filas"></tbody></table></div><div id="tarjetas" class="cards"></div></div></div></section>
+<div id="ampMargenPromedioPanel" class="amp-promedio-margen hidden" role="status" aria-live="polite" aria-atomic="true"><div class="amp-promedio-margen-texto"><span class="amp-promedio-margen-titulo">MARGEN DE GANANCIA</span><span class="amp-promedio-margen-subtitulo">PROMEDIO GENERAL</span><span id="ampMargenPromedioDetalle" class="amp-promedio-margen-detalle">Calculando todas las fichas…</span><span id="ampMargenPromedioNota" class="amp-promedio-margen-nota">SIN DEPENDER DE LOS FILTROS · ÚLTIMA COMPRA</span></div><strong id="ampMargenPromedioValor" class="amp-promedio-margen-valor">— %</strong></div>
 <section id="alertasInventario" class="hidden" aria-live="polite"><h2>⚠️ Alertas de inventario <span id="contadorAlertas"></span></h2><p class="muted">Productos que llegaron al stock mínimo o tienen menos existencias. Se actualiza al cargar o actualizar los datos.</p><div id="listaAlertas"></div></section>
 <dialog id="fotoProductoDialog" aria-labelledby="tituloFotoProducto">
 <button id="ampCerrarSoloFoto" type="button" aria-label="Cerrar fotografía" title="Cerrar fotografía">×</button>
@@ -5002,7 +5002,7 @@ function mostrarExitoProductoNuevo(){
  tiempoAvisoExitoProducto=setTimeout(()=>aviso.classList.add('hidden'),3600);
 }
 function estado(m,error=false){$('estado').textContent=m;$('estado').classList.toggle('error',error)}
-let recuperando=false;function mostrar(ok){$('ampEmpleadosCabecera').classList.toggle('hidden',!ok);$('ampPersonalCostos').classList.add('hidden');if(!ok)ampEmpleadoOcultarCredenciales();document.getElementById('ampPanelEtiquetas')?.classList.toggle('hidden',!ok);$('ampMargenPromedioPanel').classList.toggle('hidden',!ok);document.querySelector('.wrap>header')?.classList.toggle('amp-con-margen',ok);$('accesoCargando').classList.add('hidden');if(!ok)$('alertasInventario').classList.add('hidden');$('login').classList.toggle('hidden',ok);$('app').classList.add('hidden');$('listado').classList.toggle('hidden',!ok);$('salir').classList.toggle('hidden',!ok);$('ampPendientesZona').classList.toggle('hidden',!ok);$('estadoRolAMPHX').classList.toggle('hidden',!ok);$('configCuentaAMPHX').classList.toggle('hidden',!ok);if(!ok)$('configCuentaDialogAMPHX').close()}
+let recuperando=false;function mostrar(ok){$('ampEmpleadosCabecera').classList.toggle('hidden',!ok);$('ampPersonalCostos').classList.add('hidden');if(!ok)ampEmpleadoOcultarCredenciales();document.getElementById('ampPanelEtiquetas')?.classList.add('hidden');$('ampMargenPromedioPanel').classList.toggle('hidden',!ok);document.querySelector('.wrap>header')?.classList.toggle('amp-con-margen',ok);$('accesoCargando').classList.add('hidden');if(!ok)$('alertasInventario').classList.add('hidden');$('login').classList.toggle('hidden',ok);$('app').classList.add('hidden');$('listado').classList.toggle('hidden',!ok);$('salir').classList.toggle('hidden',!ok);$('ampSalidaRapida').classList.toggle('hidden',!ok);if(!ok){$('ampSalidaMenu').classList.add('hidden');$('ampSalirX').setAttribute('aria-expanded','false');}$('ampPendientesZona').classList.toggle('hidden',!ok);$('estadoRolAMPHX').classList.toggle('hidden',!ok);$('configCuentaAMPHX').classList.toggle('hidden',!ok);if(!ok)$('configCuentaDialogAMPHX').close()}
 let ampVerificandoAcceso=false;
 function ampLimiteAcceso(p,ms=12000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('La verificación de sesión está tardando demasiado')),ms)})]).finally(()=>clearTimeout(timer))}
 function ampErrorAcceso(mensaje){
@@ -7558,8 +7558,9 @@ async function ampEmpleadoCargarLista(){
    Empleados y registro sólo se abren cuando se seleccionan, sin perder datos. */
 function ampMostrarModuloCostos(vista){
  if($('ampEmpleadosCabecera').classList.contains('hidden'))return;
- const target=vista==='empleados'?'ampPersonalCostos':vista==='registro'?'app':'listado';
+ const target=vista==='empleados'?'ampPersonalCostos':vista==='registro'?'app':vista==='etiquetas'?'ampPanelEtiquetas':'listado';
  for(const id of ['ampPersonalCostos','app','listado'])$(id).classList.toggle('hidden',id!==target);
+ document.getElementById('ampPanelEtiquetas')?.classList.toggle('hidden',target!=='ampPanelEtiquetas');
  $('ampModulosCostos').removeAttribute('open');
  if(vista!=='empleados')ampEmpleadoOcultarCredenciales();
  const destino=target==='listado'?$('buscar'):$(target);
@@ -7570,6 +7571,7 @@ $('ampAbrirEmpleadosCostos').onclick=()=>{
  void ampEmpleadoCargarLista();
 };
 $('ampAbrirProductosCostos').onclick=()=>ampMostrarModuloCostos('registro');
+$('ampAbrirCreadorCodigos').onclick=()=>ampMostrarModuloCostos('etiquetas');
 $('ampVolverBuscadorCostos').onclick=()=>ampMostrarModuloCostos('fichas');
 document.querySelectorAll('[data-amp-volver-fichas]').forEach(b=>b.onclick=()=>ampMostrarModuloCostos('fichas'));
 $('ampEmpleadoActualizarCostos').onclick=()=>void ampEmpleadoCargarLista();
@@ -8000,4 +8002,37 @@ html body dialog#configCuentaDialogAMPHX#configCuentaDialogAMPHX button#cerrarCo
  display:block!important;visibility:visible!important;
 }
 </style>
-</body></html>
+<style id="amp-cabecera-final-20261225">
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;position:relative!important;padding:8px 10px!important;min-height:0!important;box-sizing:border-box!important;overflow:visible!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos>.amp-marca{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:0 40px!important;box-sizing:border-box!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos>.amp-marca>div{flex:1 1 auto!important;min-width:0!important;text-align:center!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos>.amp-marca h1{font-size:clamp(20px,5vw,28px)!important;line-height:1.15!important;letter-spacing:0!important;margin:0!important;padding:0!important;overflow-wrap:anywhere!important;white-space:normal!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos .amp-estado-en-titulo{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:14px!important;margin:3px 0 0!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos .amp-estado-en-titulo #estadoRolAMPHX:not(.hidden){display:inline-block!important;position:static!important;grid-area:auto!important;width:auto!important;max-width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;background-image:none!important;color:#454e58!important;-webkit-text-fill-color:#454e58!important;font:650 10px/1.2 Inter,Arial,sans-serif!important;text-align:center!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos>#ampEmpleadosCabecera:not(.hidden){display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;flex:0 0 auto!important;order:2!important;grid-area:auto!important;margin:0!important;padding:0!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampModulosCostos{width:auto!important;min-width:0!important;max-width:100%!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampModulosCostos>summary{min-width:110px!important;height:32px!important;min-height:32px!important;padding:5px 10px!important;margin:0 auto!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampSalidaRapida{display:block!important;position:absolute!important;right:8px!important;top:8px!important;z-index:700!important;width:auto!important;margin:0!important;padding:0!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampSalidaRapida.hidden{display:none!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampSalirX#ampSalirX{display:flex!important;align-items:center!important;justify-content:center!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;margin:0!important;font:700 25px/1 Arial,sans-serif!important;border:1px solid #8a98a8!important;border-radius:8px!important;background:#303c49!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampSalidaMenu{position:absolute!important;right:0!important;top:calc(100% + 5px)!important;z-index:710!important;min-width:150px!important;max-width:min(210px,90vw)!important;padding:5px!important;border:1px solid #8e9ba8!important;border-radius:8px!important;background:#263444!important;box-shadow:0 10px 20px #0007!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampSalidaMenu.hidden{display:none!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampSalidaMenu button#salir#salir:not(.hidden){display:block!important;position:static!important;grid-area:auto!important;width:100%!important;max-width:100%!important;min-height:35px!important;height:auto!important;margin:0!important;padding:8px!important;background:#f4f7fa!important;background-image:none!important;color:#152130!important;-webkit-text-fill-color:#152130!important;border:1px solid #9da9b5!important;border-radius:7px!important;box-shadow:none!important;font:750 12px/1.2 Inter,Arial,sans-serif!important;white-space:nowrap!important}
+html body main.wrap #ampPanelEtiquetas#ampPanelEtiquetas{background:#f4f6f8!important;background-image:none!important;border:1px solid #9099a6!important;box-shadow:none!important;color:#171b21!important;-webkit-text-fill-color:#171b21!important;color-scheme:light!important}
+html body main.wrap #ampPanelEtiquetas#ampPanelEtiquetas :is(strong,p,span,label,.nota-etiqueta,.amp-etiqueta-item,#ampEtiquetaCantidad){color:#171b21!important;-webkit-text-fill-color:#171b21!important;text-shadow:none!important}
+html body main.wrap #ampPanelEtiquetas#ampPanelEtiquetas :is(select,option){background:#fff!important;background-image:none!important;border-color:#929aa4!important;color:#171b21!important;-webkit-text-fill-color:#171b21!important;color-scheme:light!important}
+html body main.wrap #ampPanelEtiquetas#ampPanelEtiquetas button{background:#273a50!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #8496aa!important;box-shadow:none!important}
+@media(max-width:760px){html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos>.amp-marca{padding:0 38px!important}}
+</style><script id="amp-salida-segura-20261225">(function(){
+function init(){
+ const h=document.getElementById('ampSalidaRapida'),x=document.getElementById('ampSalirX'),m=document.getElementById('ampSalidaMenu');
+ if(!h||!x||!m)return;
+ const cerrar=()=>{m.classList.add('hidden');x.setAttribute('aria-expanded','false')};
+ x.addEventListener('click',e=>{e.stopPropagation();const open=m.classList.contains('hidden');m.classList.toggle('hidden',!open);x.setAttribute('aria-expanded',String(open))});
+ document.addEventListener('pointerdown',e=>{if(!h.contains(e.target))cerrar()},true);
+ document.addEventListener('touchmove',cerrar,{passive:true});
+ document.addEventListener('scroll',cerrar,{capture:true,passive:true});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();</script></body></html>

@@ -184,16 +184,17 @@ export function iniciarEtiquetasAmphx({db,getProductos,recargar,estado,onCodigoG
  function panel(){
   if(document.getElementById('ampPanelEtiquetas'))return;
   const css=document.createElement('style');css.textContent=
-   '#ampPanelEtiquetas{margin:12px 0 16px;padding:14px;border:1px solid #5d8ba7;border-radius:13px;background:linear-gradient(125deg,#0e2538,#193d58);color:#fff;box-shadow:0 8px 24px #0003}'+
+   '#ampPanelEtiquetas{margin:12px 0 16px;padding:14px;border:1px solid #929daa;border-radius:13px;background:#f4f6f8;color:#151b21;box-shadow:none;color-scheme:light}'+
    '#ampPanelEtiquetas .barra-etiquetas{display:flex;flex-wrap:wrap;align-items:center;gap:7px}'+
-   '#ampPanelEtiquetas .nota-etiqueta{font-size:12px;color:#dbeaf2;margin:7px 0}'+
+   '#ampPanelEtiquetas :is(strong,label,#ampEtiquetaCantidad){color:#151b21!important;-webkit-text-fill-color:#151b21!important}'+
+   '#ampPanelEtiquetas .nota-etiqueta{font-size:12px;color:#242d38;margin:7px 0}'+
    '#ampPanelEtiquetas select,#ampPanelEtiquetas button{width:auto;max-width:100%;min-height:38px;font-size:12px;font-weight:750;padding:7px 10px;border-radius:8px}'+
    '#ampPanelEtiquetas select{background:#fff;color:#18364b;border:1px solid #789aad}'+
    '#ampPanelEtiquetas button{background:linear-gradient(135deg,#146b9f,#0b3558);color:#fff;border:1px solid #8fb7cc}'+
    '#ampPanelEtiquetas button:disabled{opacity:.45}'+
    '#ampEtiquetaLista{max-height:200px;overflow-y:auto;display:grid;gap:5px;margin-top:6px}'+
    '#ampEtiquetaLista .amp-etiqueta-item{display:flex;align-items:center;gap:6px;border-bottom:1px solid #7892a466;padding:4px 0}'+
-   '#ampEtiquetaLista .amp-etiqueta-item span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}'+
+   '#ampEtiquetaLista .amp-etiqueta-item span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;color:#151b21}'+
    '#ampEtiquetaLista .amp-etiqueta-item button{min-width:31px;padding:5px 7px}'+
    '.amp-botones-etiquetas{display:flex;flex-wrap:wrap;gap:5px;width:100%;margin-top:6px}'+
    '.amp-botones-etiquetas button{flex:1 1 115px!important;width:auto!important;padding:8px 6px!important;font-size:11px!important;min-height:38px!important}'+

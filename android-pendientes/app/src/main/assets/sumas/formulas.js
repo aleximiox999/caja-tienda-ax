@@ -21,7 +21,7 @@ function num(x){if(x===''||x==null)return 0;if(typeof x==='number'&&Number.isFin
 function evaluator(cells){
  const memo=new Map(),visiting=new Set();
  function calc(k){if(memo.has(k))return memo.get(k);if(visiting.has(k))throw Error('#CIRC!');
- let raw=String(cells[k]??'');if(!raw.startsWith('='))return raw;
+ let raw=String(cells[k]??'');if(!raw.startsWith('=')||raw.trim()==='=')return raw;
  if(raw.length>3000)throw Error('#ERROR!');visiting.add(k);
  try{let value=parse(raw.slice(1),calc);if(!Number.isFinite(value))throw Error('#NUM!');memo.set(k,value);return value}finally{visiting.delete(k)}
  }

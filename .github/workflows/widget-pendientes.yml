@@ -1,4 +1,4 @@
-name: AMPHX Widget 2.5 SUMAS
+name: AMPHX Widget 2.5.1 SUMAS
 on:
   push:
     branches: [feature/widget-sumas-2.5]
@@ -21,14 +21,18 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: "platforms;android-35 build-tools;35.0.0 platform-tools"
+      - name: Test SUMAS formula editing and pinch zoom
+        run: |
+          npm install --no-save --no-package-lock playwright
+          node android-pendientes/tests/sumas-ui.cjs
       - run: gradle :app:assembleDebug
         working-directory: android-pendientes
       - name: Verify APK
         run: |
-          cp android-pendientes/app/build/outputs/apk/debug/app-debug.apk "APK WIDGET AMPHX 2.5 SUMAS.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "APK WIDGET AMPHX 2.5 SUMAS.apk"
+          cp android-pendientes/app/build/outputs/apk/debug/app-debug.apk "APK WIDGET AMPHX 2.5.1 SUMAS.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "APK WIDGET AMPHX 2.5.1 SUMAS.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: AMPHX-Widget-2.5-SUMAS
-          path: 'APK WIDGET AMPHX 2.5 SUMAS.apk'
+          name: AMPHX-Widget-2.5.1-SUMAS
+          path: 'APK WIDGET AMPHX 2.5.1 SUMAS.apk'
           if-no-files-found: error

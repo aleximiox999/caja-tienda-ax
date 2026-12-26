@@ -4668,36 +4668,7 @@ html body :is(input[type="email"],input[type="password"],input[type="url"],input
  html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampEmpleadosCabecera#ampEmpleadosCabecera #salir {grid-area:2 / 2!important}
 }
 </style>
-<script id="amp-costos-cabecera-pc-20261222">
-/* Reubicar el MISMO botón de salir; conserva sesión, listeners y estado hidden.
-   Si la cabecera de empleados no existe, no crear accesos ficticios. */
-(function(){
- const escritorio=matchMedia('screen and (min-width:761px) and (any-pointer:fine)');
- let origen=null,boton=null;
- function ordenar(){
-  const panel=document.getElementById('ampEmpleadosCabecera');
-  const salir=document.getElementById('salir');
-  if(!panel||!salir||!panel.querySelector('#ampAbrirEmpleadosCostos')||!panel.querySelector('#ampNotasAcceso')||!panel.querySelector('#ampReposicionAcceso'))return false;
-  if(escritorio.matches){
-   if(salir.parentElement!==panel){
-    origen=document.createComment('posición original del botón salir');
-    salir.before(origen);boton=salir;panel.append(salir);
-   }
-  }else if(origen&&boton&&origen.isConnected){
-   origen.replaceWith(boton);origen=null;boton=null;
-  }
-  return true;
- }
- function iniciar(){
-  if(!ordenar()){
-   const observador=new MutationObserver(()=>{if(ordenar())observador.disconnect()});
-   observador.observe(document.querySelector('header')||document.body,{childList:true,subtree:true});
-  }
-  escritorio.addEventListener?.('change',ordenar);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();
-})();
-</script>
+<script id="amp-costos-cabecera-pc-20261222">/* SALIR permanece dentro del menú MÓDULOS; se desactiva la distribución antigua. */</script>
 <style>input,textarea,[contenteditable=true]{user-select:text!important;-webkit-user-select:text!important}</style><script id="amp-seleccion-completa-pc-20261222">
 (function(){
 let last=null,at=0;
@@ -4777,23 +4748,31 @@ html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos :is(h1,h2,span,st
 html body #ampEmpleadoCredClaveCostos#ampEmpleadoCredClaveCostos,
 html body #ampEmpleadoCredCodigoCostos#ampEmpleadoCredCodigoCostos {text-transform:none!important}
 </style>
-</head><body><main class="wrap"><header id="ampCabeceraCostos"><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div class="amp-cabecera-controles" role="navigation" aria-label="Accesos de Tienda AMPHX">
- <div class="amp-fila-cabecera amp-fila-superior">
-  <a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
-  <a class="amp-cabecera-control amp-modulo-nuevo" href="./historial-ventas.html">HISTORIAL DE VENTAS</a>
- </div>
- <div class="amp-fila-cabecera amp-fila-inferior">
-  <a class="amp-cabecera-control" href="./caja-real.html" title="Abrir caja y ventas de TIENDA AMPHX">VENTAS</a>
-  <span id="estadoRolAMPHX" class="pill hidden amp-cabecera-control">ESTADO: ADMINISTRADOR</span>
-  <a class="amp-cabecera-control amp-modulo-nuevo" href="./contactos.html">CONTACTOS</a>
-  <button id="configCuentaAMPHX" type="button" class="alt hidden amp-cabecera-control amp-control-icono" aria-label="Configuración de cuenta" title="Configuración de cuenta"><span class="amp-config-icono" aria-hidden="true">⚙</span><span class="amp-config-etiqueta">CONFIGURACIÓN</span></button>
-  <button id="salir" type="button" class="alt hidden amp-cabecera-control amp-control-icono" aria-label="Cerrar sesión y salir" title="Salir de COSTOS"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-2"/><path d="M3 12h12"/><path d="m11 8 4 4-4 4"/></svg><span class="amp-salir-etiqueta">SALIR</span></button>
- </div>
+</head><body><main class="wrap"><header id="ampCabeceraCostos"><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div id="ampEmpleadosCabecera" class="amp-empleados-cabecera hidden">
+<details id="ampModulosCostos" class="amp-modulos-costos">
+<summary>MÓDULOS</summary>
+<div class="amp-modulos-contenido">
+<div class="amp-modulos-orden" role="group" aria-label="Ordenar módulos">
+<button type="button" id="ampModulosAZ" aria-pressed="true">A–Z</button>
+<button type="button" id="ampModulosFrecuentes" aria-pressed="false">FRECUENTES</button>
 </div>
-
-
-
-<div id="ampEmpleadosCabecera" class="amp-empleados-cabecera hidden"><details id="ampModulosCostos" class="amp-modulos-costos"><summary>MÓDULOS</summary><div class="amp-modulos-panel"><button type="button" class="alt" id="ampAbrirEmpleadosCostos" title="Crear y administrar los accesos de los empleados de la tienda">EMPLEADOS</button><button type="button" class="alt" id="ampAbrirProductosCostos" title="Abrir la ficha para registrar productos y compras">REGISTRAR PRODUCTO</button><button type="button" class="alt" id="ampVolverBuscadorCostos" title="Volver al buscador y a las fichas">BUSCADOR Y FICHAS</button></div></details><button type="button" class="alt" id="ampNotasAcceso" title="Abrir notas, tareas y compras" onclick="location.href='./notas.html'">NOTAS</button><button type="button" class="alt" id="ampReposicionAcceso" title="Abrir lista de reposición" onclick="location.href='./reposicion.html'">REPOSICIÓN</button></div>
+<div id="ampListaModulosCostos" class="amp-modulos-panel">
+<a class="amp-cabecera-control" href="./comparador-precios.html">COMPARADOR DE PRECIOS</a>
+<a class="amp-cabecera-control amp-modulo-nuevo" href="./historial-ventas.html">HISTORIAL DE VENTAS</a>
+<a class="amp-cabecera-control" href="./caja-real.html" title="Abrir caja y ventas de TIENDA AMPHX">VENTAS</a>
+<a class="amp-cabecera-control amp-modulo-nuevo" href="./contactos.html">CONTACTOS</a>
+<button id="configCuentaAMPHX" type="button" class="alt hidden amp-cabecera-control amp-control-icono" aria-label="Configuración de cuenta" title="Configuración de cuenta"><span class="amp-config-icono" aria-hidden="true">⚙</span><span class="amp-config-etiqueta">CONFIGURACIÓN</span></button>
+<button id="salir" type="button" class="alt hidden amp-cabecera-control amp-control-icono" aria-label="Cerrar sesión y salir" title="Salir de COSTOS"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-2"/><path d="M3 12h12"/><path d="m11 8 4 4-4 4"/></svg><span class="amp-salir-etiqueta">SALIR</span></button>
+<button type="button" class="alt" id="ampAbrirEmpleadosCostos" title="Crear y administrar los accesos de los empleados de la tienda">EMPLEADOS</button>
+<button type="button" class="alt" id="ampAbrirProductosCostos" title="Abrir la ficha para registrar productos y compras">REGISTRAR PRODUCTO</button>
+<button type="button" class="alt" id="ampVolverBuscadorCostos" title="Volver al buscador y a las fichas">BUSCADOR Y FICHAS</button>
+<button type="button" class="alt" id="ampNotasAcceso" title="Abrir notas, tareas y compras" onclick="location.href='./notas.html'">NOTAS</button>
+<button type="button" class="alt" id="ampReposicionAcceso" title="Abrir lista de reposición" onclick="location.href='./reposicion.html'">REPOSICIÓN</button>
+</div>
+<div class="amp-modulos-estado"><span id="estadoRolAMPHX" class="pill hidden amp-cabecera-control">ESTADO: ADMINISTRADOR</span></div>
+</div>
+</details>
+</div>
 <div id="ampMargenPromedioPanel" class="amp-promedio-margen hidden" role="status" aria-live="polite" aria-atomic="true"><div class="amp-promedio-margen-texto"><span class="amp-promedio-margen-titulo">MARGEN DE GANANCIA</span><span class="amp-promedio-margen-subtitulo">PROMEDIO GENERAL</span><span id="ampMargenPromedioDetalle" class="amp-promedio-margen-detalle">Calculando todas las fichas…</span><span id="ampMargenPromedioNota" class="amp-promedio-margen-nota">SIN DEPENDER DE LOS FILTROS · ÚLTIMA COMPRA</span></div><strong id="ampMargenPromedioValor" class="amp-promedio-margen-valor">— %</strong></div>
 </header>
 <dialog id="ampLogoDialog" aria-label="Logo ampliado de TIENDA AMPHX" aria-modal="true">
@@ -7828,4 +7807,168 @@ html body main.wrap section#ampPersonalCostos .amp-volver-fichas{
  }
 }
 </style>
+<style id="amp-modulos-unicos-config-legible-20261225">
+/* Una sola carpeta de navegación, con barra de orden y enlaces directos. */
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos{
+ overflow:visible!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos div#ampEmpleadosCabecera#ampEmpleadosCabecera:not(.hidden){
+ display:flex!important;grid-template-columns:none!important;grid-template-rows:none!important;
+ grid-auto-flow:row!important;width:auto!important;min-width:0!important;max-width:100%!important;
+ flex:0 0 auto!important;align-items:center!important;justify-content:flex-start!important;
+ padding:0!important;margin:0!important;gap:0!important;position:relative!important;z-index:150!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos div#ampEmpleadosCabecera#ampEmpleadosCabecera details#ampModulosCostos#ampModulosCostos{
+ width:auto!important;max-width:100%!important;min-width:0!important;display:block!important;
+ position:relative!important;margin:0!important;padding:0!important;align-self:center!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos div#ampEmpleadosCabecera#ampEmpleadosCabecera details#ampModulosCostos#ampModulosCostos>summary{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:auto!important;min-width:108px!important;max-width:100%!important;
+ height:34px!important;min-height:34px!important;min-height:34px!important;padding:7px 12px!important;
+ margin:0!important;border-radius:9px!important;border:1px solid #656a72!important;
+ background:#191e26!important;background-image:none!important;box-shadow:none!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ font-family:Inter,Arial,sans-serif!important;font-size:12px!important;font-weight:750!important;line-height:1.15!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos .amp-modulos-contenido{
+ display:block!important;position:absolute!important;top:calc(100% + 6px)!important;
+ left:0!important;right:auto!important;z-index:200!important;box-sizing:border-box!important;
+ width:min(300px,calc(100vw - 28px))!important;max-width:min(300px,calc(100vw - 28px))!important;min-width:0!important;
+ max-height:min(72vh,600px)!important;overflow:auto!important;
+ border:1px solid #777d87!important;border-radius:11px!important;
+ padding:8px!important;margin:0!important;background:#15191f!important;background-image:none!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 12px 30px #0007!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos details#ampModulosCostos:not([open]) .amp-modulos-contenido{display:none!important}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos .amp-modulos-orden{
+ display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;
+ padding:0 0 8px!important;margin:0 0 6px!important;border-bottom:1px solid #666!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos .amp-modulos-orden>button{
+ display:flex!important;align-items:center!important;justify-content:center!important;grid-area:auto!important;
+ min-width:0!important;width:100%!important;min-height:32px!important;height:32px!important;padding:5px 7px!important;
+ color:#eee!important;-webkit-text-fill-color:#eee!important;background:#30343a!important;
+ border:1px solid #777!important;border-radius:8px!important;font-size:12px!important;box-shadow:none!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos .amp-modulos-orden>button[aria-pressed="true"]{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;background:#244d78!important;border-color:#92afd0!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos div#ampListaModulosCostos#ampListaModulosCostos{
+ display:grid!important;position:static!important;grid-template-columns:minmax(0,1fr)!important;
+ min-width:0!important;max-width:100%!important;width:100%!important;
+ padding:0!important;margin:0!important;gap:5px!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+ max-height:none!important;overflow:visible!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos div#ampListaModulosCostos#ampListaModulosCostos>:is(a,button){
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;position:static!important;
+ grid-area:auto!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ min-width:0!important;min-height:35px!important;height:auto!important;flex:0 0 auto!important;
+ margin:0!important;padding:9px 10px!important;gap:6px!important;white-space:normal!important;text-align:left!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;background:#272d35!important;
+ background-image:none!important;border:1px solid #555f6b!important;border-radius:8px!important;
+ box-shadow:none!important;font-family:Inter,Arial,sans-serif!important;font-size:12px!important;font-weight:650!important;
+ line-height:1.25!important;text-decoration:none!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos div#ampListaModulosCostos#ampListaModulosCostos>.hidden{
+ display:none!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos .amp-modulos-estado{
+ padding:8px 0 0!important;margin:5px 0 0!important;border-top:1px solid #5b616a!important;
+}
+html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #estadoRolAMPHX:not(.hidden){
+ display:inline-flex!important;min-width:0!important;max-width:100%!important;
+ margin:0!important;padding:3px 5px!important;font-size:11px!important;
+ color:#e5e9ee!important;-webkit-text-fill-color:#e5e9ee!important;background:transparent!important;
+ border:0!important;box-shadow:none!important;
+}
+@media(max-width:760px){
+ html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos div#ampEmpleadosCabecera#ampEmpleadosCabecera details#ampModulosCostos#ampModulosCostos>summary{
+  height:32px!important;min-height:32px!important;padding:6px 9px!important;font-size:11px!important;
+ }
+ html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos div#ampListaModulosCostos#ampListaModulosCostos>:is(a,button){
+  min-height:32px!important;font-size:11px!important;padding:7px 9px!important;
+ }
+}
+/* CONFIGURACIÓN: contraste explícito, incluidos campos no editables y avisos. */
+html body dialog#configCuentaDialogAMPHX#configCuentaDialogAMPHX{
+ background:#141a22!important;background-image:none!important;color:#f7f8fb!important;
+ -webkit-text-fill-color:#f7f8fb!important;border:1px solid #9caabd!important;
+ box-shadow:0 14px 38px #0009!important;color-scheme:dark!important;
+}
+html body dialog#configCuentaDialogAMPHX#configCuentaDialogAMPHX :is(h2,p,label,strong,.muted,span){
+ color:#f7f8fb!important;-webkit-text-fill-color:#f7f8fb!important;
+ text-shadow:none!important;background-image:none!important;
+}
+html body dialog#configCuentaDialogAMPHX#configCuentaDialogAMPHX input#correoCuentaAMPHX{
+ width:100%!important;min-height:42px!important;box-sizing:border-box!important;padding:9px 10px!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;background:#242e3a!important;
+ background-image:none!important;border:1px solid #a6b8cb!important;box-shadow:none!important;
+ border-radius:8px!important;font-size:14px!important;font-weight:650!important;opacity:1!important;
+ color-scheme:dark!important;
+}
+html body dialog#configCuentaDialogAMPHX#configCuentaDialogAMPHX :is(button#cambiarClaveAMPHX,button#cerrarConfigAMPHX){
+ display:block!important;width:100%!important;min-height:39px!important;margin:9px 0!important;
+ padding:10px!important;border-radius:9px!important;border:1px solid #89a9cc!important;
+ background:#234f7c!important;background-image:none!important;box-shadow:none!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ font:750 12px/1.25 Inter,Arial,sans-serif!important;text-align:center!important;
+}
+html body dialog#configCuentaDialogAMPHX#configCuentaDialogAMPHX button#cerrarConfigAMPHX{
+ background:#333e4a!important;border-color:#8b9baa!important;
+}
+html body dialog#configCuentaDialogAMPHX#configCuentaDialogAMPHX p#mensajeConfigAMPHX:empty{
+ display:none!important;
+}
+html body dialog#configCuentaDialogAMPHX#configCuentaDialogAMPHX p#mensajeConfigAMPHX:not(:empty){
+ display:block!important;padding:9px!important;margin:10px 0!important;border-radius:7px!important;
+ background:#243444!important;border:1px solid #91a4b9!important;color:#fff!important;
+}
+</style>
+<script id="amp-modulos-orden-frecuentes-20261225">
+(function(){
+ function iniciar(){
+  const menu=document.getElementById('ampModulosCostos');
+  const lista=document.getElementById('ampListaModulosCostos');
+  const az=document.getElementById('ampModulosAZ');
+  const frecuentes=document.getElementById('ampModulosFrecuentes');
+  if(!menu||!lista||!az||!frecuentes)return;
+  const storageKey='amphx-costos-modulos-frecuencia-v1';
+  const sortKey='amphx-costos-modulos-orden-v1';
+  let usos={},modo='az';
+  try{const guardados=JSON.parse(localStorage.getItem(storageKey)||'{}');if(guardados&&typeof guardados==='object'&&!Array.isArray(guardados))usos=guardados;}catch(_){}
+  try{if(localStorage.getItem(sortKey)==='frecuentes')modo='frecuentes';}catch(_){}
+  const compare=new Intl.Collator('es',{sensitivity:'base',numeric:true});
+  const etiqueta=n=>(n.textContent||'').trim().replace(/\s+/g,' ');
+  const clave=n=>n.dataset.ampModulo||(n.id?'id:'+n.id:'url:'+(n.getAttribute('href')||etiqueta(n)));
+  function ordenar(){
+   const elems=Array.from(lista.children).filter(n=>n.matches('a,button'));
+   elems.sort((a,b)=>{
+    const va=Number(usos[clave(a)])||0,vb=Number(usos[clave(b)])||0;
+    if(modo==='frecuentes'&&va!==vb)return vb-va;
+    return compare.compare(etiqueta(a),etiqueta(b));
+   });
+   for(const n of elems)lista.appendChild(n);
+   az.setAttribute('aria-pressed',String(modo==='az'));
+   frecuentes.setAttribute('aria-pressed',String(modo==='frecuentes'));
+  }
+  function cambiar(nuevo){modo=nuevo;try{localStorage.setItem(sortKey,modo)}catch(_){}ordenar();}
+  az.addEventListener('click',()=>cambiar('az'));
+  frecuentes.addEventListener('click',()=>cambiar('frecuentes'));
+  lista.addEventListener('click',event=>{
+   const el=event.target.closest('a,button');
+   if(!el||!lista.contains(el))return;
+   const id=clave(el);
+   usos[id]=Math.max(0,Number(usos[id])||0)+1;
+   try{localStorage.setItem(storageKey,JSON.stringify(usos))}catch(_){}
+   menu.removeAttribute('open');
+   if(modo==='frecuentes')ordenar();
+  });
+  document.addEventListener('click',event=>{if(!menu.contains(event.target))menu.removeAttribute('open')});
+  ordenar();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();
+})();
+</script>
 </body></html>

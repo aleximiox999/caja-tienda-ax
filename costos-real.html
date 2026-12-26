@@ -4749,22 +4749,43 @@ html body #ampEmpleadoCredClaveCostos#ampEmpleadoCredClaveCostos,
 html body #ampEmpleadoCredCodigoCostos#ampEmpleadoCredCodigoCostos {text-transform:none!important}
 </style>
 <style id="amp-microfono-visible-20261226">
-html body main.wrap section#listado #buscar{padding-right:59px!important;}
-html body main.wrap section#listado .busqueda-wrap{position:relative!important;}
-html body main.wrap section#listado .busqueda-wrap #ampVozCostosBtn{
- position:absolute!important;top:0!important;right:0!important;z-index:100!important;
+/* Micrófono pequeño y siempre dentro del buscador; no crea una segunda fila. */
+html body main.wrap section#listado#listado>.actions>.busqueda-wrap{
+ position:relative!important;
+}
+html body main.wrap section#listado#listado#listado>.actions>.busqueda-wrap>input#buscar#buscar{
+ box-sizing:border-box!important;
+ padding-left:12px!important;
+ padding-right:50px!important;
+ background-position:-100px center!important;
+}
+html body main.wrap section#listado#listado#listado>.actions>.busqueda-wrap>input#buscar#buscar::placeholder{
+ font-size:clamp(11px,3.1vw,14px)!important;
+ white-space:nowrap!important;
+ text-overflow:clip!important;
+}
+html body main.wrap section#listado#listado>.actions>.busqueda-wrap>button#ampVozCostosBtn{
+ position:absolute!important;top:3px!important;right:5px!important;z-index:100!important;
  display:flex!important;align-items:center!important;justify-content:center!important;
  visibility:visible!important;opacity:1!important;
- width:48px!important;min-width:48px!important;max-width:48px!important;
- height:48px!important;min-height:44px!important;margin:0!important;padding:0!important;
- border:1px solid #98adca!important;border-radius:10px!important;
- background:#124780!important;background-image:none!important;
+ box-sizing:border-box!important;
+ width:39px!important;min-width:39px!important;max-width:39px!important;
+ height:38px!important;min-height:38px!important;max-height:38px!important;
+ margin:0!important;padding:0!important;
+ border:0!important;border-radius:8px!important;
+ background:transparent!important;background-image:none!important;
  color:#fff!important;-webkit-text-fill-color:#fff!important;
- box-shadow:none!important;
+ box-shadow:none!important;transform:none!important;
 }
-html body main.wrap section#listado .busqueda-wrap #ampVozCostosBtn svg{
- width:23px!important;height:23px!important;display:block!important;
- color:#fff!important;stroke:#fff!important;fill:none!important;
+html body main.wrap section#listado#listado>.actions>.busqueda-wrap>button#ampVozCostosBtn[aria-pressed="true"]{
+ background:#22578c!important;box-shadow:inset 0 0 0 1px #a8caff88!important;
+}
+html body main.wrap section#listado#listado>.actions>.busqueda-wrap>button#ampVozCostosBtn:focus-visible{
+ outline:2px solid #8fc6ff!important;outline-offset:1px!important;
+}
+html body main.wrap section#listado#listado>.actions>.busqueda-wrap>button#ampVozCostosBtn svg{
+ width:20px!important;height:20px!important;display:block!important;
+ color:#fff!important;stroke:#fff!important;fill:none!important;flex:none!important;
 }
 </style>
 </head><body><main class="wrap"><header id="ampCabeceraCostos"><div id="ampSalidaRapida" class="hidden"><button id="ampSalirX" type="button" aria-label="Opciones de salida" aria-controls="ampSalidaMenu" aria-expanded="false" title="Opciones de salida">×</button><div id="ampSalidaMenu" class="hidden"><button id="salir" type="button">CERRAR SESIÓN</button></div></div><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1><div class="amp-estado-en-titulo"><span id="estadoRolAMPHX" class="pill hidden amp-cabecera-control">ESTADO: ADMINISTRADOR</span></div></div></div><div id="ampEmpleadosCabecera" class="amp-empleados-cabecera hidden">
@@ -4835,7 +4856,7 @@ html body main.wrap section#listado .busqueda-wrap #ampVozCostosBtn svg{
  <p id="ampEmpleadoEstadoCostos" role="status" aria-live="polite"></p>
 </section>
 
-<section id="listado" class="hidden"><h2 id="tituloListadoCostos">BUSCADOR DE PRODUCTOS · FILTROS</h2><div class="actions"><div class="busqueda-wrap"><input id="buscar" placeholder="BUSCAR PRODUCTO, CÓDIGO O PROVEEDOR" autocomplete="off" aria-controls="sugerencias" aria-expanded="false" aria-autocomplete="list"><button type="button" id="ampVozCostosBtn" title="CONSULTAR COSTOS POR VOZ" aria-label="CONSULTAR COSTOS POR VOZ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button><div id="sugerencias" class="sugerencias hidden" style="display:none" role="listbox" aria-label="Sugerencias de productos y proveedores"></div><div class="filtro-proveedor-costos"><select id="filtrarProveedorCostos" aria-label="Filtrar productos por proveedor"><option value="">TODOS LOS PROVEEDORES</option></select></div><div class="filtro-proveedor-costos"><select id="filtrarMarcaCostos" aria-label="Filtrar por marca"><option value="">TODAS LAS MARCAS</option></select></div><div class="amp-filtro-vista-costos"><select id="ampVistaCostos" aria-label="Filtrar fichas de COSTOS"><option value="fichas">FICHAS DE PRODUCTOS</option><option value="recientes">RECIÉN INGRESADOS</option><option value="sin_codigo">PRODUCTOS SIN CÓDIGO DE BARRAS</option><option value="alfabetico">ORDEN ALFABÉTICO (A-Z)</option></select></div><div class="filtro-proveedor-costos"><select id="filtrarCategoriaCostos" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select></div><div class="amp-filtros-botones"><button type="button" id="ampPendientesAbrir" aria-expanded="false" aria-controls="ampPendientesPanel">ESCANEAR PRODUCTOS PENDIENTES</button><button class="alt" id="recargar" type="button">ACTUALIZAR</button></div><div id="ampPendientesZona" class="hidden" aria-label="Productos pendientes de registrar">
+<section id="listado" class="hidden"><h2 id="tituloListadoCostos">BUSCADOR DE PRODUCTOS · FILTROS</h2><div class="actions"><div class="busqueda-wrap"><input id="buscar" placeholder="PRODUCTOS Y CÓDIGOS" aria-label="BUSCAR PRODUCTOS Y CÓDIGOS" autocomplete="off" aria-controls="sugerencias" aria-expanded="false" aria-autocomplete="list"><button type="button" id="ampVozCostosBtn" title="CONSULTAR COSTOS POR VOZ" aria-label="CONSULTAR COSTOS POR VOZ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button><div id="sugerencias" class="sugerencias hidden" style="display:none" role="listbox" aria-label="Sugerencias de productos y proveedores"></div><div class="filtro-proveedor-costos"><select id="filtrarProveedorCostos" aria-label="Filtrar productos por proveedor"><option value="">TODOS LOS PROVEEDORES</option></select></div><div class="filtro-proveedor-costos"><select id="filtrarMarcaCostos" aria-label="Filtrar por marca"><option value="">TODAS LAS MARCAS</option></select></div><div class="amp-filtro-vista-costos"><select id="ampVistaCostos" aria-label="Filtrar fichas de COSTOS"><option value="fichas">FICHAS DE PRODUCTOS</option><option value="recientes">RECIÉN INGRESADOS</option><option value="sin_codigo">PRODUCTOS SIN CÓDIGO DE BARRAS</option><option value="alfabetico">ORDEN ALFABÉTICO (A-Z)</option></select></div><div class="filtro-proveedor-costos"><select id="filtrarCategoriaCostos" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select></div><div class="amp-filtros-botones"><button type="button" id="ampPendientesAbrir" aria-expanded="false" aria-controls="ampPendientesPanel">ESCANEAR PRODUCTOS PENDIENTES</button><button class="alt" id="recargar" type="button">ACTUALIZAR</button></div><div id="ampPendientesZona" class="hidden" aria-label="Productos pendientes de registrar">
  
  <section id="ampPendientesPanel" class="hidden" role="dialog" aria-modal="true" aria-label="Productos pendientes">
   <div class="amp-pend-contenido">

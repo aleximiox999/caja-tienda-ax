@@ -144,7 +144,8 @@ export function iniciarBuscadorVozAMPHX({obtenerProductos, buscarProductos, obte
     const transcripcion=normal(frase);
     if(pendiente){
       const numeros={primero:1,primera:1,segundo:2,segunda:2,tercero:3,tercera:3,cuarto:4,cuarta:4,quinto:5,quinta:5};
-      const n=Number(transcripcion.match(/\b(?:numero|opcion)\s*(\d{1,2})\b/)?.[1]||transcripcion.match(/^\d{1,2}$/)?.[0]||numeros[transcripcion]);
+      const opcionDicha=transcripcion.replace(/\b(?:el|la|opcion|numero|producto)\b/g,' ').trim();
+      const n=Number(transcripcion.match(/\b(?:numero|opcion)\s*(\d{1,2})\b/)?.[1]||opcionDicha.match(/^\d{1,2}$/)?.[0]||numeros[opcionDicha]);
       if(n>=1&&n<=Math.min(pendiente.listado.length,12))return responderProducto(pendiente.listado[n-1],pendiente.tipo);
     }
     const {nombre,tipo}=interpretar(frase);
@@ -185,7 +186,7 @@ export function iniciarBuscadorVozAMPHX({obtenerProductos, buscarProductos, obte
       };
       r.onend=()=>{marcar(false);if(!resultado&&!fallo&&!parado)responder('No recibí ninguna frase. Tocá el micrófono e intentá nuevamente.',false);};
       r.start();
-      marcar(true);panel.hidden=false;limpiarOpciones();texto.textContent='ESCUCHANDO… DECÍ, POR EJEMPLO: ADES, PORCENTAJE DE UTILIDAD.';repetir.hidden=true;
+      marcar(true);panel.hidden=false;texto.textContent=pendiente?'ESCUCHANDO… PODÉS DECIR PRIMERO, SEGUNDO O EL NOMBRE DEL PRODUCTO.':'ESCUCHANDO… DECÍ, POR EJEMPLO: ADES, PORCENTAJE DE UTILIDAD.';repetir.hidden=true;
     }catch(e){marcar(false);responder('No se pudo iniciar el micrófono. Abrí COSTOS en Chrome y verificá los permisos.',false);}
   });
   document.addEventListener('visibilitychange',()=>{

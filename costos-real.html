@@ -2542,6 +2542,24 @@ html body #ampDescuentosDialog #ampDescuentosRefrescar{display:block;width:100%;
 html body #ampDescuentosDialog #ampDescuentosEstado{font-size:12px!important;margin:7px 0 0!important}
 @media(max-width:480px){html body #ampDescuentosDialog{padding:12px!important}.amp-desc-row{padding:9px!important}}
 </style>
+<style id="amp-historial-lateral-pc-20261226">
+@media screen and (min-width:761px) and (any-pointer:fine){
+ html body #ampHistorialCostos.amp-hist-dialog.amp-hist-lateral{
+  position:fixed!important;inset:12px calc(75% + 10px) auto auto!important;
+  margin:0!important;transform:none!important;box-sizing:border-box!important;
+  width:min(420px,calc(25% - 24px))!important;min-width:0!important;max-width:none!important;
+  max-height:calc(100dvh - 24px)!important;padding:12px!important;overflow:auto!important;
+ }
+ html body #ampHistorialCostos.amp-hist-lateral .amp-hist-head{top:-12px;}
+ html body #ampHistorialCostos.amp-hist-lateral :is(.amp-hist-line,.amp-hist-item-click){flex-wrap:wrap;gap:4px 8px;}
+ html body #ampHistorialCostos.amp-hist-lateral .amp-hist-line>*{min-width:0;overflow-wrap:anywhere;}
+ html body #ampHistorialCostos.amp-hist-lateral :is(.amp-hist-nota,.amp-hist-producto,.amp-hist-head strong,.amp-hist-item-click span){overflow-wrap:anywhere;}
+}
+@media screen and (min-width:761px) and (max-width:1100px) and (any-pointer:fine){
+ html body #ampHistorialCostos.amp-hist-lateral .amp-hist-head{grid-template-columns:1fr;}
+ html body #ampHistorialCostos.amp-hist-lateral .amp-hist-item-click{align-items:flex-start;flex-direction:column;}
+}
+</style>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div><a href="./comparador-precios.html" style="display:inline-block;text-decoration:none;background:#111111;color:#fdfdfd;border:1px solid #515151;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0">COMPARADOR DE PRECIOS</a> <a href="./contactos.html" style="display:inline-block;text-decoration:none;background:linear-gradient(110deg,#0c0c0c,#121212);color:#fcfcfc;border:1px solid #505050;padding:10px 12px;border-radius:9px;font-weight:800;margin:5px 9px 5px 0">CONTACTOS</a> <a id="ampNotasAcceso" class="amp-cabecera-control hidden" href="./notas.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">NOTAS</a> <a id="ampReposicionAcceso" class="amp-cabecera-control hidden" href="./reposicion.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">REPOSICIÓN</a> <details id="ampModulosCompactos" class="amp-modulos-compactos hidden">
 <summary>MÓDULOS</summary>
 <div id="ampModulosLista" class="amp-modulos-lista">
@@ -3740,6 +3758,12 @@ function ampLineaHistorial(destino,titulo,valor,clase=''){
  const dato=document.createElement('strong');dato.textContent=valor;if(clase)dato.className=clase;
  fila.append(etiqueta,dato);destino.append(fila);
 }
+function ampMostrarPanelHistorial(panel){
+ const lateral=matchMedia('(min-width:761px) and (any-pointer:fine)').matches;
+ panel.classList.toggle('amp-hist-lateral',lateral);
+ panel.classList.toggle('amp-hist-touch',!lateral);
+ if(!panel.open){if(lateral)panel.show();else panel.showModal();}
+}
 function ampCerrarHistorialCostos(){
  const panel=document.getElementById('ampHistorialCostos');if(panel?.open)panel.close();
  if(ampHistorialCostosActivo?.boton?.isConnected)ampHistorialCostosActivo.boton.setAttribute('aria-expanded','false');
@@ -3792,8 +3816,7 @@ function ampAbrirHistorialCostos(p,boton,tactil){
  nota.textContent='Cada compra conserva su fecha y costo. Consultar este historial no modifica compras, existencias ni precios.';
  detalle.append(nota);
  ampHistorialCostosActivo={boton,tactil:false};boton.setAttribute('aria-expanded','true');
- panel.classList.add('amp-hist-touch');
- if(!panel.open)panel.showModal();
+ ampMostrarPanelHistorial(panel);
 }
 function ampReferenciaFactura(c){
  const obs=String(c?.observaciones||'');
@@ -3846,8 +3869,7 @@ function ampMostrarDetalleFactura(p,compra,boton){
  const nota=document.createElement('p');nota.className='amp-hist-nota';
  nota.textContent='El detalle reúne las compras vinculadas por referencia de comprobante o por el mismo registro de carga. Los datos se muestran tal como están guardados; no se recalculan ni se alteran.';
  detalle.append(nota);
- panel.classList.add('amp-hist-touch');
- if(!panel.open)panel.showModal();
+ ampMostrarPanelHistorial(panel);
 }
 function ampVincularHistorialCostos(boton,p){
  boton.tabIndex=0;boton.setAttribute('role','button');

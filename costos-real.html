@@ -2485,7 +2485,48 @@ html body main.wrap>header button {
  }
 }
 </style>
-</head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div><a href="./comparador-precios.html" style="display:inline-block;text-decoration:none;background:#111111;color:#fdfdfd;border:1px solid #515151;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0">COMPARADOR DE PRECIOS</a> <a href="./contactos.html" style="display:inline-block;text-decoration:none;background:linear-gradient(110deg,#0c0c0c,#121212);color:#fcfcfc;border:1px solid #505050;padding:10px 12px;border-radius:9px;font-weight:800;margin:5px 9px 5px 0">CONTACTOS</a> <a id="ampNotasAcceso" class="amp-cabecera-control hidden" href="./notas.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">NOTAS</a> <a id="ampReposicionAcceso" class="amp-cabecera-control hidden" href="./reposicion.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">REPOSICIÓN</a> <span id="estadoRolAMPHX" class="pill hidden">ESTADO: ADMINISTRADOR</span> <button id="configCuentaAMPHX" type="button" class="alt hidden" aria-label="Configuración de cuenta">⚙ Configuración</button> <button id="salir" class="alt hidden">Salir</button></div></header>
+<style id="amp-modulos-compactos-costos-20261225">
+/* EMPLEADOS y PRODUCTOS se abren desde un solo acceso, sin ocupar otra fila. */
+html body main.wrap>header .amp-modulos-compactos{
+ position:relative;display:inline-block;vertical-align:middle;
+ z-index:80;margin:5px 9px 5px 0;max-width:100%;
+}
+html body main.wrap>header .amp-modulos-compactos>summary{
+ display:inline-flex;align-items:center;justify-content:center;
+ list-style:none;cursor:pointer;box-sizing:border-box;
+ min-height:34px;padding:7px 9px;border:1px solid #828282;
+ border-radius:10px;font-family:inherit;font-size:12px;font-weight:750;
+ line-height:1.15;color:#fff;background:#101010;
+}
+html body main.wrap>header .amp-modulos-compactos>summary::-webkit-details-marker{display:none}
+html body main.wrap>header .amp-modulos-compactos>summary:focus-visible{outline:2px solid #d5d5d5;outline-offset:2px}
+html body main.wrap>header .amp-modulos-lista{
+ position:absolute;top:calc(100% + 6px);right:0;
+ z-index:90;display:grid;gap:5px;min-width:180px;max-width:min(90vw,245px);
+ padding:6px;border:1px solid #747b84;border-radius:10px;
+ background:#17191d;box-shadow:0 8px 22px #0009;
+}
+html body main.wrap>header .amp-modulos-lista :is(a,button){
+ display:block;width:100%;box-sizing:border-box;max-width:100%;
+ margin:0!important;padding:9px 10px!important;min-height:34px!important;
+ text-align:left;text-decoration:none!important;white-space:normal!important;
+ font-family:inherit!important;font-size:12px!important;font-weight:750!important;
+ line-height:1.15!important;border-radius:8px!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ background:#272a2f!important;border:1px solid #747b84!important;
+ box-shadow:none!important;
+}
+@media(max-width:760px){
+ html body main.wrap>header .amp-modulos-compactos>summary{min-height:32px;padding:6px 8px;font-size:11px}
+ html body main.wrap>header .amp-modulos-lista :is(a,button){font-size:11px!important;min-height:32px!important;padding:8px!important}
+}
+</style>
+</head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div><a href="./comparador-precios.html" style="display:inline-block;text-decoration:none;background:#111111;color:#fdfdfd;border:1px solid #515151;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0">COMPARADOR DE PRECIOS</a> <a href="./contactos.html" style="display:inline-block;text-decoration:none;background:linear-gradient(110deg,#0c0c0c,#121212);color:#fcfcfc;border:1px solid #505050;padding:10px 12px;border-radius:9px;font-weight:800;margin:5px 9px 5px 0">CONTACTOS</a> <a id="ampNotasAcceso" class="amp-cabecera-control hidden" href="./notas.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">NOTAS</a> <a id="ampReposicionAcceso" class="amp-cabecera-control hidden" href="./reposicion.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">REPOSICIÓN</a> <details id="ampModulosCompactos" class="amp-modulos-compactos hidden">
+<summary>MÓDULOS</summary>
+<div id="ampModulosLista" class="amp-modulos-lista">
+<a id="ampIrProductos" href="#listado">PRODUCTOS</a>
+<a id="ampIrEmpleados" href="./caja-real.html#empleados">EMPLEADOS</a>
+</div></details> <span id="estadoRolAMPHX" class="pill hidden">ESTADO: ADMINISTRADOR</span> <button id="configCuentaAMPHX" type="button" class="alt hidden" aria-label="Configuración de cuenta">⚙ Configuración</button> <button id="salir" class="alt hidden">Salir</button></div></header>
 <div id="ampPendientesZona" class="hidden" aria-label="Productos pendientes de registrar">
  <button type="button" id="ampPendientesAbrir" aria-expanded="false" aria-controls="ampPendientesPanel">📷 ESCANEAR PRODUCTOS PENDIENTES</button>
  <section id="ampPendientesPanel" class="hidden" role="dialog" aria-modal="true" aria-label="Productos pendientes">
@@ -2692,7 +2733,7 @@ function mostrarExitoProductoNuevo(){
  tiempoAvisoExitoProducto=setTimeout(()=>aviso.classList.add('hidden'),3600);
 }
 function estado(m,error=false){$('estado').textContent=m;$('estado').classList.toggle('error',error)}
-let recuperando=false;function mostrar(ok){$('accesoCargando').classList.add('hidden');if(!ok)$('alertasInventario').classList.add('hidden');$('login').classList.toggle('hidden',ok);$('app').classList.toggle('hidden',!ok);$('listado').classList.toggle('hidden',!ok);$('salir').classList.toggle('hidden',!ok);$('ampPendientesZona').classList.toggle('hidden',!ok);$('estadoRolAMPHX').classList.toggle('hidden',!ok);$('configCuentaAMPHX').classList.toggle('hidden',!ok);$('ampNotasAcceso').classList.toggle('hidden',!ok);$('ampReposicionAcceso').classList.toggle('hidden',!ok);if(!ok)$('configCuentaDialogAMPHX').close()}
+let recuperando=false;function mostrar(ok){$('accesoCargando').classList.add('hidden');if(!ok)$('alertasInventario').classList.add('hidden');$('login').classList.toggle('hidden',ok);$('app').classList.toggle('hidden',!ok);$('listado').classList.toggle('hidden',!ok);$('salir').classList.toggle('hidden',!ok);$('ampPendientesZona').classList.toggle('hidden',!ok);$('estadoRolAMPHX').classList.toggle('hidden',!ok);$('configCuentaAMPHX').classList.toggle('hidden',!ok);$('ampNotasAcceso').classList.toggle('hidden',!ok);$('ampReposicionAcceso').classList.toggle('hidden',!ok);$('ampModulosCompactos').classList.toggle('hidden',!ok);if(!ok)$('configCuentaDialogAMPHX').close()}
 let ampVerificandoAcceso=false;
 function ampLimiteAcceso(p,ms=8000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('La verificación de sesión está tardando demasiado')),ms)})]).finally(()=>clearTimeout(timer))}
 function ampErrorAcceso(mensaje){
@@ -5282,4 +5323,35 @@ html body main.wrap.wrap section#app#app#app#app form#productoForm :is(.field,.b
 html body main.wrap.wrap section#app#app#app#app form#productoForm :is(input,select,textarea):focus-visible {outline:2px solid #a0a4aa!important;outline-offset:1px!important;}
 html body main.wrap.wrap section#app#app#app#app form#productoForm button:is(#abrirEscaner,#guardar) {background:#124780!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#124780!important;box-shadow:none!important;text-shadow:none!important;font-weight:700!important;}
 </style>
-</body></html>
+<script id="amp-costos-reubicar-accesos-20261225">
+/* Conserva nodos originales y manejadores si EMPLEADOS o PRODUCTOS
+   son inyectados por otro módulo. Sin acceso ficticio ni permisos nuevos. */
+(function(){
+ function reubicar(){
+  const cabecera=document.querySelector('main.wrap>header');
+  const lista=document.getElementById('ampModulosLista');
+  if(!cabecera||!lista)return;
+  const originales=[...cabecera.querySelectorAll('a,button')].filter(el=>
+   !lista.contains(el)&&/^(EMPLEADOS|PRODUCTOS)$/i.test((el.textContent||'').trim())
+  );
+  for(const nodo of originales)lista.insertBefore(nodo,lista.firstChild);
+  const empleado=[...lista.children].some(el=>el.id!=='ampIrEmpleados'&&/EMPLEADOS/i.test(el.textContent||''));
+  const productos=[...lista.children].some(el=>el.id!=='ampIrProductos'&&/PRODUCTOS/i.test(el.textContent||''));
+  document.getElementById('ampIrEmpleados').classList.toggle('hidden',empleado);
+  document.getElementById('ampIrProductos').classList.toggle('hidden',productos);
+ }
+ function iniciar(){
+  const cabecera=document.querySelector('main.wrap>header');
+  if(!cabecera)return;
+  reubicar();
+  new MutationObserver(reubicar).observe(cabecera,{childList:true,subtree:true});
+  document.addEventListener('click',e=>{
+   const menu=document.getElementById('ampModulosCompactos');
+   if(menu&&!menu.contains(e.target))menu.removeAttribute('open');
+   else if(e.target.closest?.('#ampModulosLista'))menu?.removeAttribute('open');
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});
+ else iniciar();
+})();
+</script></body></html>

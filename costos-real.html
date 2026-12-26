@@ -2462,6 +2462,29 @@ html body :is(input[type="email"],input[type="password"],input[type="url"],input
  }
 }
 </style>
+<style id="amp-cabecera-uniforme-20261225">
+/* Cabecera compacta y uniforme: mismo tamaño de texto, altura y espacio interior
+   para accesos existentes. No cambia sus destinos ni sus eventos. */
+html body main.wrap>header a[href],
+html body main.wrap>header button {
+ font-size:12px!important;
+ font-weight:750!important;
+ line-height:1.15!important;
+ min-height:34px!important;
+ padding:7px 9px!important;
+ border-radius:10px!important;
+ box-sizing:border-box!important;
+ vertical-align:middle!important;
+}
+@media(max-width:760px) {
+ html body main.wrap>header a[href],
+ html body main.wrap>header button {
+  font-size:11px!important;
+  min-height:32px!important;
+  padding:6px 8px!important;
+ }
+}
+</style>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div><a href="./comparador-precios.html" style="display:inline-block;text-decoration:none;background:#111111;color:#fdfdfd;border:1px solid #515151;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0">COMPARADOR DE PRECIOS</a> <a href="./contactos.html" style="display:inline-block;text-decoration:none;background:linear-gradient(110deg,#0c0c0c,#121212);color:#fcfcfc;border:1px solid #505050;padding:10px 12px;border-radius:9px;font-weight:800;margin:5px 9px 5px 0">CONTACTOS</a> <a id="ampNotasAcceso" class="amp-cabecera-control hidden" href="./notas.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">NOTAS</a> <a id="ampReposicionAcceso" class="amp-cabecera-control hidden" href="./reposicion.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">REPOSICIÓN</a> <span id="estadoRolAMPHX" class="pill hidden">ESTADO: ADMINISTRADOR</span> <button id="configCuentaAMPHX" type="button" class="alt hidden" aria-label="Configuración de cuenta">⚙ Configuración</button> <button id="salir" class="alt hidden">Salir</button></div></header>
 <div id="ampPendientesZona" class="hidden" aria-label="Productos pendientes de registrar">
  <button type="button" id="ampPendientesAbrir" aria-expanded="false" aria-controls="ampPendientesPanel">📷 ESCANEAR PRODUCTOS PENDIENTES</button>

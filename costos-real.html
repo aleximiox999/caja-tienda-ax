@@ -2521,9 +2521,31 @@ html body main.wrap>header .amp-modulos-lista :is(a,button){
  html body main.wrap>header .amp-modulos-lista :is(a,button){font-size:11px!important;min-height:32px!important;padding:8px!important}
 }
 </style>
+<style id="amp-descuentos-amphx-20261226">
+html body #ampDescuentosDialog{box-sizing:border-box;width:min(94vw,680px);max-width:94vw;max-height:90dvh;padding:18px!important;border:1px solid #747b84!important;border-radius:14px!important;background:#17191d!important;color:#f5f7fb!important;overflow:auto;color-scheme:dark;box-shadow:0 12px 36px #0008}
+html body #ampDescuentosDialog::backdrop{background:#000a}
+html body #ampDescuentosDialog *{box-sizing:border-box}
+html body #ampDescuentosDialog :is(h2,p,span,strong,small){color:#f5f7fb!important;-webkit-text-fill-color:#f5f7fb!important;text-shadow:none!important}
+html body #ampDescuentosDialog .amp-desc-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+html body #ampDescuentosDialog h2{font-size:clamp(16px,4vw,21px)!important;line-height:1.2;margin:0!important}
+html body #ampDescuentosDialog .amp-desc-cerrar{min-width:36px!important;min-height:36px!important;width:36px!important;padding:0!important;font-size:24px!important;background:transparent!important;color:#74aaff!important;-webkit-text-fill-color:#74aaff!important;border:0!important;box-shadow:none!important}
+html body #ampDescuentosDialog .amp-desc-total{display:grid;gap:4px;padding:16px 12px;border:1px solid #69747e;border-radius:10px;background:#0f1114;text-align:center;margin:0 0 12px}
+html body #ampDescuentosDialog #ampDescuentosTotal{font-size:clamp(27px,7vw,36px)!important;color:#fff!important;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+html body #ampDescuentosDialog .amp-desc-meta{font-size:12px;font-weight:700;letter-spacing:.02em}
+html body #ampDescuentosDialog .amp-desc-list{display:grid;gap:8px;margin:10px 0 0}
+html body #ampDescuentosDialog .amp-desc-row{border:1px solid #666d76;border-radius:9px;padding:10px;background:#21252a;display:grid;gap:5px;overflow-wrap:anywhere}
+html body #ampDescuentosDialog .amp-desc-rowhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;line-height:1.25}
+html body #ampDescuentosDialog .amp-desc-rowhead strong{font-size:16px!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body #ampDescuentosDialog .amp-desc-prov{font-size:13px!important;font-weight:750}
+html body #ampDescuentosDialog .amp-desc-detalle{font-size:12px!important;line-height:1.4;margin:0!important}
+html body #ampDescuentosDialog #ampDescuentosRefrescar{display:block;width:100%;padding:9px 12px!important;border:1px solid #8a96a3!important;background:#303741!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-radius:8px!important;box-shadow:none!important;font-weight:700}
+html body #ampDescuentosDialog #ampDescuentosEstado{font-size:12px!important;margin:7px 0 0!important}
+@media(max-width:480px){html body #ampDescuentosDialog{padding:12px!important}.amp-desc-row{padding:9px!important}}
+</style>
 </head><body><main class="wrap"><header><div class="amp-marca"><span class="amp-marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1></div></div><div><a href="./comparador-precios.html" style="display:inline-block;text-decoration:none;background:#111111;color:#fdfdfd;border:1px solid #515151;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0">COMPARADOR DE PRECIOS</a> <a href="./contactos.html" style="display:inline-block;text-decoration:none;background:linear-gradient(110deg,#0c0c0c,#121212);color:#fcfcfc;border:1px solid #505050;padding:10px 12px;border-radius:9px;font-weight:800;margin:5px 9px 5px 0">CONTACTOS</a> <a id="ampNotasAcceso" class="amp-cabecera-control hidden" href="./notas.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">NOTAS</a> <a id="ampReposicionAcceso" class="amp-cabecera-control hidden" href="./reposicion.html" style="display:inline-block;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:750;margin:5px 9px 5px 0;background:#fff;color:#111;border:1px solid #C5B291">REPOSICIÓN</a> <details id="ampModulosCompactos" class="amp-modulos-compactos hidden">
 <summary>MÓDULOS</summary>
 <div id="ampModulosLista" class="amp-modulos-lista">
+<button id="ampIrDescuentos" type="button">DESCUENTOS AMPHX</button>
 <a id="ampIrProductos" href="#listado">PRODUCTOS</a>
 <a id="ampIrEmpleados" href="./caja-real.html#empleados">EMPLEADOS</a>
 </div></details> <span id="estadoRolAMPHX" class="pill hidden">ESTADO: ADMINISTRADOR</span> <button id="configCuentaAMPHX" type="button" class="alt hidden" aria-label="Configuración de cuenta">⚙ Configuración</button> <button id="salir" class="alt hidden">Salir</button></div></header>
@@ -2553,6 +2575,13 @@ html body main.wrap>header .amp-modulos-lista :is(a,button){
  </section>
 </div>
 
+<dialog id="ampDescuentosDialog" aria-labelledby="ampDescuentosTitulo">
+ <div class="amp-desc-cab"><h2 id="ampDescuentosTitulo">DESCUENTOS AMPHX</h2><button class="amp-desc-cerrar" type="button" id="ampDescuentosCerrar" aria-label="Cerrar descuentos">×</button></div>
+ <div class="amp-desc-total"><span class="amp-desc-meta">TOTAL AHORRADO</span><strong id="ampDescuentosTotal">—</strong><small id="ampDescuentosCantidad"></small></div>
+ <button id="ampDescuentosRefrescar" type="button">ACTUALIZAR</button>
+ <p id="ampDescuentosEstado" role="status" aria-live="polite"></p>
+ <div class="amp-desc-list" id="ampDescuentosLista"></div>
+</dialog>
 <dialog id="configCuentaDialogAMPHX" aria-labelledby="ampConfigTitulo" style="border:1px solid #5a5a5a;border-radius:14px;padding:22px;width:min(92vw,440px);max-width:92vw"><h2 id="ampConfigTitulo">⚙ CONFIGURACIÓN DE ACCESO</h2><p><strong>ESTADO:</strong> ADMINISTRADOR</p><label for="correoCuentaAMPHX">CORREO DE INGRESO</label><input id="correoCuentaAMPHX" type="text" readonly autocomplete="off" aria-readonly="true"><p class="muted">Por seguridad, tu contraseña actual no se muestra. <strong>Solo si querés cambiarla</strong>, podés solicitar un enlace por correo.</p><button id="cambiarClaveAMPHX" type="button">ENVIAR CORREO PARA CAMBIAR CONTRASEÑA</button><p id="mensajeConfigAMPHX" class="muted" role="status"></p><button id="cerrarConfigAMPHX" type="button" class="alt">CERRAR</button></dialog>
 <section id="accesoCargando" aria-live="polite"><p class="muted">ABRIENDO COSTOS…</p><button id="reintentarAcceso" type="button" class="alt hidden">REINTENTAR ACCESO</button></section><section id="login" class="hidden"><h2>Acceso de administrador</h2><p class="muted">Inicia sesión con tu cuenta de TIENDA AMPHX. Esta no es la contraseña de GitHub.</p><form id="loginForm" method="post" onsubmit="event.preventDefault()"><div class="field"><label>Correo electrónico</label><input name="email" type="email" autocomplete="username" required></div><div class="field"><label>Contraseña</label><input name="password" type="password" autocomplete="current-password" required minlength="6"></div><button>Ingresar</button></form><div class="actions"><button id="registro" class="alt">Crear mi cuenta</button><button id="recuperar" type="button" class="alt">Olvidé mi contraseña</button></div><p class="muted">Después del registro, tu cuenta debe ser autorizada como administrador para acceder a COSTOS.</p></section>
 <section id="restablecer" class="hidden" style="max-width:460px;margin:30px auto"><h2>Crear nueva contraseña</h2><p class="muted">Escribe tu nueva contraseña para TIENDA AMPHX.</p><form id="resetForm" method="post" onsubmit="event.preventDefault()"><div class="field"><label>Nueva contraseña</label><input type="password" name="nueva" minlength="8" required autocomplete="new-password"></div><div class="actions"><button type="submit">Guardar nueva contraseña</button></div></form></section><!-- Registro y alertas al inicio, antes de las fichas de productos -->
@@ -2733,7 +2762,7 @@ function mostrarExitoProductoNuevo(){
  tiempoAvisoExitoProducto=setTimeout(()=>aviso.classList.add('hidden'),3600);
 }
 function estado(m,error=false){$('estado').textContent=m;$('estado').classList.toggle('error',error)}
-let recuperando=false;function mostrar(ok){$('accesoCargando').classList.add('hidden');if(!ok)$('alertasInventario').classList.add('hidden');$('login').classList.toggle('hidden',ok);$('app').classList.toggle('hidden',!ok);$('listado').classList.toggle('hidden',!ok);$('salir').classList.toggle('hidden',!ok);$('ampPendientesZona').classList.toggle('hidden',!ok);$('estadoRolAMPHX').classList.toggle('hidden',!ok);$('configCuentaAMPHX').classList.toggle('hidden',!ok);$('ampNotasAcceso').classList.toggle('hidden',!ok);$('ampReposicionAcceso').classList.toggle('hidden',!ok);$('ampModulosCompactos').classList.toggle('hidden',!ok);if(!ok)$('configCuentaDialogAMPHX').close()}
+let recuperando=false;function mostrar(ok){$('accesoCargando').classList.add('hidden');if(!ok)$('alertasInventario').classList.add('hidden');$('login').classList.toggle('hidden',ok);$('app').classList.toggle('hidden',!ok);$('listado').classList.toggle('hidden',!ok);$('salir').classList.toggle('hidden',!ok);$('ampPendientesZona').classList.toggle('hidden',!ok);$('estadoRolAMPHX').classList.toggle('hidden',!ok);$('configCuentaAMPHX').classList.toggle('hidden',!ok);$('ampNotasAcceso').classList.toggle('hidden',!ok);$('ampReposicionAcceso').classList.toggle('hidden',!ok);$('ampModulosCompactos').classList.toggle('hidden',!ok);if(!ok){$('configCuentaDialogAMPHX').close();if($('ampDescuentosDialog').open)$('ampDescuentosDialog').close()}}
 let ampVerificandoAcceso=false;
 function ampLimiteAcceso(p,ms=8000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('La verificación de sesión está tardando demasiado')),ms)})]).finally(()=>clearTimeout(timer))}
 function ampErrorAcceso(mensaje){
@@ -2791,6 +2820,67 @@ async function revisar(){
 $('reintentarAcceso').onclick=()=>void revisar();
 $('configCuentaAMPHX').onclick=async()=>{const {data,error}=await db.auth.getUser();if(error||!data?.user){estado('No se pudo verificar la cuenta. Volvé a iniciar sesión.',true);return}const permiso=await db.rpc('soy_administrador');if(permiso.error||permiso.data!==true){estado('No se confirmó el permiso de administrador.',true);return}$('correoCuentaAMPHX').value=data.user.email||'';$('mensajeConfigAMPHX').textContent='';$('configCuentaDialogAMPHX').showModal()};
 $('cerrarConfigAMPHX').onclick=()=>$('configCuentaDialogAMPHX').close();
+/* DESCUENTOS AMPHX · consulta de administrador, solo lectura. */
+const ampDescDialog=$('ampDescuentosDialog');
+let ampDescSolicitud=0;
+const ampDescBs=n=>'Bs '+Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
+function ampDescElemento(tag,clase,texto){
+ const el=document.createElement(tag);if(clase)el.className=clase;el.textContent=texto;return el;
+}
+function ampDescLimpiar(){
+ ampDescSolicitud++;
+ $('ampDescuentosTotal').textContent='—';
+ $('ampDescuentosCantidad').textContent='';
+ $('ampDescuentosEstado').textContent='';
+ $('ampDescuentosLista').replaceChildren();
+ $('ampDescuentosRefrescar').disabled=false;
+}
+async function ampCargarDescuentos(){
+ const pedido=++ampDescSolicitud,estadoDesc=$('ampDescuentosEstado'),lista=$('ampDescuentosLista'),boton=$('ampDescuentosRefrescar');
+ boton.disabled=true;estadoDesc.textContent='CARGANDO DESCUENTOS…';
+ lista.replaceChildren();$('ampDescuentosTotal').textContent='—';$('ampDescuentosCantidad').textContent='';
+ try{
+  const permiso=await db.rpc('soy_administrador');
+  if(permiso.error||permiso.data!==true)throw new Error('NO SE CONFIRMÓ EL PERMISO DE ADMINISTRADOR.');
+  if(pedido!==ampDescSolicitud||!ampDescDialog.open)return;
+  const filas=[];const tam=500;
+  for(let desde=0;;desde+=tam){
+   const r=await leerAMPHX(()=>db.from('descuentos_proveedores').select('id,fecha,proveedor,numero_comprobante,descuento,observaciones').order('fecha',{ascending:false}).order('id',{ascending:false}).range(desde,desde+tam-1));
+   if(r.error)throw r.error;
+   if(pedido!==ampDescSolicitud||!ampDescDialog.open)return;
+   filas.push(...r.data);
+   if(r.data.length<tam)break;
+  }
+  const total=filas.reduce((centavos,f)=>centavos+Math.round(Number(f.descuento||0)*100),0)/100;
+  $('ampDescuentosTotal').textContent=ampDescBs(total);$('ampDescuentosCantidad').textContent=filas.length+' REGISTROS';
+  const fragment=document.createDocumentFragment();
+  for(const f of filas){
+   const card=document.createElement('article');card.className='amp-desc-row';
+   const cab=document.createElement('div');cab.className='amp-desc-rowhead';
+   const fecha=(f.fecha||'').split('-').reverse().join('/');
+   cab.append(ampDescElemento('span','amp-desc-meta',fecha),ampDescElemento('strong','',ampDescBs(f.descuento)));
+   card.append(cab,ampDescElemento('span','amp-desc-prov',f.proveedor||'PROVEEDOR SIN IDENTIFICAR'));
+   if(f.numero_comprobante)card.append(ampDescElemento('small','amp-desc-meta','COMPROBANTE '+f.numero_comprobante));
+   if(f.observaciones)card.append(ampDescElemento('p','amp-desc-detalle',f.observaciones));
+   fragment.append(card);
+  }
+  lista.replaceChildren(fragment);
+  estadoDesc.textContent=filas.length?'':'NO HAY DESCUENTOS REGISTRADOS.';
+ }catch(e){
+  if(pedido===ampDescSolicitud)estadoDesc.textContent='NO SE PUDIERON CARGAR LOS DESCUENTOS. TOCÁ ACTUALIZAR.';
+ }finally{if(pedido===ampDescSolicitud)boton.disabled=false}
+}
+$('ampIrDescuentos').onclick=()=>{
+ if($('listado').classList.contains('hidden'))return;
+ $('ampModulosCompactos').removeAttribute('open');
+ if(!ampDescDialog.open)ampDescDialog.showModal();
+ void ampCargarDescuentos();
+};
+$('ampDescuentosRefrescar').onclick=()=>void ampCargarDescuentos();
+$('ampDescuentosCerrar').onclick=()=>ampDescDialog.close();
+ampDescDialog.addEventListener('close',ampDescLimpiar);
+ampDescDialog.addEventListener('click',e=>{if(e.target!==ampDescDialog)return;const r=ampDescDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)ampDescDialog.close()});
+
 $('cambiarClaveAMPHX').onclick=async()=>{const email=$('correoCuentaAMPHX').value;if(!email)return;if(!window.confirm('¿QUERÉS RECIBIR UN CORREO PARA CAMBIAR TU CONTRASEÑA?\n\nSi solo estás revisando Configuración, elegí CANCELAR.'))return;const boton=$('cambiarClaveAMPHX');boton.disabled=true;try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://aleximiox999.github.io/caja-tienda-ax/costos-real.html'});$('mensajeConfigAMPHX').textContent=error?'No se pudo enviar: '+error.message:'Si la cuenta está habilitada, recibirás un enlace para establecer una nueva contraseña. Revisá también Spam.'}catch(e){$('mensajeConfigAMPHX').textContent='Error de conexión: '+(e.message||e)}finally{boton.disabled=false}};
 
 /* AMPHX COSTOS 2026-11-08 - lectura resistente a cortes cortos de conexión.

@@ -5296,6 +5296,31 @@ $('buscar').addEventListener('input',e=>{const campo=e.currentTarget;clearTimeou
  guardar.onclick=async()=>{if(ocupado)return;const elegidos=filas.filter(f=>f.sel?.value).map(f=>({f,c:f.sel.value}));if(!elegidos.length)return;const claves=elegidos.map(x=>canon(x.c));if(new Set(claves).size!==claves.length){msg.textContent='Hay códigos seleccionados más de una vez. Corregí las selecciones.';return;}bloquear(true);let ok=0,fallos=0;for(const {f,c} of elegidos){try{if(!valido(c)||!f.opciones.some(x=>x.c===c))throw Error('Código inválido.');const p=f.p;const v=canon(c);const variantes=[...new Set([c,...[8,12,13,14].map(n=>v.slice(-n)).filter(x=>valido(x)&&canon(x)===v)])];const dupe=await db.from('productos').select('id').in('codigo_barras',variantes).limit(1);if(dupe.error)throw dupe.error;if(dupe.data?.length)throw Error('Código ya asociado a otra ficha.');const r=await db.from('productos').update({codigo_barras:c}).eq('id',p.id).eq('activo',true).eq('detalles',p.detalles).or('codigo_barras.is.null,codigo_barras.eq.').select('id,codigo_barras').maybeSingle();if(r.error)throw r.error;if(!r.data||r.data.codigo_barras!==c)throw Error('La ficha cambió o no se confirmó el guardado.');p.codigo_barras=c;f.detalle.textContent='ASOCIADO: '+c;f.sel.remove();f.sel=null;ok++;}catch(e){f.detalle.textContent='NO ASOCIADO: '+(e?.message||e);fallos++;}}const actualizado=await cargar();msg.textContent=ok+' códigos guardados y confirmados · '+fallos+' sin guardar. '+(actualizado?'Inventario actualizado.':'Tocá ACTUALIZAR para refrescar el inventario.');bloquear(false);};
 })();
 
+
+/* AMPHX: consultas habladas desde la ficha; carga opcional para no bloquear COSTOS. */
+void import('./amp-costos-voz.js?v=20261225-voz1')
+ .then(({iniciarBuscadorVozAMPHX})=>iniciarBuscadorVozAMPHX({
+  obtenerProductos:()=>productos,
+  buscarProductos:nombre=>buscarCoincidencias(nombre),
+  obtenerUltimaCompra:p=>ultimaCompraHoja(p),
+  obtenerStock:p=>datosProducto(p).stock,
+  obtenerProveedor:p=>datosProducto(p).proveedor,
+  mostrarProducto:p=>{
+   $('buscar').value=String(p.detalles||'').toLocaleUpperCase('es');
+   $('ampVistaCostos').value='fichas';
+   for(const id of ['filtrarCategoriaCostos','filtrarMarcaCostos','filtrarProveedorCostos'])$(id).value='';
+   letraActivaCostos='';
+   dibujar();
+   $('sugerencias').classList.add('hidden');
+   $('sugerencias').style.display='none';
+   $('buscar').setAttribute('aria-expanded','false');
+   requestAnimationFrame(()=>{
+    const tarjeta=[...$('tarjetas').querySelectorAll('.sheet-card')]
+      .find(el=>el.dataset.productoId===String(p.id));
+    tarjeta?.scrollIntoView({behavior:'smooth',block:'nearest'});
+   });
+  }
+ })).catch(err=>console.warn('AMPHX: buscador de voz no disponible',err));
 </script><style id="amp-buscador-negro-metalizado-20261222">
 html body main.wrap.wrap section#listado#listado#listado#listado .busqueda-wrap input#buscar#buscar#buscar{background-color:#17191c!important;background-image:linear-gradient(180deg,#484b50 0%,#25272b 36%,#111215 70%,#24262a 100%)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#fff!important;border-color:#73767b!important;box-shadow:inset 0 1px 1px #ffffff38,0 2px 5px #00000030!important;}
 html body main.wrap.wrap section#listado#listado#listado#listado .busqueda-wrap input#buscar#buscar#buscar::placeholder{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;}

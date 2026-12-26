@@ -23,10 +23,11 @@ public class SyncWorker extends Worker {
    try{NoteApi.sync(c,owner);notesSynced=true;}catch(Api.Denied denied){throw denied;}catch(Exception noteError){/* keep notes cached; never interfere with task sync */}
    if(!owner.equals(LocalStore.owner(c)))return Result.success();
    int remaining=LocalStore.waiting(c,owner);
-   for(int id:PendingWidget.ids(c)){int k=PendingWidget.selected(c,id);if(k==PendingWidget.NOTES){PendingWidget.render(c,id,k,NoteStore.view(c),notesSynced?NoteStore.localStatus(c):"Notas locales · sin sincronizar");continue;}JSONArray rows=LocalStore.view(c,k);String time=ZonedDateTime.now(ZoneId.of("America/La_Paz")).format(DateTimeFormatter.ofPattern("HH:mm"));PendingWidget.render(c,id,k,rows,remaining>0?"Guardado local · "+remaining+" por sincronizar":LocalStore.pendingCount(rows)+" pendientes · "+time);}
+   for(int id:PendingWidget.ids(c)){int k=PendingWidget.selected(c,id);if(k==PendingWidget.SUMAS){PendingWidget.showLocal(c,id);continue;}if(k==PendingWidget.NOTES){PendingWidget.render(c,id,k,NoteStore.view(c),notesSynced?NoteStore.localStatus(c):"Notas locales · sin sincronizar");continue;}JSONArray rows=LocalStore.view(c,k);String time=ZonedDateTime.now(ZoneId.of("America/La_Paz")).format(DateTimeFormatter.ofPattern("HH:mm"));PendingWidget.render(c,id,k,rows,remaining>0?"Guardado local · "+remaining+" por sincronizar":LocalStore.pendingCount(rows)+" pendientes · "+time);}
    c.sendBroadcast(new android.content.Intent("com.amphx.pendientes.NOTES_CHANGED").setPackage(c.getPackageName()));
    return remaining>0||NoteStore.waiting(c,owner)>0?Result.retry():Result.success();
   }catch(Api.Denied e){synchronized(Api.class){if(owner.equals(LocalStore.owner(c)))Api.clear(c);}PendingWidget.blankAll(c,e.getMessage());return Result.success();}
-  catch(Exception e){if(owner.equals(LocalStore.owner(c))){PendingWidget.showLocalAll(c);for(int id:PendingWidget.ids(c)){int k=PendingWidget.selected(c,id);PendingWidget.render(c,id,k,k==PendingWidget.NOTES?NoteStore.view(c):LocalStore.view(c,k),"Sin sincronizar · datos locales · ↻");}}return Result.retry();}
+  catch(Exception e){if(owner.equals(LocalStore.owner(c))){PendingWidget.showLocalAll(c);for(int id:PendingWidget.ids(c)){int k=PendingWidget.selected(c,id);if(k==PendingWidget.SUMAS)continue;PendingWidget.render(c,id,k,k==PendingWidget.NOTES?NoteStore.view(c):LocalStore.view(c,k),"Sin sincronizar · datos locales · ↻");}}return Result.retry();}
  }}
 }
+

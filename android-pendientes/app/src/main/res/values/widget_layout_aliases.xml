@@ -9,4 +9,6 @@
     <item type="layout" name="widget_tienda_grid">@layout/widget</item>
     <item type="layout" name="widget_notas">@layout/widget</item>
     <item type="layout" name="widget_notas_grid">@layout/widget</item>
+    <item type="layout" name="widget_sumas">@layout/widget</item>
 </resources>
+

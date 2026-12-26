@@ -15,8 +15,8 @@ import java.util.concurrent.TimeUnit;
 
 public class PendingWidget extends AppWidgetProvider {
  static final String TAB="com.amphx.pendientes.TAB",REFRESH="com.amphx.pendientes.REFRESH",DONE="com.amphx.pendientes.DONE",UNDO="com.amphx.pendientes.UNDO",NOTE_MODE="com.amphx.pendientes.NOTE_MODE";
- static final int NOTES=4;
- static int tabKind(int k){return k==NOTES?NOTES:Api.kind(k);}
+ static final int NOTES=4, SUMAS=5;
+ static int tabKind(int k){return k==SUMAS?SUMAS:k==NOTES?NOTES:Api.kind(k);}
  static int selected(Context c,int id){return tabKind(c.getSharedPreferences("widgets",0).getInt("tab"+id,0));}
  static int[] ids(Context c){return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,PendingWidget.class));}
  static PendingIntent action(Context c,int id,String action,int kind,boolean mutable){
@@ -41,6 +41,7 @@ public class PendingWidget extends AppWidgetProvider {
  static void render(Context c,int id,int k,JSONArray rows,String message){
   final long generation;
   synchronized(PUBLISH){if(selected(c,id)!=k)return;generation=++sequence;generations.put(id,generation);}
+  if(k==SUMAS){renderSums(c,id,generation);return;}
   boolean grid=TabPrefs.grid(c,k);
   String owner=LocalStore.owner(c);
   if(rows==null)rows=k==NOTES?NoteStore.view(c):LocalStore.view(c,k);
@@ -62,6 +63,8 @@ public class PendingWidget extends AppWidgetProvider {
    // One explicit, immutable user-triggered navigation route for every tab.
    v.setOnClickPendingIntent(slot,tab(c,id,n));
   }
+  bindSumsTab(c,id,v,false);
+  for(int control:new int[]{R.id.sort,R.id.view_mode,R.id.refresh})v.setViewVisibility(control,View.VISIBLE);
   v.setOnClickPendingIntent(R.id.sort,PendingIntent.getActivity(c,k,new Intent(c,SortActivity.class).putExtra("kind",k),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
   v.setTextViewText(R.id.undo,"↶");v.setContentDescription(R.id.undo,"Deshacer último completado");
   v.setContentDescription(R.id.add,k==NOTES?"Nueva nota":"Añadir pendiente");
@@ -97,9 +100,44 @@ public class PendingWidget extends AppWidgetProvider {
    if(streamed)AppWidgetManager.getInstance(c).notifyAppWidgetViewDataChanged(id,list);
   }
  }
+ static void bindSumsTab(Context c,int id,RemoteViews v,boolean selected){
+  v.setTextViewText(R.id.sumas,selected?"• SUMAS":"SUMAS");
+  v.setInt(R.id.sumas,"setBackgroundColor",selected?0xffd5e8d6:0xfffaf9f4);
+  v.setTextColor(R.id.sumas,0xff203529);
+  v.setOnClickPendingIntent(R.id.sumas,tab(c,id,SUMAS));
+ }
+ static PendingIntent openSums(Context c,int id,boolean add,boolean mutable){
+  Intent i=new Intent(c,SumsActivity.class).setData(Uri.parse("amphx://sumas/"+id+"/"+add+"/"+mutable))
+    .putExtra("newSheet",add).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+  ActivityOptions opts=ActivityOptions.makeBasic();
+  if(Build.VERSION.SDK_INT>=34)opts.setPendingIntentCreatorBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+  return PendingIntent.getActivity(c,0,i,PendingIntent.FLAG_UPDATE_CURRENT|(mutable?PendingIntent.FLAG_MUTABLE:PendingIntent.FLAG_IMMUTABLE),opts.toBundle());
+ }
+ static void renderSums(Context c,int id,long generation){
+  String owner=LocalStore.owner(c);JSONArray rows=SumStore.read(c,owner);
+  RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_sumas);
+  int[] tabs={R.id.reponer,R.id.tienda,R.id.compras,R.id.hacer,R.id.notas};int[] order=TabPrefs.order(c);
+  for(int pos=0;pos<5;pos++){int n=order[pos],slot=tabs[pos];Integer custom=TabPrefs.color(c,n);int bg=custom!=null?custom:0xfffaf9f4;
+   v.setTextViewText(slot,TabPrefs.NAMES[n]);v.setTextColor(slot,TabPrefs.foreground(bg));v.setInt(slot,"setBackgroundColor",bg);v.setOnClickPendingIntent(slot,tab(c,id,n));}
+  bindSumsTab(c,id,v,true);
+  v.setTextViewText(R.id.title,"SUMAS AMPHX");v.setTextViewText(R.id.status,SumStore.status(c));
+  v.setViewVisibility(R.id.items,View.GONE);v.setViewVisibility(R.id.note_grid,View.VISIBLE);
+  for(int hidden:new int[]{R.id.sort,R.id.undo,R.id.view_mode,R.id.refresh})v.setViewVisibility(hidden,View.GONE);
+  v.setContentDescription(R.id.add,"Nueva ficha de sumas");
+  v.setOnClickPendingIntent(R.id.title,openSums(c,id,false,false));v.setOnClickPendingIntent(R.id.add,openSums(c,id,true,false));
+  boolean streamed=rows.length()>100;
+  if(streamed){Intent svc=new Intent(c,SumRowsService.class).setData(Uri.parse("amphx://sumas-rows/"+id));v.setRemoteAdapter(R.id.note_grid,svc);}
+  else v.setRemoteAdapter(R.id.note_grid,SumRowsService.inline(c,rows));
+  v.setPendingIntentTemplate(R.id.note_grid,openSums(c,id,false,true));
+  synchronized(PUBLISH){
+   if(selected(c,id)!=SUMAS||!Long.valueOf(generation).equals(generations.get(id))||!owner.equals(LocalStore.owner(c)))return;
+   AppWidgetManager.getInstance(c).updateAppWidget(id,v);
+   if(streamed)AppWidgetManager.getInstance(c).notifyAppWidgetViewDataChanged(id,R.id.note_grid);
+  }
+ }
  static void blankAll(Context c,String status){for(int id:ids(c))render(c,id,selected(c,id),new JSONArray(),status);}
  static void showLocalAll(Context c){for(int id:ids(c))showLocal(c,id);}
- static void showLocal(Context c,int id){int k=selected(c,id);int n=LocalStore.waiting(c,LocalStore.owner(c));if(k==NOTES){render(c,id,k,NoteStore.view(c),NoteStore.localStatus(c));return;}render(c,id,k,LocalStore.view(c,k),!Api.hasSession(c)?"Inicia sesión":n>0?"Guardado local · "+n+" por sincronizar":"Última lista guardada · ↻ actualizar");}
+ static void showLocal(Context c,int id){int k=selected(c,id);if(k==SUMAS){render(c,id,k,null,SumStore.status(c));return;}int n=LocalStore.waiting(c,LocalStore.owner(c));if(k==NOTES){render(c,id,k,NoteStore.view(c),NoteStore.localStatus(c));return;}render(c,id,k,LocalStore.view(c,k),!Api.hasSession(c)?"Inicia sesión":n>0?"Guardado local · "+n+" por sincronizar":"Última lista guardada · ↻ actualizar");}
  static void selectTab(Context c,int id,int k,long now){
   boolean exists=false;for(int widget:ids(c))if(widget==id){exists=true;break;}
   if(!exists)return;
@@ -131,7 +169,8 @@ public class PendingWidget extends AppWidgetProvider {
    if(id>0)selectTab(c,id,k,android.os.SystemClock.elapsedRealtime());
   }
   else if(REFRESH.equals(i.getAction())){showLocal(c,id);refresh(c);}
-  else if(NOTE_MODE.equals(i.getAction())&&selected(c,id)==k&&Api.hasSession(c)){TabPrefs.toggleGrid(c,k);}
-  else if(UNDO.equals(i.getAction())&&k!=NOTES&&selected(c,id)==k){try{LocalStore.undo(c,k);showLocalAll(c);refresh(c);}catch(Exception e){render(c,id,k,LocalStore.view(c,k),"No se pudo recuperar la tarea");}}
+  else if(NOTE_MODE.equals(i.getAction())&&selected(c,id)==k&&k!=SUMAS&&Api.hasSession(c)){TabPrefs.toggleGrid(c,k);}
+  else if(UNDO.equals(i.getAction())&&k!=NOTES&&k!=SUMAS&&selected(c,id)==k){try{LocalStore.undo(c,k);showLocalAll(c);refresh(c);}catch(Exception e){render(c,id,k,LocalStore.view(c,k),"No se pudo recuperar la tarea");}}
  }
 }
+

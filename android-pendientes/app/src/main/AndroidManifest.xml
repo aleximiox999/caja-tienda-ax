@@ -4,7 +4,9 @@
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
-<application android:label="Pendientes 2.5" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false">
+<application android:label="AMPHX 2.5 SUMAS" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false">
+<activity android:name=".SumsActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+<service android:name=".SumRowsService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS"/>
 <activity android:name=".OrganizeActivity" android:exported="false"/>
 <activity android:name=".SortActivity" android:exported="false"/>
 <activity android:name=".NotesActivity" android:exported="false"/>
@@ -21,3 +23,4 @@
 <activity android:name=".MainActivity" android:exported="true" android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
 <receiver android:name=".PendingWidget" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/></receiver>
 </application></manifest>
+

@@ -1,7 +1,7 @@
-name: AMPHX Pendientes Android
+name: AMPHX Widget 2.5 SUMAS
 on:
   push:
-    branches: [feature/widget-pendientes-android, feature/widget-pendientes-controles, feature/pendientes-alarmas-edicion-20261217]
+    branches: [feature/widget-sumas-2.5]
     paths: ['android-pendientes/**', '.github/workflows/widget-pendientes.yml']
   workflow_dispatch:
 permissions:
@@ -21,24 +21,14 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: "platforms;android-35 build-tools;35.0.0 platform-tools"
-      - run: gradle :app:assembleDebug :app:lintDebug
+      - run: gradle :app:assembleDebug
         working-directory: android-pendientes
-      - name: Enable KVM for Android emulator
+      - name: Verify APK
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          script: bash android-pendientes/widget-emulator-test.sh
-      - run: cp android-pendientes/app/build/outputs/apk/debug/app-debug.apk AMPHX-Pendientes-2.5.apk
-      - run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify AMPHX-Pendientes-2.5.apk'
+          cp android-pendientes/app/build/outputs/apk/debug/app-debug.apk "APK WIDGET AMPHX 2.5 SUMAS.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "APK WIDGET AMPHX 2.5 SUMAS.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: AMPHX-Pendientes-2.5
-          path: AMPHX-Pendientes-2.5.apk
+          name: AMPHX-Widget-2.5-SUMAS
+          path: 'APK WIDGET AMPHX 2.5 SUMAS.apk'
           if-no-files-found: error

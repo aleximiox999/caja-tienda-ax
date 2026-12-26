@@ -78,20 +78,84 @@ export function iniciarBuscadorVozAMPHX({obtenerProductos, buscarProductos, obte
       margen:calculable?Number(((vent-costo)/vent*100).toFixed(2)):null,
       unidad:p.unidad_medida==='kg'?'kilo':'unidad'};
   }
+
+  const numerosHablados={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,medio:.5,media:.5,mil:1000};
+  const omitir=new Set('encuentra encuentrame encontra encontrame busca buscame buscar busco mostrar mostrame muestra dime decime dame quiero quisiera necesito saber consulta consultar indicame cual cuales cuanto cuantos cuanta cuantas que es son tiene tienen hay me el la los las de del por favor y un una uno producto productos ficha fichas stock existencias existencia inventario quedan disponible disponibles proveedor proveedores distribuidor suministra porcentaje porcentual margen rentabilidad utilidad ganancia ganancias beneficio gano ganamos precio costo costos venta compra total unitario unidad unidades cuanto vale cuesta cuestan valen como se esta tengo tienes tenemos dar decir su mi ese esa al en a'.split(' '));
+  function canon(s){
+    let t=normal(s);
+    t=t.replace(/\b(a de ese|a de es|a de s|a d e s|a des|a es|adez|adhes)\b/g,'ades');
+    t=t.replace(/\b(?:un |uno )?litro y medio\b/g,'1.5 litros');
+    t=t.replace(/\b(centimetros cubicos|centimetro cubico)\b/g,'cc');
+    const nums='\\d+(?:[.,]\\d+)?|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|medio|media|mil';
+    const u='mililitros?|ml|m l|cc|litros?|lts?|l';
+    t=t.replace(new RegExp('\\b('+nums+')\\s*('+u+')\\b','g'),(raw,n,unidad)=>{
+      const numero=Object.hasOwn(numerosHablados,n)?numerosHablados[n]:Number(n.replace(',','.'));
+      if(!Number.isFinite(numero))return raw;
+      const esMl=/^(?:mililitro|ml|m l|cc)/.test(unidad);
+      return String(Math.round(numero*(esMl?1:1000)))+'ml';
+    });
+    t=t.replace(/\b(litro|litros)\b/g,'1000ml');
+    return t.replace(/\s+/g,' ').trim();
+  }
   function interpretar(frase){
-    let t=normal(frase).replace(/\ba de ese\b/g,'ades');
-    const porcentaje=/\b(porcentaje|porcentual|margen|porciento|por ciento|rentabilidad)\b/.test(t);
-    const stock=/\b(stock|existencias?|inventario|quedan|disponibles?|cantidad en tienda)\b/.test(t);
-    const prov=/\b(proveedor|distribuidor|suministra)\b/.test(t);
-    const compra=/\b(precio de compra|costo de compra|costo total|costo unitario|cuanto me costo|cuanto costo comprar)\b/.test(t);
-    const venta=/\b(precio de venta|precio en tienda|precio al publico|cuanto vale|cuanto cuesta|a cuanto vendo|a cuanto vendemos)\b/.test(t);
-    const utilidad=/\b(utilidad|ganancia|beneficio|gano|ganamos)\b/.test(t);
-    const tipo=porcentaje?'margen':stock?'stock':prov?'proveedor':compra?'compra':venta?'venta':utilidad?'utilidad':'resumen';
-    const nombre=t
-      .replace(/\b(precio de compra|costo de compra|costo total|costo unitario|precio de venta|precio en tienda|precio al publico|por ciento|cantidad en tienda|cuanto me costo|cuanto costo comprar|cuanto vale|cuanto cuesta|a cuanto vendo|a cuanto vendemos)\b/g,' ')
-      .replace(/\b(encuentra|encuentrame|encontra|encontrame|busca|buscame|buscar|buscame|busco|muestra|mostrame|mostrar|dime|decime|dame|quiero|quisiera|saber|necesito|consulta|consultar|cual|cuanto|cuanta|cuantos|cuantas|que|es|son|tiene|tienen|hay|me|el|la|los|las|de|del|por|favor|y|un|una|producto|productos|ficha|fichas|el|stock|existencias|existencia|inventario|quedan|disponibles|disponible|proveedor|distribuidor|suministra|porcentaje|porcentual|margen|rentabilidad|utilidad|ganancia|beneficio|gano|ganamos|precio|costo|venta|compra|total|unitario|unidades|unidad)\b/g,' ')
-      .replace(/\s+/g,' ').trim();
-    return {nombre,tipo};
+    const t=canon(frase);
+    const tipo=/\b(porcentaje|porcentual|margen|porciento|por ciento|rentabilidad)\b/.test(t)?'margen':
+      /\b(stock|existencias?|inventario|quedan|disponibles?)\b/.test(t)?'stock':
+      /\b(proveedor|proveedores|distribuidor|suministra)\b/.test(t)?'proveedor':
+      /\b(costo|costos|coste|compra|cuanto pague)\b/.test(t)?'compra':
+      /\b(precio|vale|cuesta|vender|vendo|venta)\b/.test(t)?'venta':
+      /\b(utilidad|ganancia|ganancias|beneficio|gano|ganamos)\b/.test(t)?'utilidad':'resumen';
+    const palabras=t.split(' ').filter(x=>x&&!omitir.has(x));
+    const grande=palabras.some(x=>['grande','grandes'].includes(x));
+    const pequeno=palabras.some(x=>['pequeno','pequena','chico','chica'].includes(x));
+    const tokens=palabras.filter(x=>!['grande','grandes','pequeno','pequena','chico','chica'].includes(x));
+    return {nombre:tokens.join(' '),tokens,grande,pequeno,tipo};
+  }
+  function distancia(a,b,limite){
+    if(Math.abs(a.length-b.length)>limite)return limite+1;
+    let antes=Array.from({length:b.length+1},(_,j)=>j);
+    for(let i=1;i<=a.length;i++){
+      const ahora=[i];let minimo=i;
+      for(let j=1;j<=b.length;j++){
+        const n=Math.min(antes[j]+1,ahora[j-1]+1,antes[j-1]+(a[i-1]===b[j-1]?0:1));
+        ahora[j]=n;minimo=Math.min(minimo,n);
+      }
+      if(minimo>limite)return limite+1;
+      antes=ahora;
+    }
+    return antes[b.length];
+  }
+  function puntosToken(token,lista){
+    if(lista.includes(token))return 40;
+    if(/^\d+ml$/.test(token))return -1; // La capacidad explícita no puede confundirse con otra.
+    if(token.length>=3&&lista.some(w=>w.startsWith(token)||(w.length>=3&&token.startsWith(w))))return 28;
+    if(token.length>=4&&lista.some(w=>w.includes(token)||(w.length>=4&&token.includes(w))))return 20;
+    if(token.length>=4&&lista.some(w=>distancia(w,token,token.length>=7?2:1)<=(token.length>=7?2:1)))return 15;
+    return -1;
+  }
+  function buscarPorVoz(consulta,catalogo){
+    if(!consulta.tokens.length)return [];
+    const coincidencias=[];
+    for(const p of catalogo){
+      if(!p||p.activo===false)continue;
+      const nombre=canon(p.detalles),partes=nombre.split(' ');
+      let puntos=0;
+      for(const t of consulta.tokens){
+        const n=puntosToken(t,partes);
+        if(n<0){puntos=-1;break;}
+        puntos+=n;
+      }
+      if(puntos<0)continue;
+      if(nombre===consulta.nombre)puntos+=160;
+      else if(nombre.startsWith(consulta.nombre+' '))puntos+=70;
+      else if(consulta.nombre.length>4&&nombre.includes(consulta.nombre))puntos+=35;
+      puntos-=Math.max(0,partes.length-consulta.tokens.length)*2;
+      const medida=Number((nombre.match(/\b(\d+)ml\b/)||[])[1])||null;
+      if(consulta.grande&&medida)puntos+=Math.min(medida/150,30);
+      if(consulta.pequeno&&medida)puntos+=Math.min(15000/Math.max(medida,100),30);
+      coincidencias.push({p,puntos,nombre});
+    }
+    return coincidencias.sort((a,b)=>b.puntos-a.puntos||a.nombre.localeCompare(b.nombre,'es'));
   }
   function verFicha(p){
     try{mostrarProducto(p);}catch(e){console.warn('AMPHX voz: no se pudo enfocar la ficha',e);}
@@ -129,35 +193,45 @@ export function iniciarBuscadorVozAMPHX({obtenerProductos, buscarProductos, obte
     pendiente={listado,tipo};
     const total=listado.length;
     responder('Encontré '+total+' productos que coinciden con '+consulta+'. Elegí uno de la lista para consultar su '+(tipo==='margen'?'margen':tipo==='stock'?'inventario':tipo==='proveedor'?'proveedor':'información')+'.');
-    listado.slice(0,12).forEach((p,i)=>{
+    listado.slice(0,6).forEach((p,i)=>{
       const opc=document.createElement('button');opc.type='button';
       opc.textContent=(i+1)+'. '+String(p.detalles||'').toLocaleUpperCase('es');
       opc.addEventListener('click',()=>responderProducto(p,tipo));
       opciones.append(opc);
     });
-    if(total>12){
+    if(total>6){
       const ayuda=document.createElement('div');ayuda.textContent='DECÍ EL NOMBRE MÁS COMPLETO PARA AFINAR LA BÚSQUEDA.';
       ayuda.style.fontSize='11px';opciones.append(ayuda);
     }
   }
-  function procesar(frase){
-    const transcripcion=normal(frase);
+
+  function procesar(frase,alternativas=[]){
+    const dicho=normal(frase);
     if(pendiente){
-      const numeros={primero:1,primera:1,segundo:2,segunda:2,tercero:3,tercera:3,cuarto:4,cuarta:4,quinto:5,quinta:5};
-      const opcionDicha=transcripcion.replace(/\b(?:el|la|opcion|numero|producto)\b/g,' ').trim();
-      const n=Number(transcripcion.match(/\b(?:numero|opcion)\s*(\d{1,2})\b/)?.[1]||opcionDicha.match(/^\d{1,2}$/)?.[0]||numeros[opcionDicha]);
-      if(n>=1&&n<=Math.min(pendiente.listado.length,12))return responderProducto(pendiente.listado[n-1],pendiente.tipo);
+      const ordinales={primero:1,primera:1,segundo:2,segunda:2,tercero:3,tercera:3,cuarto:4,cuarta:4,quinto:5,quinta:5,sexto:6,sexta:6};
+      const limpio=dicho.replace(/\b(?:el|la|opcion|numero|producto)\b/g,' ').trim();
+      const n=Number(dicho.match(/\b(?:numero|opcion)\s*(\d{1,2})\b/)?.[1]||limpio.match(/^\d{1,2}$/)?.[0]||ordinales[limpio]);
+      if(n>=1&&n<=Math.min(pendiente.listado.length,6))return responderProducto(pendiente.listado[n-1],pendiente.tipo);
     }
-    const {nombre,tipo}=interpretar(frase);
-    if(nombre.length<2){limpiarOpciones();responder('Decime el nombre del producto y qué querés consultar. Por ejemplo: Ades, porcentaje de utilidad.');return;}
-    const disponibles=obtenerProductos();
-    if(!Array.isArray(disponibles)||disponibles.length===0){limpiarOpciones();responder('Aún no hay fichas cargadas. Revisá la conexión y tocá actualizar COSTOS.');return;}
-    const resultados=buscarProductos(nombre).filter(p=>p&&p.activo!==false);
-    if(!resultados.length){limpiarOpciones();responder('No encontré '+nombre+' en las fichas de COSTOS. Probá con otro nombre o presentación.');return;}
-    const exactos=resultados.filter(p=>normal(p.detalles)===nombre);
-    if(exactos.length===1)return responderProducto(exactos[0],tipo);
-    if(resultados.length===1)return responderProducto(resultados[0],tipo);
-    elegir(resultados,tipo,nombre);
+    const catalogo=obtenerProductos();
+    if(!Array.isArray(catalogo)||!catalogo.length){limpiarOpciones();responder('Todavía no se cargaron las fichas de COSTOS.');return;}
+    let mejor=null;
+    for(const frasePosible of [frase,...alternativas].filter(Boolean).slice(0,5)){
+      const consulta=interpretar(frasePosible),resultados=buscarPorVoz(consulta,catalogo);
+      if(!resultados.length)continue;
+      if(!mejor||resultados[0].puntos>mejor.resultados[0].puntos)mejor={consulta,resultados};
+    }
+    if(!mejor){
+      limpiarOpciones();const q=interpretar(frase).nombre;
+      responder(q?'No encontré una presentación que coincida con '+q+'. Probá indicando la marca y el tamaño.':'Decime el nombre del producto. Por ejemplo: Ades manzana un litro, costo.');return;
+    }
+    const {consulta,resultados}=mejor;
+    if(resultados.length===1)return responderProducto(resultados[0].p,consulta.tipo);
+    const exactos=resultados.filter(x=>x.nombre===consulta.nombre);
+    if(exactos.length===1)return responderProducto(exactos[0].p,consulta.tipo);
+    if(consulta.tokens.length>=2&&resultados[0].puntos-resultados[1].puntos>=32)
+      return responderProducto(resultados[0].p,consulta.tipo);
+    elegir(resultados.slice(0,6).map(x=>x.p),consulta.tipo,consulta.nombre);
   }
   function marcar(activo){
     escuchando=activo;boton.setAttribute('aria-pressed',String(activo));
@@ -171,9 +245,9 @@ export function iniciarBuscadorVozAMPHX({obtenerProductos, buscarProductos, obte
     try{
       if(lector)window.speechSynthesis.cancel();
       const r=new motor();reconocimiento=r;
-      r.lang='es-BO';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
+      r.lang='es-BO';r.continuous=false;r.interimResults=false;r.maxAlternatives=5;
       fallo=false;resultado=false;parado=false;
-      r.onresult=e=>{const dicho=Array.from(e.results).map(x=>x[0]?.transcript||'').join(' ').trim();if(!dicho)return;resultado=true;marcar(false);procesar(dicho);};
+      r.onresult=e=>{const opciones=Array.from(e.results?.[0]||[]).map(x=>x?.transcript||'').filter(Boolean);const dicho=opciones[0]?.trim();if(!dicho)return;resultado=true;marcar(false);procesar(dicho,opciones.slice(1));};
       r.onerror=e=>{
         fallo=true;marcar(false);
         const err=e?.error;
@@ -186,7 +260,7 @@ export function iniciarBuscadorVozAMPHX({obtenerProductos, buscarProductos, obte
       };
       r.onend=()=>{marcar(false);if(!resultado&&!fallo&&!parado)responder('No recibí ninguna frase. Tocá el micrófono e intentá nuevamente.',false);};
       r.start();
-      marcar(true);panel.hidden=false;texto.textContent=pendiente?'ESCUCHANDO… PODÉS DECIR PRIMERO, SEGUNDO O EL NOMBRE DEL PRODUCTO.':'ESCUCHANDO… DECÍ, POR EJEMPLO: ADES, PORCENTAJE DE UTILIDAD.';repetir.hidden=true;
+      marcar(true);panel.hidden=false;texto.textContent=pendiente?'ESCUCHANDO… PODÉS DECIR PRIMERO, SEGUNDO O EL NOMBRE DEL PRODUCTO.':'ESCUCHANDO… DECÍ, POR EJEMPLO: ADES MANZANA UN LITRO, COSTO.';repetir.hidden=true;
     }catch(e){marcar(false);responder('No se pudo iniciar el micrófono. Abrí COSTOS en Chrome y verificá los permisos.',false);}
   });
   document.addEventListener('visibilitychange',()=>{

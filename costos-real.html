@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>COSTOS | TIENDA AMPHX</title><script>
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 function ampInicioCostos() {
-  if (!location.hash) window.scrollTo({left:0,top:0,behavior:'instant'});
+  if (!location.hash && !new URLSearchParams(location.search).has('producto')) window.scrollTo({left:0,top:0,behavior:'instant'});
 }
 window.addEventListener('pageshow', ampInicioCostos);
 </script><style>
@@ -5219,6 +5219,19 @@ async function leerAMPHX(construirConsulta){
  return {data:null,error:ultimoError||new Error('No se pudo completar la consulta.')};
 }
 let ampPrimerListado=true;
+/* Enlaces del buscador rápido: solo después de validar el administrador y
+   cargar el catálogo real. El ID evita abrir una ficha de nombre parecido. */
+let ampFichaWidgetId=new URLSearchParams(location.search).get('producto');
+function ampAbrirFichaDesdeWidget(){
+ const id=ampFichaWidgetId;
+ if(!id)return;
+ ampFichaWidgetId=null;
+ if(!/^\d{1,20}$/.test(id))return;
+ const ficha=Array.from($('tarjetas').querySelectorAll('.sheet-card[data-producto-id]')).find(e=>e.dataset.productoId===id);
+ if(!ficha){estado('No se encontró la ficha solicitada. Podés buscarla manualmente.');return;}
+ ficha.classList.add('amp-ficha-desde-widget');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>ficha.scrollIntoView({block:'start',behavior:'instant'})));
+}
 async function cargar(){
  if(ampxCargandoDatos)return false;
  ampxCargandoDatos=true;
@@ -5251,6 +5264,7 @@ async function cargar(){
   actualizarIndiceProveedores();actualizarFiltroProveedoresCostos();actualizarFiltrosCategoriaMarcaCostos();dibujar();mostrarSugerencias();mostrarSugerenciasRegistro();
   if(ampPrimerListado){ampPrimerListado=false;ampInicioCostos();}
   estado(productos.length+' productos cargados correctamente desde Supabase.');
+  ampAbrirFichaDesdeWidget();
   return true;
  }catch(e){
   estado('No se pudo completar la consulta de COSTOS: '+String(e?.message||e)+'. No se modificaron los datos.',true);
@@ -8295,4 +8309,167 @@ html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos button#ampSalirX#
  }
  html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos #ampSalidaRapida{top:-29px!important;}
 }
-</style></body></html>
+</style>
+<style id="amp-costos-contraste-integral-20261227">
+/* La capa de accesibilidad tiene prioridad sobre todos los temas históricos de COSTOS.
+   Conserva la paleta clara de la cabecera y filtros, las fichas obsidiana, el precio
+   metalizado y los módulos oscuros. Los componentes nuevos heredan la tinta de su superficie. */
+@layer ampCostosLegibilidad {
+ @media (forced-colors:none) {
+  html body {--amp-ink:#17191b;--amp-light:#17191b;--amp-dark:#fff;--amp-metal:linear-gradient(145deg,#34383e,#17191d 65%,#25282d)}
+  html body,html body :where(main,header,section,article,aside,div,dialog,h1,h2,h3,h4,h5,h6,p,label,legend,fieldset,strong,b,em,small,span,a,button,input,textarea,select,option,output,th,td,summary,caption,dt,dd,li,svg,i) {
+   color:var(--amp-ink)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+  }
+  /* Base clara, incluidos los títulos y texto de búsqueda. */
+  html body :is(main.wrap,main.wrap>header,main.wrap>header .amp-marca,main.wrap>header .amp-empleados-cabecera,#listado,#listado>.actions,#listado .busqueda-wrap,#listado .listado-con-indice-costos,#listado .listado-contenido-costos) {
+   --amp-ink:var(--amp-light);color-scheme:light!important;
+  }
+  html body :is(#ampMargenPromedioPanel,#ampPanelEtiquetas,#listado #sugerencias,#listado #sugerencias .sugerencia,#listado #sugerencias .sugerencia-vacia) {
+   --amp-ink:var(--amp-light);background:#f4f6f8!important;color-scheme:light!important;
+  }
+  html body #listado #sugerencias .sugerencia:is(:hover,:focus-visible) {background:#e0e5eb!important}
+  html body #estadoRolAMPHX {--amp-ink:var(--amp-light);background:transparent!important}
+  html body :is(#ampModulosCostos>summary,.amp-modulos-contenido,#ampListaModulosCostos,#ampSalidaMenu) {
+   --amp-ink:var(--amp-dark);color-scheme:dark!important;
+  }
+  html body #ampModulosCostos>summary {background:#1a2430!important}
+  html body :is(.amp-modulos-contenido,#ampSalidaMenu) {background:#15191f!important}
+  html body #ampListaModulosCostos>:is(a,button) {--amp-ink:var(--amp-dark);background:#272d35!important}
+  html body .amp-modulos-orden>button {--amp-ink:var(--amp-dark);background:#30343a!important}
+  html body .amp-modulos-orden>button[aria-pressed=true] {background:#244d78!important}
+  html body #ampSalirX {--amp-ink:#1261ab;background:transparent!important}
+  /* Campos normales y botones, con superficie explícita. */
+  html body :is(button,input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),select,textarea) {
+   --amp-ink:var(--amp-dark);background:var(--amp-metal)!important;color-scheme:dark!important;caret-color:var(--amp-ink)!important;
+  }
+  html body :is(input,textarea)::placeholder {color:var(--amp-ink)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important}
+  html body :is(input,textarea):-webkit-autofill {-webkit-text-fill-color:#17191b!important;-webkit-box-shadow:0 0 0 1000px #fff inset!important;caret-color:#17191b!important}
+  html body option {--amp-ink:var(--amp-light);background:#fff!important;color-scheme:light!important}
+  html body #listado :is(#filtrarCategoriaCostos,#filtrarMarcaCostos,#filtrarProveedorCostos,#ampVistaCostos,#recargar,#ampPendientesAbrir) {--amp-ink:var(--amp-light);background:#fff!important;color-scheme:light!important}
+  html body #listado #buscar {--amp-ink:var(--amp-dark);background:linear-gradient(180deg,#484b50,#25272b 36%,#111215 70%,#24262a)!important;color-scheme:dark!important}
+  html body #listado #ampVozCostosBtn {--amp-ink:var(--amp-dark);background:transparent!important}
+  html body #listado #ampVozCostosBtn[aria-pressed=true] {background:#22578c!important}
+  html body #listado :is(#ampVozCostosPanel,#ampVozCostosPanel button) {--amp-ink:var(--amp-dark);background:#272d35!important;color-scheme:dark!important}
+  html body #listado :is(.indice-alfabetico-costos,.indice-alfabetico-costos button) {--amp-ink:var(--amp-light);background:#fff!important;color-scheme:light!important}
+  html body #listado .indice-alfabetico-costos button[aria-pressed=true] {--amp-ink:var(--amp-dark);background:#526458!important}
+  /* Fichas reales: preservar el acabado obsidiana, no aplicar el tema blanco
+     de las listas a sus campos internos. */
+  html body #tarjetas article.sheet-card {--amp-ink:var(--amp-dark);background:radial-gradient(ellipse at 85% 0%,#302440 0%,#161322 38%,#0c0b13 83%)!important;color-scheme:dark!important}
+  html body #tarjetas .amp-minimal-product-head {--amp-ink:var(--amp-dark);background:linear-gradient(164deg,#372943,#21182c 25%,#100c16 59%,#1c1525)!important}
+  html body #tarjetas .amp-minimal-product-head :is(.sheet-card-title,.sheet-card-details,.nombre-con-foto) {--amp-ink:inherit;background:transparent!important}
+  html body #tarjetas .sheet-mobile-row {--amp-ink:var(--amp-dark);background:linear-gradient(145deg,#251c30,#141019)!important}
+  html body #tarjetas .sheet-mobile-row[data-amp-campo=venta] {--amp-ink:var(--amp-dark);background:linear-gradient(155deg,#56585b,#202124 35%,#080808 70%,#393939)!important}
+  html body #tarjetas .sheet-mobile-row :is(label,input,.sheet-result,.amp-monto-campo,.amp-monto-sufijo,.amp-margen-valor,.amp-margen-etiqueta,.amp-historial-trigger,.amp-utilidad-recuadro,.amp-margen-porcentaje) {--amp-ink:inherit;background:transparent!important;color-scheme:dark!important}
+  html body #tarjetas .sheet-mobile-row :is(.sheet-result,.amp-margen-porcentaje).sheet-negative {--amp-ink:#ffced6}
+  html body #tarjetas :is(.sheet-actions,.sheet-tools,.amp-card-status-row,.amp-botones-etiquetas) {--amp-ink:var(--amp-dark);background:transparent!important}
+  html body #tarjetas .sheet-actions button:not(.amp-marca-btn) {--amp-ink:var(--amp-dark);background:#26212f!important}
+  html body #tarjetas .sheet-actions button:not(.amp-marca-btn) :is(svg,svg *) {stroke:currentColor!important}
+  html body #tarjetas .amp-historial-badge {--amp-ink:var(--amp-dark);background:#292d33!important}
+  html body #listado :is(table,thead,tbody,tr,td,th) {--amp-ink:var(--amp-dark);background:#292d33!important;color-scheme:dark!important}
+  html body #listado td .nombre-con-foto {--amp-ink:inherit;background:transparent!important}
+  /* Mensajes, fotos, registro, empleados y acceso de administrador. */
+  html body :is(.pill,.status,.calculo,.alerta-item,.amp-foto-vista,#ampIconHelp,#ampLupaIndiceCostos,#login,#restablecer,#accesoCargando,#ampPersonalCostos) {--amp-ink:var(--amp-dark);background:var(--amp-metal)!important;color-scheme:dark!important}
+  html body :is(.error,.sheet-error,.error-costo) {--amp-ink:#ffe6e6;background:#36191b!important}
+  html body :is(#login,#restablecer,#accesoCargando) button {--amp-ink:var(--amp-light);background:#fff!important;color-scheme:light!important}
+  html body #app {--amp-ink:var(--amp-dark);background:linear-gradient(155deg,#353535,#222 36%,#111)!important;color-scheme:dark!important}
+  html body #app :is(.field,#sugerenciasRegistro,#sugerenciasRegistro .sugerencia,#sugerenciasRegistro .sugerencia-vacia) {--amp-ink:var(--amp-dark);background:#181b1f!important;color-scheme:dark!important}
+  html body #app #sugerenciasRegistro .sugerencia:is(:hover,:focus-visible) {background:#343941!important}
+  html body #app :is(#abrirEscaner,#guardar) {--amp-ink:var(--amp-dark);background:#124780!important}
+  html body #ampPersonalCostos :is(.amp-personal-caja,#ampEmpleadoCredencialesCostos,.amp-cred-valor,.amp-personal-item) {--amp-ink:var(--amp-dark);background:#202a35!important;color-scheme:dark!important}
+  html body #ampPanelEtiquetas :is(select,option) {--amp-ink:var(--amp-light);background:#fff!important;color-scheme:light!important}
+  html body #ampPanelEtiquetas button {--amp-ink:var(--amp-dark);background:#273a50!important}
+  /* Ventanas de edición/consulta oscuras, salvo el diálogo claro de etiquetas. */
+  html body dialog,html body dialog :is(section,fieldset,.amp-ficha-campo,.amp-ficha-preview,.aviso-costo,.aviso-kg,.foto-vacia,.foto-web-panel,.foto-web-opcion,.amp-hist-head,.amp-hist-factura-articulo,.amp-desc-total,.amp-desc-row,.amp-edit-choice,.amp-edit-simbolo) {--amp-ink:var(--amp-dark);background:var(--amp-metal)!important;color-scheme:dark!important}
+  html body dialog :is(input,select,textarea) {--amp-ink:var(--amp-dark);background:#22262b!important;color-scheme:dark!important}
+  html body dialog option {--amp-ink:var(--amp-light);background:#fff!important;color-scheme:light!important}
+  html body #ampEditorPreciosPiloto .sheet-mobile-row {--amp-ink:var(--amp-dark);background:#241c30!important}
+  html body dialog.amp-piloto-etiquetas-dialog {--amp-ink:var(--amp-light);background:#f7f9ff!important;color-scheme:light!important}
+  html body dialog.amp-piloto-etiquetas-dialog :is(button,a) {--amp-ink:var(--amp-dark);background:#273a50!important}
+  html body #configCuentaDialogAMPHX :is(h2,p,label,strong,span,.muted),html body #ampDescuentosDialog :is(h2,p,small,strong,span) {background:transparent!important}
+  html body #configCuentaDialogAMPHX #cambiarClaveAMPHX {--amp-ink:var(--amp-dark);background:#234b79!important}
+  html body :is(#ampDescuentosCerrar,#cerrarConfigAMPHX) {--amp-ink:#abd0ff;background:transparent!important}
+  html body #ampPendientesPanel,html body #ampPendientesPanel :is(.amp-pend-head,.amp-pend-item,button,input:not([type=hidden]):not([type=file])) {--amp-ink:var(--amp-light);background:#fff!important;color-scheme:light!important}
+  html body #ampPendientesPanel :is(#ampPendLector,.amp-pend-foto-card) {--amp-ink:var(--amp-dark);background:#17191b!important;color-scheme:dark!important}
+  html body #ampPendientesPanel #ampPendAviso[data-error=true] {--amp-ink:#8c1c25}
+  html body :is(input,textarea,select,button,a,summary):focus-visible {outline:2px solid #6b8ab2!important;outline-offset:2px!important}
+ }
+ html body :is(h1,h2,h3,h4,h5,h6,legend,.sheet-card-title .nombre-con-foto,header .amp-marca .muted,header a[href],header button,header summary,#ampPendientesAbrir,#ampPanelEtiquetas>strong,#ampEtiquetaCantidad,.amp-promedio-margen-titulo,.amp-hist-head>strong,.amp-hist-producto,.sheet-mobile-row>label,#productoForm .field>label,dialog .field>label,.amp-ficha-campo>label) {
+  white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;min-width:0!important;max-width:100%!important;
+ }
+ html body header .amp-marca,html body header .amp-marca>div {min-width:0!important;max-width:100%!important}
+ html body .sheet-card-title .nombre-con-foto {display:block!important;width:100%!important;box-sizing:border-box!important}
+ html body :is(.amp-promedio-margen-titulo,.amp-hist-producto,#ampPanelEtiquetas>strong) {display:block!important}
+ html body .sheet-card.amp-ficha-desde-widget {outline:2px solid #75b1fc!important;outline-offset:2px!important;scroll-margin-top:10px}
+}
+</style>
+<script id="amp-costos-titulos-unafila-20261227">
+/* Ajusta exclusivamente el tamaño de los títulos visibles a su ancho real.
+   Incluye fichas, módulos y diálogos que se crean después de iniciar sesión.
+   No modifica texto, valores, eventos, consultas ni permisos. */
+(() => {
+ const titles='h1,h2,h3,h4,h5,h6,legend,.sheet-card-title .nombre-con-foto,header .amp-marca .muted,header a[href],header button,header summary,#ampListaModulosCostos a,#ampListaModulosCostos button,#ampPendientesAbrir,#ampPanelEtiquetas>strong,#ampEtiquetaCantidad,.amp-promedio-margen-titulo,.amp-hist-head>strong,.amp-hist-producto,.sheet-mobile-row>label,#productoForm .field>label,dialog .field>label,.amp-ficha-campo>label';
+ const visibility='section,dialog,details,#ampListaModulosCostos,#ampPendientesZona,#ampPanelEtiquetas,header';
+ const original=new WeakMap();
+ const px=x=>parseFloat(x)||0;
+ let scheduled=false;
+ function schedule(){
+  if(scheduled)return;
+  scheduled=true;
+  requestAnimationFrame(fit);
+ }
+ function fit(){
+  scheduled=false;
+  const entries=[];
+  // Restablecer antes de medir, para recuperar el tamaño original al aumentar el ancho.
+  for(const el of document.querySelectorAll(titles)){
+   if(!el.getClientRects().length||!el.textContent.trim()||el.matches('h3:has(.nombre-con-foto)'))continue;
+   if(!original.has(el))original.set(el,[el.style.getPropertyValue('font-size'),el.style.getPropertyPriority('font-size')]);
+   const [value,priority]=original.get(el);
+   if(value)el.style.setProperty('font-size',value,priority);
+   else el.style.removeProperty('font-size');
+   entries.push(el);
+  }
+  // Leer primero, luego escribir: evita recalcular toda la página por cada ficha.
+  const changes=[];
+  for(const el of entries){
+   const st=getComputedStyle(el),size=px(st.fontSize);
+   if(!size||st.display==='none')continue;
+   const range=document.createRange();range.selectNodeContents(el);
+   const width=range.getBoundingClientRect().width;
+   const pad=px(st.paddingLeft)+px(st.paddingRight);
+   const border=px(st.borderLeftWidth)+px(st.borderRightWidth);
+   const own=el.getBoundingClientRect().width-pad-border;
+   const parent=el.parentElement,ps=parent&&getComputedStyle(parent);
+   const outer=parent&&parent.clientWidth-px(ps.paddingLeft)-px(ps.paddingRight)-pad-border-px(st.marginLeft)-px(st.marginRight);
+   // En un inline el padre limita el espacio; los bloques y botones usan su propio ancho.
+   let available=own>0?(outer>0?Math.min(own,outer):own):outer;
+   if(available>0&&width>available-1){
+    // Un pequeño margen evita cortes por el redondeo del navegador.
+    const next=Math.floor((size*(available-1)/width)*10)/10;
+    if(next<size)changes.push([el,Math.max(1,next)]);
+   }
+  }
+  for(const [el,size] of changes)el.style.setProperty('font-size',size+'px','important');
+ }
+ function start(){
+  schedule();
+  window.addEventListener('resize',schedule,{passive:true});
+  document.fonts?.ready.then(schedule);
+  document.fonts?.addEventListener?.('loadingdone',schedule);
+  new MutationObserver(records=>{
+   for(const r of records){
+    if(r.type==='attributes'){
+     if(r.target.matches(visibility)||r.target.matches(titles)){schedule();break}
+    }else{
+     const node=r.target.nodeType===1?r.target:r.target.parentElement;
+     if(node?.closest(titles)||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches(titles)||n.querySelector(titles)))){
+      schedule();break;
+     }
+    }
+   }
+  }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','open','class']});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+</body></html>

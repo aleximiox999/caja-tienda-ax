@@ -12,6 +12,17 @@ const path=require('path');
  const cell=(r,c)=>p.locator('td[data-r="'+r+'"][data-c="'+c+'"]');
  const entry=p.locator('#entry');
  async function put(r,c,v){await cell(r,c).click();await entry.fill(v);await p.locator('#commit').click()}
+ await cell(0,1).click();
+ await p.evaluate(()=>{const e=document.getElementById('entry');e.value='mil bolivianos adelanto a empleado';e.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true,inputType:'insertCompositionText'}))});
+ assert.equal(await entry.inputValue(),'MIL BOLIVIANOS ADELANTO A EMPLEADO');
+ assert.equal(await cell(0,1).locator('.val').innerText(),'MIL BOLIVIANOS ADELANTO A EMPLEADO');
+ assert.equal(await p.evaluate(()=>JSON.parse(window.__saved)[0].cells.B1),'MIL BOLIVIANOS ADELANTO A EMPLEADO');
+ await p.evaluate(()=>{const e=document.getElementById('title');e.value='ejemplo';e.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true,inputType:'insertCompositionText'}))});
+ assert.equal(await p.locator('#title').inputValue(),'EJEMPLO');
+ assert.equal(await p.evaluate(()=>JSON.parse(window.__saved)[0].title),'EJEMPLO');
+ await p.locator('#title').fill('ventas y depósito');
+ await put(1,2,'revisión');assert.equal(await cell(1,2).locator('.val').innerText(),'REVISIÓN');
+ await cell(1,4).click();await entry.fill('=suma(2;3)');assert.equal(await entry.inputValue(),'=SUMA(2;3)');await p.locator('#commit').click();assert.equal(await cell(1,4).locator('.val').innerText(),'5');
  await put(0,1,'venta diaria y depósito');assert.equal(await cell(0,1).locator('.val').innerText(),'VENTA DIARIA Y DEPÓSITO');await put(0,2,'5000');await put(0,3,'500');await cell(0,4).click();await entry.fill('=');
  assert.equal(await cell(0,4).locator('.val').innerText(),'=');
  assert.equal(await cell(0,4).evaluate(el=>el.classList.contains('error')),false);

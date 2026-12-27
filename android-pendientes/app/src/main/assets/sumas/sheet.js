@@ -4,10 +4,10 @@ const F=window.AmphxFormula,$=id=>document.getElementById(id),make=(tag,text,cls
 const bridge=window.AmphxSheets;
 let books=[];try{books=JSON.parse(bridge.load());if(!Array.isArray(books))books=[]}catch(e){}
 let book=null,selected={r:0,c:2},editing=false,drag=null,calendarDate=null,pinch=null,ignoreClickUntil=0;
-const defaultHeaders=['FECHA','DETALLES','INGRESO (Bs)','EGRESO (Bs)','TOTAL (Bs)'], colors=['#ffe9a8','#c8e8c2','#bee2f3','#f6cbd7','#d9c9f4'];
+const defaultHeaders=['FECHA','DETALLES','INGRESO (BS)','EGRESO (BS)','TOTAL (BS)'], colors=['#ffe9a8','#c8e8c2','#bee2f3','#f6cbd7','#d9c9f4'];
 function save(){try{if(!bridge.save(JSON.stringify(books)))throw Error();$('status').textContent='Guardado en el dispositivo';$('status').classList.remove('error');return true}catch(e){$('status').textContent='No se pudo guardar. No cierres esta ficha.';$('status').classList.add('error');return false}}
 function upper(v){return String(v??'').toLocaleUpperCase('es-BO')}
-function plainUpper(v){let x=String(v??'');return x.trimStart().startsWith('=')?x:upper(x)}
+function plainUpper(v){return upper(v)}
 function upperInput(input,convert){const before=input.value,after=convert(before);if(after!==before){let start=input.selectionStart,end=input.selectionEnd;input.value=after;if(start!==null&&end!==null)input.setSelectionRange(convert(before.slice(0,start)).length,convert(before.slice(0,end)).length)}return after}
 function normalizeBook(b){b.title=upper(b.title);b.headers=b.headers.map(upper);for(const k of Object.keys(b.cells))b.cells[k]=plainUpper(b.cells[k])}
 function name(b){return upper(b.title).trim()||'SIN TÍTULO'}
@@ -18,14 +18,14 @@ function currentKey(){return F.key(selected.r,selected.c)}
 function setValue(k,v){v=plainUpper(v).trim();if(v){book.cells[k]=v}else delete book.cells[k]}
 function flush(force=false){if(!book)return true;if(editing){editing=false;setValue(currentKey(),$('entry').value);let ok=save();refresh();return ok}return !force||save()}
 function select(r,c,activate=true){if(!book)return;if(selected.r!==r||selected.c!==c){flush();selected={r,c};editing=false;showSelection();}if(c===0&&activate)openCal();else closeCal()}
-function showSelection(){for(const el of $('table').querySelectorAll('.selected')){el.classList.remove('selected');el.querySelector('.handle')?.remove()}let td=cellElement(selected.r,selected.c);if(td){td.classList.add('selected');if(selected.c!==0){let h=make('div',undefined,'handle');h.setAttribute('role','button');h.setAttribute('aria-label','Arrastrar para rellenar fórmula');h.onpointerdown=startFill;td.append(h)}}$('address').textContent=currentKey();$('entry').disabled=selected.c===0;$('entry').value=book.cells[currentKey()]||'';$('entry').setAttribute('autocapitalize',selected.c===1?'characters':'off');$('entry').placeholder=selected.c===1?'Escribir detalle':'Cantidad o = fórmula';$('commit').disabled=selected.c===0;}
+function showSelection(){for(const el of $('table').querySelectorAll('.selected')){el.classList.remove('selected');el.querySelector('.handle')?.remove()}let td=cellElement(selected.r,selected.c);if(td){td.classList.add('selected');if(selected.c!==0){let h=make('div',undefined,'handle');h.setAttribute('role','button');h.setAttribute('aria-label','Arrastrar para rellenar fórmula');h.onpointerdown=startFill;td.append(h)}}$('address').textContent=currentKey();$('entry').disabled=selected.c===0;$('entry').value=book.cells[currentKey()]||'';$('entry').setAttribute('autocapitalize','characters');$('entry').placeholder=selected.c===1?'Escribir detalle':'Cantidad o = fórmula';$('commit').disabled=selected.c===0;}
 function cellElement(r,c){return $('table').querySelector('td[data-r="'+r+'"][data-c="'+c+'"]')}
 function showDraft(){
- const td=cellElement(selected.r,selected.c), raw=$('entry').value;
+ const td=cellElement(selected.r,selected.c), raw=upper($('entry').value);
  if(td){td.querySelector('.val').textContent=raw;td.classList.remove('error');}
  if(raw.startsWith('=')){$('status').textContent='Escribiendo fórmula · ✓ para calcular';$('status').classList.remove('error')}
 }
-function onDraft(e){if(!book||e?.isComposing)return;editing=true;setValue(currentKey(),upperInput($('entry'),plainUpper));if(save())showDraft()}
+function onDraft(e){if(!book)return;editing=true;setValue(currentKey(),upperInput($('entry'),plainUpper));if(save())showDraft()}
 function canInsertRef(r,c){return editing&&c>=2&&(selected.r!==r||selected.c!==c)&&$('entry').value.trim().startsWith('=')&&/[=+\-*/^(:,;]\s*$/.test($('entry').value)}
 function insertRef(r,c){let input=$('entry'),start=input.selectionStart??input.value.length,end=input.selectionEnd??start,ref=F.key(r,c);input.setRangeText(ref,start,end,'end');input.focus();onDraft()}
 function applyZoom(value,anchor=null){
@@ -44,7 +44,7 @@ function endPinch(e){if(pinch&&e.touches.length<2){pinch=null;ignoreClickUntil=D
 $('sheet').addEventListener('touchend',endPinch);$('sheet').addEventListener('touchcancel',endPinch);
 $('zoomOut').onclick=()=>zoomStep(-10);$('zoomIn').onclick=()=>zoomStep(10);
 $('zoomRange').oninput=()=>{applyZoom(Number($('zoomRange').value));};$('zoomRange').onchange=()=>{save();if(editing)showDraft()};
-function refresh(){if(!book)return;const ev=F.evaluator(book.cells);for(const el of $('table').querySelectorAll('td[data-r]')){let c=+el.dataset.c,k=F.key(+el.dataset.r,c),raw=book.cells[k]||'',v=ev.display(k);el.querySelector('.val').textContent=v|| (c===0?'—':'');el.classList.toggle('error',raw.startsWith('=')&&v.startsWith('#'));el.classList.toggle('numeric',c>=2);el.title=v}showSelection()}
+function refresh(){if(!book)return;const ev=F.evaluator(book.cells);for(const el of $('table').querySelectorAll('td[data-r]')){let c=+el.dataset.c,k=F.key(+el.dataset.r,c),raw=book.cells[k]||'',v=ev.display(k);el.querySelector('.val').textContent=upper(v)|| (c===0?'—':'');el.classList.toggle('error',raw.startsWith('=')&&v.startsWith('#'));el.classList.toggle('numeric',c>=2);el.title=upper(v)}showSelection()}
 function render(){const t=$('table');t.replaceChildren();const cols=make('colgroup');let small=make('col');small.style.width='33px';cols.append(small);for(let c=0;c<book.headers.length;c++){let col=make('col');col.style.width=(book.widths[c]||110)+'px';cols.append(col)}t.append(cols);
 let thead=make('thead'),hr=make('tr');hr.append(make('th','', 'corner'));for(let c=0;c<book.headers.length;c++){let th=make('th',undefined,'head');th.style.width=(book.widths[c]||110)+'px';th.append(make('small',F.colName(c)),make('div',book.headers[c]));th.onclick=()=>select(selected.r,c,false);th.ondblclick=()=>rename(c);let resize=make('div',undefined,'resize');resize.onpointerdown=e=>resizeCol(e,c);th.append(resize);hr.append(th)}thead.append(hr);t.append(thead);
 let tbody=make('tbody');for(let r=0;r<book.rows;r++){let tr=make('tr');tr.append(make('th',r+1,'rowhead'));for(let c=0;c<book.headers.length;c++){let td=make('td',undefined,c===0?'date':'');td.dataset.r=r;td.dataset.c=c;td.append(make('span',undefined,'val'));td.onpointerdown=e=>{if(canInsertRef(r,c))e.preventDefault()};td.onclick=()=>{if(Date.now()<ignoreClickUntil)return;if(canInsertRef(r,c)){insertRef(r,c);return}select(r,c)};td.ondblclick=()=>{if(Date.now()<ignoreClickUntil)return;if(c>0){select(r,c,false);$('entry').focus();$('entry').select()}};tr.append(td)}tbody.append(tr)}t.append(tbody);refresh()}
@@ -67,10 +67,11 @@ function pickDate(d){setValue(currentKey(),d?dateStr(d):'');save();refresh();clo
 function drawCal(){const y=calendarDate.getFullYear(),m=calendarDate.getMonth();$('month').textContent=calendarDate.toLocaleDateString('es-BO',{month:'long',year:'numeric'});let days=$('days');days.replaceChildren();for(const x of ['L','M','X','J','V','S','D'])days.append(make('span',x));for(let i=0;i<(calendarDate.getDay()+6)%7;i++)days.append(make('span',''));let count=new Date(y,m+1,0).getDate();for(let i=1;i<=count;i++){const d=new Date(y,m,i),btn=make('button',i);if(dateStr(d)===dateStr(new Date()))btn.classList.add('today');if(dateStr(d)===book.cells[currentKey()])btn.classList.add('chosen');btn.onclick=()=>pickDate(d);days.append(btn)}}
 function changeMonth(n){calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+n,1);drawCal()}
 $('prevYear').onclick=()=>changeMonth(-12);$('nextYear').onclick=()=>changeMonth(12);$('prevMonth').onclick=()=>changeMonth(-1);$('nextMonth').onclick=()=>changeMonth(1);$('today').onclick=()=>pickDate(new Date());$('clearDate').onclick=()=>pickDate(null);$('closeCal').onclick=closeCal;
-$('new').onclick=create;$('back').onclick=home;$('exit').onclick=()=>{if(bridge)bridge.close()};$('title').oninput=e=>{if(!e.isComposing&&book){book.title=upperInput($('title'),upper);save()}};$('title').oncompositionend=()=>{if(book){book.title=upperInput($('title'),upper);save()}};$('color').oninput=()=>{book.color=$('color').value;save()};
-$('entry').oninput=onDraft;$('entry').oncompositionend=onDraft;
+$('new').onclick=create;$('back').onclick=home;$('exit').onclick=()=>{if(bridge)bridge.close()};function saveTitle(){if(book){book.title=upperInput($('title'),upper);save()}}$('title').oninput=saveTitle;$('title').oncompositionend=saveTitle;$('title').onchange=saveTitle;$('title').onblur=saveTitle;$('color').oninput=()=>{book.color=$('color').value;save()};
+$('entry').oninput=onDraft;$('entry').oncompositionend=onDraft;$('entry').onchange=onDraft;
 $('entry').onblur=()=>flush();$('commit').onclick=()=>{flush();$('entry').blur()};$('entry').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();flush();select(Math.min(book.rows-1,selected.r+1),selected.c,false);$('entry').focus();$('entry').select()}};
 $('addRow').onclick=()=>{flush();if(book.rows>=F.MAX_R)return;book.rows=Math.min(book.rows+10,F.MAX_R);save();render()};$('addCol').onclick=()=>{flush();if(book.headers.length>=F.MAX_C)return;let c=book.headers.length;book.headers.push('COLUMNA '+F.colName(c));book.widths.push(117);save();render()};$('rename').onclick=()=>rename();$('delete').onclick=()=>{if(confirm('¿Eliminar esta ficha y sus cálculos?')){let old=book,idx=books.indexOf(old);books.splice(idx,1);if(save()){book=null;home()}else books.splice(idx,0,old)}};
 window.amphxBack=()=>{if(!$('calendar').classList.contains('hidden'))closeCal();else if(book)home();else if(bridge)bridge.close()};
+for(const b of books)normalizeBook(b);if(books.length)save();
 const initial=bridge?.initial()||'';if(initial==='__new__')create();else if(initial)open(initial);else home();
 })();

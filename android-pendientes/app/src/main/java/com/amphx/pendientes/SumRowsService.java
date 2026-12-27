@@ -8,7 +8,7 @@ public final class SumRowsService extends RemoteViewsService {
  @Override public RemoteViewsFactory onGetViewFactory(Intent i){return new Factory(getApplicationContext());}
  static RemoteViews card(Context c,JSONObject row){
   RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.sum_card);
-  String title=row.optString("title","").trim();if(title.isEmpty())title="SIN TÍTULO";
+  String title=SumStore.upper(row.optString("title","").trim());if(title.isEmpty())title="SIN TÍTULO";
   int bg=NoteStore.DEFAULT_COLOR;try{bg=Color.parseColor(row.optString("color","#ffe9a8"));}catch(Exception ignored){}
   v.setTextViewText(R.id.sum_name,title);v.setInt(R.id.sum_card,"setBackgroundColor",bg);v.setTextColor(R.id.sum_name,TabPrefs.foreground(bg));
   v.setOnClickFillInIntent(R.id.sum_card,new Intent().putExtra("sheet",row.optString("id")));

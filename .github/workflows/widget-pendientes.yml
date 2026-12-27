@@ -1,4 +1,4 @@
-name: AMPHX Widget 2.5.2 SUMAS
+name: AMPHX Widget 2.5.5 SUMAS
 on:
   push:
     branches: [feature/widget-sumas-2.5]
@@ -25,16 +25,20 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright
           node android-pendientes/tests/sumas-ui.cjs
+      - name: Test single-field REPOSICION parser
+        run: |
+          javac -d /tmp/repo-test android-pendientes/app/src/main/java/com/amphx/pendientes/ReplenishmentEntry.java android-pendientes/tests/TestReplenishmentEntry.java
+          java -cp /tmp/repo-test com.amphx.pendientes.TestReplenishmentEntry
       - run: gradle :app:assembleDebug
         working-directory: android-pendientes
       - name: Verify APK
         run: |
-          cp android-pendientes/app/build/outputs/apk/debug/app-debug.apk "APK WIDGET AMPHX 2.5.2 SUMAS.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "APK WIDGET AMPHX 2.5.2 SUMAS.apk"
+          cp android-pendientes/app/build/outputs/apk/debug/app-debug.apk "APK WIDGET AMPHX 2.5.5 SUMAS.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "APK WIDGET AMPHX 2.5.5 SUMAS.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: AMPHX-Widget-2.5.2-SUMAS
-          path: 'APK WIDGET AMPHX 2.5.2 SUMAS.apk'
+          name: AMPHX-Widget-2.5.5-SUMAS
+          path: 'APK WIDGET AMPHX 2.5.5 SUMAS.apk'
           if-no-files-found: error
       - name: Package official Android signer for private local signing
         uses: actions/upload-artifact@v4

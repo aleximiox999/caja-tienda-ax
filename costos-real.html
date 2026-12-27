@@ -5542,4 +5542,320 @@ html body #configCuentaDialogAMPHX::backdrop{background:#000a!important;}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});
  else iniciar();
 })();
-</script></body></html>
+</script>
+<style id="amp-costos-contraste-integral-20261227">
+/* COSTOS únicamente. La capa prioritaria evita que los temas históricos
+   vuelvan a imponer texto blanco sobre una superficie clara (o al revés).
+   Cada superficie establece su propio color de tinta, que heredan sus hijos.
+   No se modifica la hoja compartida por VENTAS ni ningún dato del inventario. */
+@layer ampCostosLegibilidad {
+ @media (forced-colors:none) {
+  html body {
+   --amp-ink:#17191b;
+   --amp-dark-ink:#fff;
+   --amp-light-ink:#17191b;
+   --amp-dark-metal:linear-gradient(145deg,#34383e,#17191d 65%,#25282d);
+  }
+  /* El texto usa la tinta de la superficie, incluidos los elementos dinámicos. */
+  html body, html body :where(main,header,section,article,aside,div,dialog,h1,h2,h3,h4,h5,h6,p,label,legend,fieldset,strong,b,em,small,span,a,button,input,textarea,select,option,output,th,td,summary,caption,dt,dd,li,svg,i) {
+   color:var(--amp-ink)!important;
+   -webkit-text-fill-color:currentColor!important;
+   text-shadow:none!important;
+  }
+  /* Fichas y demás superficies blancas. */
+  html body :is(main.wrap,main.wrap>header,#listado,#listado>.actions,.listado-con-indice-costos,.listado-contenido-costos,#tarjetas article.sheet-card,#tarjetas .sheet-card-title,#tarjetas .sheet-actions,#tarjetas .sheet-tools,#tarjetas .amp-card-status-row,#tarjetas .amp-botones-etiquetas,#ampPanelEtiquetas) {
+   --amp-ink:var(--amp-light-ink);
+   background:#fff!important;
+   color-scheme:light!important;
+  }
+  html body #tarjetas :is(.sheet-mobile-row,.sheet-provider-row) {
+   --amp-ink:var(--amp-light-ink);
+   background:#fafafa!important;
+   color-scheme:light!important;
+  }
+  html body #tarjetas :is(.sheet-result,.amp-monto-campo,.amp-utilidad-recuadro,.amp-historial-trigger,input.sheet-input,output) {
+   --amp-ink:var(--amp-light-ink);
+   background:#fff!important;
+   color-scheme:light!important;
+  }
+  html body #tarjetas .amp-monto-campo>input.sheet-input,
+  html body #tarjetas .amp-utilidad-recuadro :is(output,.sheet-result,span,strong,small) {
+   --amp-ink:inherit;
+   background:transparent!important;
+   color-scheme:inherit!important;
+  }
+  /* Precio de venta: negro metalizado, incluido el sufijo Bs y el modo edición. */
+  html body #tarjetas [data-amp-campo="venta"]>.amp-monto-campo {
+   --amp-ink:var(--amp-dark-ink);
+   background:var(--amp-dark-metal)!important;
+   color-scheme:dark!important;
+  }
+  html body #tarjetas .sheet-card-title .nombre-con-foto {
+   --amp-ink:inherit;
+   background:transparent!important;
+  }
+  html body #tarjetas .amp-historial-badge {
+   --amp-ink:var(--amp-dark-ink);
+   background:#292d33!important;
+  }
+  /* Elementos activos y mensajes conservan su significado. */
+  html body :is(.pill,.status,.calculo,.alerta-item,.amp-foto-vista,#ampIconHelp,#ampLupaIndiceCostos,#ampMargenPromedioPanel,.indice-alfabetico-costos,#ampModulosLista,#ampModulosCompactos>summary,#ampVozCostosPanel) {
+   --amp-ink:var(--amp-dark-ink);
+   background:var(--amp-dark-metal)!important;
+   color-scheme:dark!important;
+  }
+  html body :is(.error,.sheet-error,.error-costo) {
+   --amp-ink:#ffe6e6;
+   background:#36191b!important;
+  }
+  html body :is(#accesoCargando,#login,#restablecer) {
+   --amp-ink:var(--amp-dark-ink);
+   background:#101419!important;
+   color-scheme:dark!important;
+  }
+  html body :is(#accesoCargando,#login,#restablecer) button {
+   --amp-ink:var(--amp-light-ink);
+   background:#fff!important;
+  }
+  /* Controles: valores y placeholders siempre usan la misma paleta que su fondo. */
+  html body :is(button,a.amp-cabecera-control,input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),select,textarea) {
+   --amp-ink:var(--amp-dark-ink);
+   background:var(--amp-dark-metal)!important;
+   color-scheme:dark!important;
+   caret-color:var(--amp-ink)!important;
+  }
+  html body :is(input,textarea)::placeholder {
+   color:var(--amp-ink)!important;
+   -webkit-text-fill-color:currentColor!important;
+   opacity:1!important;
+  }
+  html body :is(input,textarea):-webkit-autofill {
+   -webkit-text-fill-color:#17191b!important;
+   -webkit-box-shadow:0 0 0 1000px #fff inset!important;
+   caret-color:#17191b!important;
+  }
+  html body option {
+   --amp-ink:var(--amp-light-ink);
+   background:#fff!important;
+   color-scheme:light!important;
+  }
+  html body :is(#listado>.actions select,#tarjetas input.sheet-input,#ampPanelEtiquetas select) {
+   --amp-ink:var(--amp-light-ink);
+   background:#fff!important;
+   color-scheme:light!important;
+  }
+  html body #tarjetas .amp-monto-campo>input.sheet-input {
+   --amp-ink:inherit;
+   background:transparent!important;
+   color-scheme:inherit!important;
+  }
+  html body :is(#tarjetas .sheet-actions button:not(.amp-marca-btn),#tarjetas .sheet-card-details button,main.wrap>header>div>button,main.wrap>header a[href],#listado>.actions button,#ampPanelEtiquetas button) {
+   --amp-ink:var(--amp-light-ink);
+   background:#fff!important;
+   color-scheme:light!important;
+  }
+  /* Los enlaces principales y el buscador conservan el negro metalizado. */
+  html body main.wrap>header a[href]:not(.amp-cabecera-control):not(#ampIrProductos):not(#ampIrEmpleados),
+  html body :is(#listado #buscar,#listado #ampRegistroRapido,#listado #ampVozCostosBtn,#ampPendientesAbrir) {
+   --amp-ink:var(--amp-dark-ink);
+   background:var(--amp-dark-metal)!important;
+   color-scheme:dark!important;
+  }
+  html body #ampModulosLista :is(a,button),
+  html body #ampVozCostosPanel button {
+   --amp-ink:var(--amp-dark-ink);
+   background:#272b31!important;
+   color-scheme:dark!important;
+  }
+  html body #ampVozCostosBtn[aria-pressed="true"],
+  html body #productoForm :is(#abrirEscaner,#guardar) {
+   --amp-ink:var(--amp-dark-ink);
+   background:#124780!important;
+  }
+  html body #listado :is(#sugerencias,#sugerencias .sugerencia,#sugerencias .sugerencia-vacia) {
+   --amp-ink:var(--amp-light-ink);
+   background:#fff!important;
+   color-scheme:light!important;
+  }
+  html body #listado #sugerencias .sugerencia:is(:hover,:focus-visible) {
+   background:#e4e8ec!important;
+  }
+  /* Registro metalizado en móvil; encabezado oscuro sobre el blanco de PC. */
+  html body #app {
+   --amp-ink:var(--amp-dark-ink);
+   background:var(--amp-dark-metal)!important;
+   color-scheme:dark!important;
+  }
+  html body #app :is(#productoForm .field,#sugerenciasRegistro,#sugerenciasRegistro .sugerencia,#sugerenciasRegistro .sugerencia-vacia) {
+   --amp-ink:var(--amp-dark-ink);
+   background:#181b1f!important;
+   color-scheme:dark!important;
+  }
+  html body #app #sugerenciasRegistro .sugerencia:is(:hover,:focus-visible) {
+   background:#343941!important;
+  }
+  @media screen and (min-width:761px) and (any-pointer:fine) {
+   html body #app {
+    --amp-ink:var(--amp-light-ink);
+    background:transparent!important;
+    color-scheme:light!important;
+   }
+  }
+  /* Tabla de escritorio, incluso si se habilita una vista distinta de fichas. */
+  html body #listado :is(table,thead,tbody,tr,td,th) {
+   --amp-ink:var(--amp-dark-ink);
+   background:#292d33!important;
+   color-scheme:dark!important;
+  }
+  html body #listado .indice-alfabetico-costos button {
+   --amp-ink:var(--amp-dark-ink);
+   background:#22262b!important;
+  }
+  html body #listado .indice-alfabetico-costos button[aria-pressed="true"] {
+   background:#424951!important;
+  }
+  /* Ventanas: fondos claros de edición y fondos oscuros de consulta. */
+  html body dialog,html body dialog :is(.aviso-kg,.foto-vacia,.foto-web-panel,.foto-web-opcion,.amp-hist-head,.amp-hist-factura-articulo,.amp-desc-total,.amp-desc-row) {
+   --amp-ink:var(--amp-dark-ink);
+   background:var(--amp-dark-metal)!important;
+   color-scheme:dark!important;
+  }
+  html body :is(#ampEditarMenu,#ampEditorFichaCompleta,#editorCostosDialog,#editorNombreProducto,#editorExistencias),
+  html body :is(#ampEditarMenu,#ampEditorFichaCompleta,#editorCostosDialog,#editorNombreProducto,#editorExistencias) :is(section,fieldset,.amp-ficha-campo,.amp-ficha-preview,.aviso-costo,.calculo,.amp-edit-choice,button,input:not([type=hidden]),select,textarea) {
+   --amp-ink:var(--amp-light-ink);
+   background:#f5f6f7!important;
+   color-scheme:light!important;
+  }
+  html body #ampEditarMenu .amp-edit-simbolo {
+   --amp-ink:var(--amp-light-ink);
+   background:#e1e4e7!important;
+  }
+  html body #ampEditarMenu button.amp-edit-choice:is(:hover,:focus-visible) {
+   background:#e1e4e7!important;
+  }
+  html body :is(#ampEditorFichaCompleta,#editorCostosDialog) :is(.amp-ficha-error,.error-costo) {
+   --amp-ink:#8c1c25;
+   background:#fff0f0!important;
+  }
+  html body :is(#ampDescuentosDialog,#configCuentaDialogAMPHX) :is(#ampDescuentosCerrar,#cerrarConfigAMPHX,#cambiarClaveAMPHX,#ampDescuentosRefrescar) {
+   --amp-ink:var(--amp-dark-ink);
+   background:#303741!important;
+  }
+  html body #ampDescuentosDialog #ampDescuentosCerrar {
+   --amp-ink:#abd0ff;
+   background:transparent!important;
+  }
+  html body #configCuentaDialogAMPHX #cambiarClaveAMPHX {background:#234b79!important}
+  /* Escáner y pendientes: blanco en la pantalla principal, negro en cámara o editor. */
+  html body #ampPendientesPanel,html body #ampPendientesPanel :is(.amp-pend-head,.amp-pend-item,button,input:not([type=hidden]):not([type=file])) {
+   --amp-ink:var(--amp-light-ink);
+   background:#fff!important;
+   color-scheme:light!important;
+  }
+  html body #ampPendientesPanel :is(#ampPendLector,.amp-pend-foto-card) {
+   --amp-ink:var(--amp-dark-ink);
+   background:#17191b!important;
+   color-scheme:dark!important;
+  }
+  html body #ampPendientesPanel #ampPendLector :is(button,select) {
+   --amp-ink:var(--amp-light-ink);
+   background:#fff!important;
+  }
+  html body #ampPendientesPanel #ampPendAviso[data-error="true"] {
+   --amp-ink:#8c1c25;
+  }
+  /* Iconos de trazo heredan la tinta de su control, no el tema anterior. */
+  html body #tarjetas .sheet-actions button:not(.amp-marca-btn) :is(svg,svg *) {stroke:currentColor!important}
+  html body #tarjetas .amp-marca-btn.amp-marca-verde {--amp-ink:#fff;background:#00843d!important}
+  html body #tarjetas .amp-marca-btn.amp-marca-amarillo {--amp-ink:#17191b;background:#f3d35d!important}
+  html body #tarjetas .amp-marca-btn.amp-marca-rojo {--amp-ink:#fff;background:#a82937!important}
+  /* Foco visible contra blanco y contra negro, sin cambiar el estado del control. */
+  html body :is(input,textarea,select,button,a,summary):focus-visible {
+   outline:2px solid #6b8ab2!important;
+   outline-offset:2px!important;
+  }
+ }
+ /* Titulares elásticos en cualquier resolución. No se truncan ni dividen palabras. */
+ html body :is(h1,h2,h3,h4,h5,h6,legend,.sheet-card-title .nombre-con-foto,header .amp-marca .muted,header a[href],header button,header summary,#ampModulosLista :is(a,button),#ampPendientesAbrir,#ampPanelEtiquetas>strong,#ampEtiquetaCantidad,.amp-promedio-margen-titulo,.amp-hist-head>strong,.amp-hist-producto,.sheet-mobile-row>label,#productoForm .field>label,dialog .field>label,.amp-ficha-campo>label) {
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  min-width:0!important;
+  max-width:100%!important;
+ }
+ html body header .amp-marca,html body header .amp-marca>div {min-width:0!important;max-width:100%!important}
+ html body .sheet-card-title .nombre-con-foto {display:block!important;width:100%!important;box-sizing:border-box!important}
+ html body :is(.amp-promedio-margen-titulo,.amp-hist-producto,#ampPanelEtiquetas>strong) {display:block!important}
+}
+</style>
+<script id="amp-costos-titulos-unafila-20261227">
+/* Ajusta exclusivamente el tamaño de los títulos visibles a su ancho real.
+   Incluye fichas, módulos y diálogos que se crean después de iniciar sesión.
+   No modifica texto, valores, eventos, consultas ni permisos. */
+(() => {
+ const titles='h1,h2,h3,h4,h5,h6,legend,.sheet-card-title .nombre-con-foto,header .amp-marca .muted,header a[href],header button,header summary,#ampModulosLista a,#ampModulosLista button,#ampPendientesAbrir,#ampPanelEtiquetas>strong,#ampEtiquetaCantidad,.amp-promedio-margen-titulo,.amp-hist-head>strong,.amp-hist-producto,.sheet-mobile-row>label,#productoForm .field>label,dialog .field>label,.amp-ficha-campo>label';
+ const visibility='section,dialog,details,#ampModulosLista,#ampPendientesZona,#ampPanelEtiquetas,header';
+ const original=new WeakMap();
+ const px=x=>parseFloat(x)||0;
+ let scheduled=false;
+ function schedule(){
+  if(scheduled)return;
+  scheduled=true;
+  requestAnimationFrame(fit);
+ }
+ function fit(){
+  scheduled=false;
+  const entries=[];
+  // Restablecer antes de medir, para recuperar el tamaño original al aumentar el ancho.
+  for(const el of document.querySelectorAll(titles)){
+   if(!el.getClientRects().length||!el.textContent.trim()||el.matches('h3:has(.nombre-con-foto)'))continue;
+   if(!original.has(el))original.set(el,[el.style.getPropertyValue('font-size'),el.style.getPropertyPriority('font-size')]);
+   const [value,priority]=original.get(el);
+   if(value)el.style.setProperty('font-size',value,priority);
+   else el.style.removeProperty('font-size');
+   entries.push(el);
+  }
+  // Leer primero, luego escribir: evita recalcular toda la página por cada ficha.
+  const changes=[];
+  for(const el of entries){
+   const st=getComputedStyle(el),size=px(st.fontSize);
+   if(!size||st.display==='none')continue;
+   const range=document.createRange();range.selectNodeContents(el);
+   const width=range.getBoundingClientRect().width;
+   const pad=px(st.paddingLeft)+px(st.paddingRight);
+   const border=px(st.borderLeftWidth)+px(st.borderRightWidth);
+   const own=el.getBoundingClientRect().width-pad-border;
+   const parent=el.parentElement,ps=parent&&getComputedStyle(parent);
+   const outer=parent&&parent.clientWidth-px(ps.paddingLeft)-px(ps.paddingRight)-pad-border-px(st.marginLeft)-px(st.marginRight);
+   // En un inline el padre limita el espacio; los bloques y botones usan su propio ancho.
+   let available=own>0?(outer>0?Math.min(own,outer):own):outer;
+   if(available>0&&width>available-1){
+    // Un pequeño margen evita cortes por el redondeo del navegador.
+    const next=Math.floor((size*(available-1)/width)*10)/10;
+    if(next<size)changes.push([el,Math.max(1,next)]);
+   }
+  }
+  for(const [el,size] of changes)el.style.setProperty('font-size',size+'px','important');
+ }
+ function start(){
+  schedule();
+  window.addEventListener('resize',schedule,{passive:true});
+  document.fonts?.ready.then(schedule);
+  document.fonts?.addEventListener?.('loadingdone',schedule);
+  new MutationObserver(records=>{
+   for(const r of records){
+    if(r.type==='attributes'){
+     if(r.target.matches(visibility)||r.target.matches(titles)){schedule();break}
+    }else{
+     const node=r.target.nodeType===1?r.target:r.target.parentElement;
+     if(node?.closest(titles)||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches(titles)||n.querySelector(titles)))){
+      schedule();break;
+     }
+    }
+   }
+  }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','open','class']});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+</body></html>

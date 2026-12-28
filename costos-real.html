@@ -4809,7 +4809,24 @@ html body #ampDescuentosDialog #ampDescuentosRefrescar{display:block;width:100%;
 html body #ampDescuentosDialog #ampDescuentosEstado{font-size:12px!important;margin:7px 0 0!important}
 @media(max-width:480px){html body #ampDescuentosDialog{padding:12px!important}.amp-desc-row{padding:9px!important}}
 </style>
-</head><body><main class="wrap"><header id="ampCabeceraCostos"><div id="ampSalidaRapida" class="hidden"><button id="ampSalirX" type="button" aria-label="Opciones de salida" aria-controls="ampSalidaMenu" aria-expanded="false" title="Opciones de salida">×</button><div id="ampSalidaMenu" class="hidden"><button id="salir" type="button">CERRAR SESIÓN</button></div></div><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1><div class="amp-estado-en-titulo"><span id="estadoRolAMPHX" class="pill hidden amp-cabecera-control">ESTADO: ADMINISTRADOR</span></div></div></div><div id="ampEmpleadosCabecera" class="amp-empleados-cabecera hidden">
+<style id="amp-ficha-rapida-20261227">
+@layer amp-ficha-rapida {
+ html.amp-ficha-individual #listado>.actions,
+ html.amp-ficha-individual #indiceAlfabeticoCostos,
+ html.amp-ficha-individual #listado .scroll,
+ html.amp-ficha-individual #ampEmpleadosCabecera,
+ html.amp-ficha-individual #ampMargenPromedioPanel,
+ html.amp-ficha-individual #ampPendientesZona,
+ html.amp-ficha-individual #alertasInventario {display:none!important}
+ html.amp-ficha-individual #listado .listado-con-indice-costos {display:block!important;grid-template-columns:minmax(0,1fr)!important;padding:0!important}
+ html.amp-ficha-individual #listado .listado-contenido-costos {padding:0!important;width:100%!important}
+ html.amp-ficha-individual #listado #tarjetas {display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+ html.amp-ficha-individual #ampFichaRapidaControles:not(.hidden) {display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 8px}
+ html.amp-ficha-individual #ampFichaRapidaControles> :is(button,a) {flex:1 1 140px;min-width:0;min-height:40px;box-sizing:border-box;text-align:center;white-space:nowrap;border:1px solid #677b94;border-radius:9px;padding:8px;background:#263a50!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-decoration:none;font:700 clamp(11px,3vw,14px) system-ui}
+ html.amp-ficha-individual #ampFichaRapidaEstado {flex:1 0 100%;font-size:12px;font-weight:600;margin:0;color:#17191b!important;-webkit-text-fill-color:#17191b!important;background:#fff!important;border-radius:6px;padding:4px 6px}
+ html.amp-ficha-individual #ampFichaRapidaEstado[data-error="true"] {color:#991b30!important;-webkit-text-fill-color:#991b30!important}
+}
+</style></head><body><main class="wrap"><header id="ampCabeceraCostos"><div id="ampSalidaRapida" class="hidden"><button id="ampSalirX" type="button" aria-label="Opciones de salida" aria-controls="ampSalidaMenu" aria-expanded="false" title="Opciones de salida">×</button><div id="ampSalidaMenu" class="hidden"><button id="salir" type="button">CERRAR SESIÓN</button></div></div><div class="amp-marca"><span class="amp-marca-icono" role="button" tabindex="0" aria-label="Toca dos veces para ampliar el logo de TIENDA AMPHX" title="Doble toque o doble clic para ampliar el logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM5 9V4h14v5M9 20v-7h6v7M3 9l3 3 3-3 3 3 3-3 3 3 3-3"/></svg></span><div><div class="muted">SISTEMA DE INVENTARIO</div><h1>TIENDA AMPHX · COSTOS</h1><div class="amp-estado-en-titulo"><span id="estadoRolAMPHX" class="pill hidden amp-cabecera-control">ESTADO: ADMINISTRADOR</span></div></div></div><div id="ampEmpleadosCabecera" class="amp-empleados-cabecera hidden">
 <details id="ampModulosCostos" class="amp-modulos-costos">
 <summary>MÓDULOS</summary>
 <div class="amp-modulos-contenido">
@@ -4885,7 +4902,7 @@ html body #ampDescuentosDialog #ampDescuentosEstado{font-size:12px!important;mar
  <p id="ampEmpleadoEstadoCostos" role="status" aria-live="polite"></p>
 </section>
 
-<section id="listado" class="hidden"><h2 id="tituloListadoCostos">BUSCADOR DE PRODUCTOS · FILTROS</h2><div class="actions"><div class="busqueda-wrap"><input id="buscar" placeholder="PRODUCTOS Y CÓDIGOS" aria-label="BUSCAR PRODUCTOS Y CÓDIGOS" autocomplete="off" aria-controls="sugerencias" aria-expanded="false" aria-autocomplete="list"><button type="button" id="ampVozCostosBtn" title="CONSULTAR COSTOS POR VOZ" aria-label="CONSULTAR COSTOS POR VOZ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button><div id="sugerencias" class="sugerencias hidden" style="display:none" role="listbox" aria-label="Sugerencias de productos y proveedores"></div><div class="filtro-proveedor-costos"><select id="filtrarProveedorCostos" aria-label="Filtrar productos por proveedor"><option value="">TODOS LOS PROVEEDORES</option></select></div><div class="filtro-proveedor-costos"><select id="filtrarMarcaCostos" aria-label="Filtrar por marca"><option value="">TODAS LAS MARCAS</option></select></div><div class="amp-filtro-vista-costos"><select id="ampVistaCostos" aria-label="Filtrar fichas de COSTOS"><option value="fichas">FICHAS DE PRODUCTOS</option><option value="recientes">RECIÉN INGRESADOS</option><option value="sin_codigo">PRODUCTOS SIN CÓDIGO DE BARRAS</option><option value="alfabetico">ORDEN ALFABÉTICO (A-Z)</option></select></div><div class="filtro-proveedor-costos"><select id="filtrarCategoriaCostos" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select></div><div class="amp-filtros-botones"><button type="button" id="ampPendientesAbrir" aria-expanded="false" aria-controls="ampPendientesPanel">ESCANEAR PRODUCTOS PENDIENTES</button><button class="alt" id="recargar" type="button">ACTUALIZAR</button></div><div id="ampPendientesZona" class="hidden" aria-label="Productos pendientes de registrar">
+<section id="listado" class="hidden"><h2 id="tituloListadoCostos">BUSCADOR DE PRODUCTOS · FILTROS</h2><div id="ampFichaRapidaControles" class="hidden"><a id="ampFichaRapidaCatalogo" href="./costos-real.html">VER TODOS LOS PRODUCTOS</a><button id="ampFichaRapidaActualizar" type="button">ACTUALIZAR FICHA</button><p id="ampFichaRapidaEstado" role="status" aria-live="polite"></p></div><div class="actions"><div class="busqueda-wrap"><input id="buscar" placeholder="PRODUCTOS Y CÓDIGOS" aria-label="BUSCAR PRODUCTOS Y CÓDIGOS" autocomplete="off" aria-controls="sugerencias" aria-expanded="false" aria-autocomplete="list"><button type="button" id="ampVozCostosBtn" title="CONSULTAR COSTOS POR VOZ" aria-label="CONSULTAR COSTOS POR VOZ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button><div id="sugerencias" class="sugerencias hidden" style="display:none" role="listbox" aria-label="Sugerencias de productos y proveedores"></div><div class="filtro-proveedor-costos"><select id="filtrarProveedorCostos" aria-label="Filtrar productos por proveedor"><option value="">TODOS LOS PROVEEDORES</option></select></div><div class="filtro-proveedor-costos"><select id="filtrarMarcaCostos" aria-label="Filtrar por marca"><option value="">TODAS LAS MARCAS</option></select></div><div class="amp-filtro-vista-costos"><select id="ampVistaCostos" aria-label="Filtrar fichas de COSTOS"><option value="fichas">FICHAS DE PRODUCTOS</option><option value="recientes">RECIÉN INGRESADOS</option><option value="sin_codigo">PRODUCTOS SIN CÓDIGO DE BARRAS</option><option value="alfabetico">ORDEN ALFABÉTICO (A-Z)</option></select></div><div class="filtro-proveedor-costos"><select id="filtrarCategoriaCostos" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select></div><div class="amp-filtros-botones"><button type="button" id="ampPendientesAbrir" aria-expanded="false" aria-controls="ampPendientesPanel">ESCANEAR PRODUCTOS PENDIENTES</button><button class="alt" id="recargar" type="button">ACTUALIZAR</button></div><div id="ampPendientesZona" class="hidden" aria-label="Productos pendientes de registrar">
  
  <section id="ampPendientesPanel" class="hidden" role="dialog" aria-modal="true" aria-label="Productos pendientes">
   <div class="amp-pend-contenido">
@@ -5006,12 +5023,14 @@ iniciarPendientesAmphx(db);
 window.dispatchEvent(new Event('amphx-costos-ready'));
 const $=id=>document.getElementById(id),nombreMedida=p=>p?.unidad_medida==='kg'?'kg':'unidades',unidadCorta=p=>p?.unidad_medida==='kg'?'kg':'unidad',conMedida=(n,p)=>Number(n||0).toLocaleString('es-BO',{maximumFractionDigits:3})+' '+nombreMedida(p),bs=n=>Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2})+' Bs';
 let productos=[],compras=[],costos=[],movimientos=[];
+const ampFichaWidgetId=(()=>{const id=new URLSearchParams(location.search).get('producto');return id&&/^[1-9]\d{0,18}$/.test(id)&&BigInt(id)<=9223372036854775807n?id:null})();
+if(ampFichaWidgetId)document.documentElement.classList.add('amp-ficha-individual');
 /* Promedio global seguro: calculado en Supabase sin límite de 1000 filas, con RLS de administrador.
    Cada ficha pesa una vez; se usa la última compra y el margen sobre precio de venta. */
 let ampMargenCanal=null,ampMargenTimer=null,ampMargenDebounce=null,ampMargenPedido=0;
 async function ampActualizarMargenPromedio(){
  const valor=$('ampMargenPromedioValor'),detalle=$('ampMargenPromedioDetalle'),nota=$('ampMargenPromedioNota');
- if(!valor||$('listado').classList.contains('hidden'))return;
+ if(ampFichaWidgetId||!valor||$('listado').classList.contains('hidden'))return;
  const pedido=++ampMargenPedido;
  try{
   const {data,error}=await db.rpc('amp_resumen_margen_costos');
@@ -5034,6 +5053,7 @@ async function ampActualizarMargenPromedio(){
  }
 }
 function ampProgramarMargenPromedio(){
+ if(ampFichaWidgetId)return;
  clearTimeout(ampMargenDebounce);
  ampMargenDebounce=setTimeout(()=>{void ampActualizarMargenPromedio();},350);
 }
@@ -5070,7 +5090,7 @@ function mostrarExitoProductoNuevo(){
  aviso.classList.remove('hidden');
  tiempoAvisoExitoProducto=setTimeout(()=>aviso.classList.add('hidden'),3600);
 }
-function estado(m,error=false){$('estado').textContent=m;$('estado').classList.toggle('error',error)}
+function estado(m,error=false){$('estado').textContent=m;$('estado').classList.toggle('error',error);if(ampFichaWidgetId){const s=$('ampFichaRapidaEstado');s.textContent=m;s.dataset.error=String(error)}}
 let recuperando=false;function mostrar(ok){$('ampEmpleadosCabecera').classList.toggle('hidden',!ok);$('ampPersonalCostos').classList.add('hidden');if(!ok)ampEmpleadoOcultarCredenciales();document.getElementById('ampPanelEtiquetas')?.classList.add('hidden');$('ampMargenPromedioPanel').classList.toggle('hidden',!ok);document.querySelector('.wrap>header')?.classList.toggle('amp-con-margen',ok);$('accesoCargando').classList.add('hidden');if(!ok)$('alertasInventario').classList.add('hidden');$('login').classList.toggle('hidden',ok);$('app').classList.add('hidden');$('listado').classList.toggle('hidden',!ok);$('salir').classList.toggle('hidden',!ok);$('ampSalidaRapida').classList.toggle('hidden',!ok);if(!ok){$('ampSalidaMenu').classList.add('hidden');$('ampSalirX').setAttribute('aria-expanded','false');}$('ampPendientesZona').classList.toggle('hidden',!ok);$('estadoRolAMPHX').classList.toggle('hidden',!ok);$('configCuentaAMPHX').classList.toggle('hidden',!ok);if(!ok){$('configCuentaDialogAMPHX').close();if($('ampDescuentosDialog').open)$('ampDescuentosDialog').close()}}
 let ampVerificandoAcceso=false;
 function ampLimiteAcceso(p,ms=12000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('La verificación de sesión está tardando demasiado')),ms)})]).finally(()=>clearTimeout(timer))}
@@ -5219,37 +5239,58 @@ async function leerAMPHX(construirConsulta){
  return {data:null,error:ultimoError||new Error('No se pudo completar la consulta.')};
 }
 let ampPrimerListado=true;
-/* Enlaces del buscador rápido: solo después de validar el administrador y
-   cargar el catálogo real. El ID evita abrir una ficha de nombre parecido. */
-let ampFichaWidgetId=new URLSearchParams(location.search).get('producto');
-function ampAbrirFichaDesdeWidget(){
- const id=ampFichaWidgetId;
- if(!id)return;
- ampFichaWidgetId=null;
- if(!/^\d{1,20}$/.test(id))return;
- const ficha=Array.from($('tarjetas').querySelectorAll('.sheet-card[data-producto-id]')).find(e=>e.dataset.productoId===id);
- if(!ficha){estado('No se encontró la ficha solicitada. Podés buscarla manualmente.');return;}
- ficha.classList.add('amp-ficha-desde-widget');
- requestAnimationFrame(()=>requestAnimationFrame(()=>ficha.scrollIntoView({block:'start',behavior:'instant'})));
+// Acceso directo desde BUSCAR: las cuatro lecturas se limitan al ID solicitado.
+// Solo se ejecuta tras la misma verificación de administrador de COSTOS.
+function ampURLFicha(id=null){
+ const url=new URL(location.href);
+ if(id===null)url.searchParams.delete('producto');else url.searchParams.set('producto',String(id));
+ url.hash='';return url.href;
+}
+if(ampFichaWidgetId){
+ $('ampFichaRapidaControles').classList.remove('hidden');
+ $('ampFichaRapidaCatalogo').href=ampURLFicha();
+ $('ampFichaRapidaActualizar').onclick=()=>void cargar();
+}
+async function ampLeerPaginas(construirConsulta){
+ const data=[];const tam=500;
+ for(let offset=0;;offset+=tam){
+  const r=await leerAMPHX(()=>construirConsulta().range(offset,offset+tam-1));
+  if(r.error)return r;
+  if(!Array.isArray(r.data))return {data:null,error:new Error('Respuesta incompleta de Supabase')};
+  data.push(...r.data);
+  if(r.data.length<tam)return {data,error:null};
+ }
+}
+// Algunas operaciones comparan nombres/códigos con otros productos.
+// Se consulta únicamente esa información cuando la operación se solicita.
+async function ampProductosParaValidar(){
+ if(!ampFichaWidgetId)return productos;
+ const r=await ampLeerPaginas(()=>db.from('productos').select('id,detalles,codigo_barras,unidad_medida,precio_venta').eq('activo',true).order('id'));
+ if(r.error)throw r.error;
+ return r.data;
 }
 async function cargar(){
  if(ampxCargandoDatos)return false;
  ampxCargandoDatos=true;
- const recargar=$('recargar');
- recargar.disabled=true;
- estado('Consultando inventario, compras y costos en Supabase…');
+ const recargar=$('recargar'),rapida=$('ampFichaRapidaActualizar');
+ recargar.disabled=true;rapida.disabled=true;
+ estado(ampFichaWidgetId?'CARGANDO FICHA DEL PRODUCTO…':'Consultando inventario, compras y costos en Supabase…');
  try{
-  const consultas=[
-   ()=>db.from('productos').select('*').eq('activo',true).order('detalles'),
-   ()=>db.from('compras').select('*').order('fecha_registro',{ascending:false}),
-   ()=>db.from('costos_productos').select('*'),
-   ()=>db.from('movimientos_inventario').select('producto_id,tipo,cantidad')
+  const consultas=ampFichaWidgetId?[
+   ()=>leerAMPHX(()=>db.from('productos').select('*').eq('activo',true).eq('id',ampFichaWidgetId)),
+   ()=>ampLeerPaginas(()=>db.from('compras').select('*').eq('producto_id',ampFichaWidgetId).order('fecha_registro',{ascending:false}).order('id',{ascending:false})),
+   ()=>leerAMPHX(()=>db.from('costos_productos').select('*').eq('producto_id',ampFichaWidgetId)),
+   ()=>ampLeerPaginas(()=>db.from('movimientos_inventario').select('producto_id,tipo,cantidad').eq('producto_id',ampFichaWidgetId).order('id'))
+  ]:[
+   ()=>leerAMPHX(()=>db.from('productos').select('*').eq('activo',true).order('detalles')),
+   ()=>leerAMPHX(()=>db.from('compras').select('*').order('fecha_registro',{ascending:false})),
+   ()=>leerAMPHX(()=>db.from('costos_productos').select('*')),
+   ()=>leerAMPHX(()=>db.from('movimientos_inventario').select('producto_id,tipo,cantidad'))
   ];
-  const results=await Promise.all(consultas.map(leerAMPHX));
+  const results=await Promise.all(consultas.map(consulta=>consulta()));
   const fallos=results.filter(r=>r.error);
   if(fallos.length){
    const err=fallos[0].error,network=fallos.some(r=>fallaTransitoriaAMPHX(r.error));
-   // NO reemplazar por arrays vacíos ni borrar los datos ya visibles.
    estado(network
     ?'CONEXIÓN INESTABLE · Se intentó de nuevo, pero Supabase no respondió. Los datos que ya ves no están actualizados. Revisá la conexión y tocá ACTUALIZAR.'
     :'No se pudo actualizar el inventario: '+String(err?.message||err)+'. Los datos existentes permanecen sin cambios.',true);
@@ -5260,16 +5301,31 @@ async function cargar(){
    return false;
   }
   [productos,compras,costos,movimientos]=results.map(r=>r.data);
+  actualizarIndiceProveedores();
+  if(ampFichaWidgetId){
+   // Nunca representar registros de otros productos ni modificar el catálogo normal.
+   dibujar();
+   const ficha=$('tarjetas').querySelector('.sheet-card[data-producto-id]');
+   if(ficha&&String(ficha.dataset.productoId)===ampFichaWidgetId){
+    ficha.classList.add('amp-ficha-desde-widget');
+    if(ampPrimerListado){
+     ampPrimerListado=false;
+     requestAnimationFrame(()=>requestAnimationFrame(()=>ficha.scrollIntoView({block:'nearest',behavior:'instant'})));
+    }
+    estado('FICHA ACTUALIZADA');
+   }else estado('LA FICHA NO ESTÁ DISPONIBLE. PUEDE HABER SIDO RETIRADA DEL CATÁLOGO.',true);
+   // Se completó correctamente la consulta también si el producto fue retirado.
+   return true;
+  }
   ampIniciarMargenEnVivo();void ampActualizarMargenPromedio();
-  actualizarIndiceProveedores();actualizarFiltroProveedoresCostos();actualizarFiltrosCategoriaMarcaCostos();dibujar();mostrarSugerencias();mostrarSugerenciasRegistro();
+  actualizarFiltroProveedoresCostos();actualizarFiltrosCategoriaMarcaCostos();dibujar();mostrarSugerencias();mostrarSugerenciasRegistro();
   if(ampPrimerListado){ampPrimerListado=false;ampInicioCostos();}
   estado(productos.length+' productos cargados correctamente desde Supabase.');
-  ampAbrirFichaDesdeWidget();
   return true;
  }catch(e){
   estado('No se pudo completar la consulta de COSTOS: '+String(e?.message||e)+'. No se modificaron los datos.',true);
   return false;
- }finally{ampxCargandoDatos=false;recargar.disabled=false}
+ }finally{ampxCargandoDatos=false;recargar.disabled=false;rapida.disabled=false}
 }
 
 function actualizarCostoPrevio(){const f=$('productoForm');const u=f.elements.unidad_medida.value==='kg'?'kg':'unidad';const total=Number(f.elements.precio_compra.value),unidades=Number(f.elements.unidades.value),venta=Number(f.elements.precio_venta.value);const hayCosto=f.elements.precio_compra.value.trim()!==''&&Number.isFinite(total)&&total>=0&&f.elements.unidades.value.trim()!==''&&Number.isFinite(unidades)&&unidades>0;const costo=hayCosto?total/unidades:null;$('costoUnitarioPrevio').textContent=costo===null?'Introduce el costo total y las unidades':bs(costo)+' por '+u;$('gananciaUnidadPrevia').textContent=costo===null||f.elements.precio_venta.value.trim()===''||!Number.isFinite(venta)?'—':bs(venta-costo)+' por '+u;$('gananciaTotalPrevia').textContent=costo===null||f.elements.precio_venta.value.trim()===''||!Number.isFinite(venta)?'—':bs((venta-costo)*unidades)+' por paquete';}
@@ -6452,15 +6508,15 @@ function dibujar(soloBusqueda=false){
  if(ampBusquedaTimer!==null){clearTimeout(ampBusquedaTimer);ampBusquedaTimer=null;}
  const claveBusqueda=$('buscar').value.trim();if(soloBusqueda===true&&ampUltimaBusqueda===claveBusqueda)return;ampUltimaBusqueda=claveBusqueda;
  if(soloBusqueda!==true)dibujarAlertas();mostrarSugerencias();
- const vistaCostos=$('ampVistaCostos').value;
+ const vistaCostos=ampFichaWidgetId?'fichas':$('ampVistaCostos').value;
  const recientes=vistaCostos==='recientes', sinCodigo=vistaCostos==='sin_codigo';
- $('tituloListadoCostos').textContent='BUSCADOR DE PRODUCTOS · FILTROS';
+ $('tituloListadoCostos').textContent=ampFichaWidgetId?'FICHA DEL PRODUCTO':'BUSCADOR DE PRODUCTOS · FILTROS';
  $('indiceAlfabeticoCostos').hidden=false; // Atajos siempre visibles, incluso en recién ingresados.
  const registroReciente=recientes?ampRecientesCostos(30):null;
  const idsRecientes=registroReciente?new Set(registroReciente.lista.map(p=>Number(p.id))):null;
  const campo=$('buscar').value.trim(),q=normalizarBusqueda(campo),proveedorFiltro=$('filtrarProveedorCostos').value,categoriaFiltro=$('filtrarCategoriaCostos').value,marcaFiltro=$('filtrarMarcaCostos').value;
  const base=(normalizarFlexible(q).length<2?productos:buscarCoincidenciasCostos(q));
- const encontrados=base.filter(p=>{
+ const encontrados=(ampFichaWidgetId?productos.filter(p=>String(p.id)===ampFichaWidgetId):base.filter(p=>{
   if(sinCodigo&&String(p.codigo_barras??'').trim())return false;
   if(idsRecientes&&!idsRecientes.has(Number(p.id)))return false;
   // El abecedario no filtra productos: únicamente ayuda a navegar por el listado.
@@ -6469,7 +6525,7 @@ function dibujar(soloBusqueda=false){
   const okMarca=!marcaFiltro||(marcaFiltro==='__SIN_DATO__'?!marca:marca===marcaFiltro);
   const okProveedor=!proveedorFiltro||(proveedorFiltro==='__SIN_PROVEEDOR__'?nombres.length===0:nombres.some(nombre=>normalizarFlexible(nombre)===proveedorFiltro));
   return okCategoria&&okMarca&&okProveedor;
- }).slice().sort((a,b)=>{
+ })).slice().sort((a,b)=>{
   if(recientes){
    const x=registroReciente.registros.get(Number(a.id))||{fecha:0,orden:0};
    const y=registroReciente.registros.get(Number(b.id))||{fecha:0,orden:0};
@@ -6579,11 +6635,13 @@ $('formEditarNombre').onsubmit=async e=>{
   cerrarEditarNombre();estado('El nombre ya estaba guardado así.');return;
  }
  const normalizado=normalizarBusqueda(nuevo).replace(/\s+/g,' ').trim();
- const duplicado=productos.find(x=>x.id!==p.id&&normalizarBusqueda(x.detalles).replace(/\s+/g,' ').trim()===normalizado);
- if(duplicado){$('nombreProductoError').textContent='Ya existe un producto con ese nombre: '+duplicado.detalles+'. No se realizó ningún cambio.';return;}
  const boton=$('nombreProductoGuardar');
- boton.disabled=true;$('nombreProductoError').textContent='Guardando nombre en Supabase…';
+ boton.disabled=true;$('nombreProductoError').textContent='Comprobando nombre en Supabase…';
  try{
+  const candidatos=await ampProductosParaValidar();
+  const duplicado=candidatos.find(x=>x.id!==p.id&&normalizarBusqueda(x.detalles).replace(/\s+/g,' ').trim()===normalizado);
+  if(duplicado){$('nombreProductoError').textContent='Ya existe un producto con ese nombre: '+duplicado.detalles+'. No se realizó ningún cambio.';return;}
+  $('nombreProductoError').textContent='Guardando nombre en Supabase…';
   // La condición sobre el nombre anterior impide sobrescribir otra edición reciente.
   const {data,error}=await db.from('productos').update({detalles:nuevo})
    .eq('id',p.id).eq('detalles',p.detalles)
@@ -7225,12 +7283,14 @@ $('convertirKgForm').onsubmit=async e=>{
  }catch(err){$('convertirKgError').textContent='No se pudo confirmar: '+(err.message||err)+'. Actualizá el listado antes de reintentar.'}
  finally{$('convertirKgGuardar').disabled=false;}
 };
-$('opcionAbrirBolsa').onclick=()=>{
+$('opcionAbrirBolsa').onclick=async()=>{
  cerrarDialogMedida('seleccionarKgDialog');
  const p=productoMedida;if(!p)return;
  const base=String(p.detalles).replace(/\s+(?:BOLSA\s+)?\d+(?:[.,]\d+)?\s*KG\b/gi,'').trim();
  const nombre=base+' A GRANEL';
- const existente=productos.find(x=>x.id!==p.id&&normalizarBusqueda(x.detalles)===normalizarBusqueda(nombre)&&x.unidad_medida==='kg');
+ let candidatos;
+ try{candidatos=await ampProductosParaValidar()}catch(e){estado('No se pudo comprobar el producto a granel. Reintentá.',true);return;}
+ const existente=candidatos.find(x=>x.id!==p.id&&normalizarBusqueda(x.detalles)===normalizarBusqueda(nombre)&&x.unidad_medida==='kg');
  $('abrirBolsaNombre').textContent=p.detalles+' · Bolsas cerradas disponibles: '+conMedida(datosProducto(p).stock,p);
  $('abrirBolsaNombreGranel').value=nombre;
  const peso=String(p.detalles).match(/\b(\d+(?:[.,]\d+)?)\s*KG\b/i);
@@ -7260,7 +7320,9 @@ $('abrirBolsaForm').onsubmit=async e=>{
  try{
   const {data,error}=await db.rpc('abrir_bolsas_para_granel',{p_producto_bolsa:p.id,p_nombre_granel:nombre,p_kg_por_bolsa:factor,p_bolsas:bolsas,p_precio_kg:precio,p_clave_sincronizacion:claveApertura});
   if(error)throw error;if(!data||!data.producto_granel_id)throw Error('No se confirmó el traslado.');
-  cerrarDialogMedida('abrirBolsaDialog');productoMedida=null;claveApertura=null;await cargar();
+  cerrarDialogMedida('abrirBolsaDialog');productoMedida=null;claveApertura=null;
+  if(ampFichaWidgetId){location.assign(ampURLFicha(data.producto_granel_id));return;}
+  await cargar();
   $('buscar').value=nombre;dibujar();
   estado('Bolsa abierta correctamente: -'+bolsas+' bolsa(s) cerradas, +'+data.kg+' kg a granel. Inventarios separados.');
  }catch(err){$('abrirBolsaError').textContent='No se pudo confirmar: '+(err.message||err)+'. Antes de reintentar, actualizá COSTOS para verificar la operación.'}
@@ -7450,12 +7512,18 @@ async function cerrarVinculador(){
 async function guardarAsociacionCodigo(){
  const p=productoCodigoEnEdicion;if(!p||guardandoAsociar)return;
  const codigo=$('codigoAsociar').value.trim();if(!codigo){$('codigoError').textContent='Escaneá el código de barras antes de tocar OK.';return;}
- const asignado=productos.find(x=>x.id!==p.id&&x.codigo_barras===codigo);
- if(asignado){$('codigoError').textContent='Este código ya está asociado al producto '+asignado.detalles+'. No se realizó ningún cambio.';$('codigoGuardar').disabled=true;$('codigoReintentar').hidden=false;await detenerLectorAsociar();return;}
  if(codigo===p.codigo_barras){await cerrarVinculador();estado('Este código ya estaba asociado a '+p.detalles+'.');return;}
- guardandoAsociar=true;$('codigoGuardar').disabled=true;$('codigoError').textContent='Guardando código en Supabase…';
+ guardandoAsociar=true;$('codigoGuardar').disabled=true;$('codigoError').textContent='Comprobando código en Supabase…';
  await detenerLectorAsociar();
  try{
+  let asignado;
+  if(ampFichaWidgetId){
+   const r=await leerAMPHX(()=>db.from('productos').select('id,detalles').eq('activo',true).eq('codigo_barras',codigo).neq('id',p.id).limit(1));
+   if(r.error)throw r.error;
+   asignado=r.data?.[0];
+  }else asignado=productos.find(x=>x.id!==p.id&&x.codigo_barras===codigo);
+  if(asignado){$('codigoError').textContent='Este código ya está asociado al producto '+asignado.detalles+'. No se realizó ningún cambio.';$('codigoReintentar').hidden=false;return;}
+  $('codigoError').textContent='Guardando código en Supabase…';
   const {data,error}=await db.from('productos').update({codigo_barras:codigo}).eq('id',p.id).select('id,codigo_barras').single();
   if(error)throw error;if(!data||data.codigo_barras!==codigo)throw new Error('No se pudo confirmar la asociación.');
   await cerrarVinculador();await cargar();
@@ -7745,7 +7813,7 @@ if(location.hash.includes('type=recovery')){recuperando=true;mostrar(false);$('l
 
 
 /* AMPHX: voz en las fichas de la rama de COSTOS que usa el celular. */
-void import('./amp-costos-voz.js?v=20261226-voz6')
+if(!ampFichaWidgetId)void import('./amp-costos-voz.js?v=20261226-voz6')
  .then(({iniciarBuscadorVozAMPHX})=>iniciarBuscadorVozAMPHX({
   obtenerProductos:()=>productos,
   buscarProductos:nombre=>buscarCoincidencias(nombre),

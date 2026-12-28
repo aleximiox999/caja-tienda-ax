@@ -8446,6 +8446,26 @@ html body main.wrap>header#ampCabeceraCostos#ampCabeceraCostos button#ampSalirX#
   html body #ampPersonalCostos :is(.amp-personal-caja,#ampEmpleadoCredencialesCostos,.amp-cred-valor,.amp-personal-item) {--amp-ink:var(--amp-dark);background:#202a35!important;color-scheme:dark!important}
   html body #ampPanelEtiquetas :is(select,option) {--amp-ink:var(--amp-light);background:#fff!important;color-scheme:light!important}
   html body #ampPanelEtiquetas button {--amp-ink:var(--amp-dark);background:#273a50!important}
+  /* HISTORIAL DE PRECIOS: es un section flotante, no un dialog.
+     Se crea bajo body y por eso antes heredaba la tinta negra de la página clara.
+     La regla cubre todo el contenido dinámico, tanto al tocar en celular
+     como al abrirlo con el cursor en PC. Los cambios siguen descritos en texto. */
+  html body #ampHistorialCostos {
+   --amp-ink:#fff; color-scheme:dark!important;
+   background-color:#08131e!important;
+  }
+  html body #ampHistorialCostos,
+  html body #ampHistorialCostos * {
+   --amp-ink:#fff;
+   color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;
+  }
+  html body #ampHistorialCostos .amp-hist-close {
+   background:#263441!important;border-color:#a5bacb!important;
+   color:#fff!important;-webkit-text-fill-color:#fff!important;
+  }
+  html body #ampHistorialCostos .amp-hist-alerta {
+   background:#172c3c!important;border-color:#809bae!important;
+  }
   /* Ventanas de edición/consulta oscuras, salvo el diálogo claro de etiquetas. */
   html body dialog,html body dialog :is(section,fieldset,.amp-ficha-campo,.amp-ficha-preview,.aviso-costo,.aviso-kg,.foto-vacia,.foto-web-panel,.foto-web-opcion,.amp-hist-head,.amp-hist-factura-articulo,.amp-desc-total,.amp-desc-row,.amp-edit-choice,.amp-edit-simbolo) {--amp-ink:var(--amp-dark);background:var(--amp-metal)!important;color-scheme:dark!important}
   html body dialog :is(input,select,textarea) {--amp-ink:var(--amp-dark);background:#22262b!important;color-scheme:dark!important}

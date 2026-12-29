@@ -23,7 +23,7 @@ jobs:
       - name: Verificar proveedores y resoluciones
         run: |
           mkdir -p build/checks
-          javac -encoding UTF-8 -d build/checks app/src/main/java/com/amphx/camera2/{Supplier,Resolution}.java test/Check.java
+          javac -encoding UTF-8 -d build/checks app/src/main/java/com/amphx/camera2/{Supplier,Resolution,PaperEdges,PaperLight}.java test/Check.java
           java -cp build/checks com.amphx.camera2.Check
       - run: gradle assembleRelease
       - uses: actions/upload-artifact@v4

@@ -104,9 +104,17 @@ public class MainActivity extends Activity {
  protected void onPause(){active=false;closeCamera();super.onPause();}
  protected void onDestroy(){worker.shutdown();super.onDestroy();}
  public void onRequestPermissionsResult(int r,String[] p,int[] g){if(g.length>0&&g[0]==0)open();else status("ACTIVÁ EL PERMISO DE CÁMARA EN AJUSTES");}
+ static final String[] modes={"DESACTIVADA","AUTOMÁTICA","INTENSA"};
+ void shadows(){
+  new AlertDialog.Builder(this).setTitle("CORRECCIÓN DE SOMBRAS")
+   .setSingleChoiceItems(modes,prefs.getInt("shadows",1),(dialog,level)->{
+    prefs.edit().putInt("shadows",level).apply();dialog.dismiss();
+    status("SOMBRAS · "+modes[level]+" · TOCÁ ◐ PARA REVISAR");
+   }).setNegativeButton("CERRAR",null).show();
+ }
  void settings(){
-  new AlertDialog.Builder(this).setTitle("CONFIGURACIÓN").setItems(new String[]{"EXPOSICIÓN NORMAL","REDUCIR BRILLO","DRIVE · VINCULAR Y VER COLA","REVISAR ÚLTIMA FOTO"},(d,i)->{
-   if(i==2)driveMenu();else if(i==3)review();else{ev=-i;prefs.edit().putInt("ev",ev).apply();repeat();}
+  new AlertDialog.Builder(this).setTitle("CONFIGURACIÓN").setItems(new String[]{"EXPOSICIÓN NORMAL","REDUCIR BRILLO","DRIVE · VINCULAR Y VER COLA","REVISAR ÚLTIMA FOTO","SOMBRAS · "+modes[prefs.getInt("shadows",1)]},(d,i)->{
+   if(i==4)shadows();else if(i==2)driveMenu();else if(i==3)review();else{ev=-i;prefs.edit().putInt("ev",ev).apply();repeat();}
   }).show();
  }
  long area(Size s){return (long)s.getWidth()*s.getHeight();}
@@ -238,7 +246,7 @@ public class MainActivity extends Activity {
  void review(){
   if(original==null||busy){status("PRIMERO CAPTURÁ UNA FOTO");return;}
   before=after=null;processing=busy=true;shot.setEnabled(false);Uri u=original;
-  status("LEYENDO EMPRESA Y RESOLUCIÓN…");
+  status("PROCESANDO LUZ Y EMPRESA…");
   worker.execute(()->{
    try{
     BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;
@@ -251,11 +259,13 @@ public class MainActivity extends Activity {
      Size z=i.getSize();double factor=Math.min(1,Math.sqrt(Math.min(12000000,Runtime.getRuntime().maxMemory()/28)/((double)area(z))));
      d.setTargetSize((int)(factor*z.getWidth()),(int)(factor*z.getHeight()));
     });
+    int level=prefs.getInt("shadows",1);
+    Document doc=new Document(src,level);
     Supplier supplier;
-    try{supplier=InvoiceReader.read(src,prefs);}
+    try{supplier=InvoiceReader.read(doc,prefs);}
     catch(Exception|OutOfMemoryError err){supplier=new Supplier(Collections.emptyList(),prefs.getAll());supplier.source="OCR NO DISPONIBLE";}
     final Supplier guess=supplier;
-    Document doc=new Document(src);
+
     runOnUiThread(()->{done("JPEG · "+dimensions);if(active&&!isFinishing()){before=src;after=doc.result;showPhoto(doc,dimensions,guess);}});
    }catch(Exception|OutOfMemoryError e){done("NO SE PUDO LEER LA IMAGEN · ELEGÍ UN JPEG");}
   });
@@ -266,10 +276,10 @@ public class MainActivity extends Activity {
   TextView label=new TextView(this);label.setGravity(17);box.addView(label);
   FrameLayout frame=new FrameLayout(this);box.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
   ImageView photo=new ImageView(this);photo.setScaleType(ImageView.ScaleType.FIT_CENTER);frame.addView(photo);
-  corrected=false;
+  corrected=true;
   Runnable render=()->{
    Bitmap b=corrected?after:before;photo.setImageBitmap(b);
-   label.setText((corrected?"COPIA · "+Resolution.describe(b.getWidth(),b.getHeight()):"ORIGINAL · "+dimensions)+"\n"+doc.warning);
+   label.setText((corrected?(doc.crop?"RECIBO · ":"REVISÁ LOS BORDES · ")+Resolution.describe(b.getWidth(),b.getHeight()):"ORIGINAL · "+dimensions)+"\n"+doc.warning);
   };
   render.run();
   photo.setOnTouchListener(new View.OnTouchListener(){
@@ -282,40 +292,40 @@ public class MainActivity extends Activity {
     }return true;
    }
   });
-  Button toggle=btn("◐",()->{corrected=!corrected;render.run();});toggle.setTextSize(25);toggle.setContentDescription("ALTERNAR ORIGINAL Y CORREGIDA");
+  Button toggle=btn("◐",()->{corrected=!corrected;photo.setScaleX(1);photo.setScaleY(1);photo.setTranslationX(0);photo.setTranslationY(0);render.run();});toggle.setTextSize(25);toggle.setContentDescription("ALTERNAR ORIGINAL Y CORREGIDA");
   frame.addView(toggle,new FrameLayout.LayoutParams(dp(52),dp(52),Gravity.CENTER_VERTICAL|Gravity.END));
-  TextView detected=new TextView(this);detected.setGravity(17);
-  detected.setText(guess.name.isEmpty()?(guess.source.isEmpty()?"CONFIRMÁ LA EMPRESA":guess.source):"EMPRESA SUGERIDA · "+guess.source);
-  box.addView(detected);
+  Button turn=btn("↻",()->{
+   if(!corrected)return;
+   try{after=InvoiceReader.rotate(after,90);photo.setScaleX(1);photo.setScaleY(1);photo.setTranslationX(0);photo.setTranslationY(0);render.run();}
+   catch(OutOfMemoryError e){label.setText("MEMORIA INSUFICIENTE PARA GIRAR");}
+  });turn.setTextSize(24);turn.setContentDescription("GIRAR RECIBO");
+  frame.addView(turn,new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.END|Gravity.BOTTOM));
   EditText supplier=new EditText(this);supplier.setHint("EMPRESA O DISTRIBUIDORA");supplier.setSingleLine(true);
   supplier.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.AllCaps(),new android.text.InputFilter.LengthFilter(90)});
   supplier.setText(guess.name);supplier.setSelectAllOnFocus(true);supplier.setGravity(17);box.addView(supplier);
-  CheckBox remember=new CheckBox(this);remember.setText("RECORDAR EMISOR · NIT "+guess.nit);
-  if(!guess.nit.isEmpty()){remember.setChecked(guess.source.equals("NIT GUARDADO"));box.addView(remember);}
+  if(!guess.nit.isEmpty())supplier.setOnLongClickListener(v->{
+   String text=supplier.getText().toString().trim().toUpperCase(Locale.ROOT);
+   if(text.isEmpty())return false;
+   prefs.edit().putString("issuer."+guess.nit,text).apply();
+   Toast.makeText(this,"EMPRESA RECORDADA · "+guess.nit,Toast.LENGTH_SHORT).show();return true;
+  });
   LinearLayout row=new LinearLayout(this);box.addView(row);
   add(row,btn("VOLVER",d::dismiss),1);
   add(row,btn("SUBIR A DRIVE ↑",()->{
     String name=supplier.getText().toString().trim().toUpperCase(Locale.ROOT).replace('/','-');
     if(name.isEmpty()){supplier.setError("INDICÁ LA EMPRESA");supplier.requestFocus();return;}
-    if(!guess.nit.isEmpty()){
-     if(remember.isChecked())prefs.edit().putString("issuer."+guess.nit,name).apply();
-     else if(guess.source.equals("NIT GUARDADO"))prefs.edit().remove("issuer."+guess.nit).apply();
-    }
     Uri u=original;Bitmap copy=corrected?after:null;
     Runnable queue=()->{
      d.dismiss();processing=busy=true;shot.setEnabled(false);
      worker.execute(()->{
       try{
-       Uri send=copy==null?u:write(null,copy,"AMPHX_LUZ_"+System.currentTimeMillis()+".jpg");
+       Uri send=copy==null?u:write(null,copy,"AMPHX_RECIBO_"+System.currentTimeMillis()+".jpg");
        if(!prefs.edit().putString("q"+send,name).commit())throw new IOException("SIN ESPACIO");
        Sync.schedule(this);done("EN COLA · "+name);runOnUiThread(this::refresh);
       }catch(Exception e){done(e.toString());}
      });
     };
-    if(copy==null)queue.run();
-    else new AlertDialog.Builder(this).setTitle("SUBIR COPIA CORREGIDA").setMessage(
-      "COPIA · "+Resolution.describe(copy.getWidth(),copy.getHeight())+"\nORIGINAL · "+dimensions+"\nPARA CONSERVAR TODA LA RESOLUCIÓN, VOLVÉ AL ORIGINAL CON ◐.")
-      .setNegativeButton("VOLVER",null).setPositiveButton("SUBIR COPIA",(a,i)->queue.run()).show();
+    queue.run();
   }),2);
   box.setFocusableInTouchMode(true);box.requestFocus();
   d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);

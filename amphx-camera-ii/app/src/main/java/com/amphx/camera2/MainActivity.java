@@ -62,10 +62,14 @@ public class MainActivity extends Activity {
  }
 
  Button btn(String label,Runnable r){
-  Button b=new Button(this);b.setText(label);b.setTextSize(13);b.setTextColor(Color.WHITE);
-  b.setMinWidth(0);b.setMinimumWidth(0);b.setBackgroundColor(0x99202b37);b.setOnClickListener(v->r.run());return b;
+  Button b=new Button(this);LensUI.style(b,LensUI.PANEL);b.setText(label);b.setOnClickListener(v->r.run());return b;
  }
- void add(LinearLayout l,View v,float weight){l.addView(v,new LinearLayout.LayoutParams(0,dp(54),weight));}
+ LinearLayout bar(LinearLayout parent,int height,int inset){
+  LinearLayout l=new LinearLayout(this);l.setGravity(Gravity.CENTER);l.setPadding(dp(inset),0,dp(inset),0);
+  parent.addView(l,new LinearLayout.LayoutParams(-1,dp(height)));return l;
+ }
+ void add(LinearLayout l,View v,float weight){l.addView(v,new LinearLayout.LayoutParams(0,dp(52),weight));}
+ void space(LinearLayout l,int width){l.addView(new Space(this),new LinearLayout.LayoutParams(dp(width),1));}
  int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  public void onCreate(Bundle state){
   super.onCreate(state);
@@ -73,21 +77,34 @@ public class MainActivity extends Activity {
   standard=prefs.getBoolean("standard",false);ev=prefs.getInt("ev",0);
   LinearLayout root=new LinearLayout(this);root.setOrientation(1);
   root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(0,i.getSystemWindowInsetTop(),0,i.getSystemWindowInsetBottom());return i;});
-  LinearLayout top=new LinearLayout(this);root.addView(top);
-  add(top,btn("←",this::finish),1);
-  drive=btn("DRIVE",this::driveMenu);add(top,drive,3);
-  add(top,btn("⚙",this::settings),1);
+  root.setBackgroundColor(LensUI.INK);
+  LinearLayout top=bar(root,64,16);
+  top.addView(new LensUI.Icon(this,"back","VOLVER",this::finish),dp(44),dp(44));
+  FrameLayout center=new FrameLayout(this);top.addView(center,new LinearLayout.LayoutParams(0,-1,1));
+  drive=btn("DRIVE",this::driveMenu);drive.setTextSize(12);drive.setPadding(dp(16),0,dp(16),0);
+  center.addView(drive,new FrameLayout.LayoutParams(-2,dp(40),Gravity.CENTER));
+  top.addView(new LensUI.Icon(this,"adjust","CONFIGURACIÓN",this::settings),dp(44),dp(44));
   FrameLayout frame=new FrameLayout(this);root.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
   view=new TextureView(this);frame.addView(view);
-  compare=btn("◐",this::review);compare.setTextSize(24);compare.setContentDescription("COMPARAR ÚLTIMA FOTO");
-  frame.addView(compare,new FrameLayout.LayoutParams(dp(50),dp(50),Gravity.END|Gravity.CENTER_VERTICAL));
-  info=new TextView(this);info.setGravity(17);info.setPadding(4,12,4,12);root.addView(info);
-  resolution=btn("RESOLUCIÓN · IMPORTAR JPEG",this::options);
-  root.addView(resolution,new LinearLayout.LayoutParams(-1,dp(44)));
-  LinearLayout bottom=new LinearLayout(this);root.addView(bottom);
-  flash=btn("FLASH · NO",()->{mode=(mode+1)%3;flash.setText(new String[]{"FLASH · NO","DESTELLO","LUZ FIJA"}[mode]);repeat();});
-  add(bottom,flash,1);shot=btn("◉  CAPTURAR",this::capture);shot.setBackgroundColor(0xff135c93);add(bottom,shot,1.4f);shot.setEnabled(false);
-  setContentView(root);
+  compare=new LensUI.Icon(this,"compare","REVISAR ÚLTIMA FOTO",this::review);
+  FrameLayout.LayoutParams dock=new FrameLayout.LayoutParams(dp(46),dp(46),Gravity.END|Gravity.CENTER_VERTICAL);
+  dock.rightMargin=dp(12);frame.addView(compare,dock);
+  LinearLayout meta=bar(root,44,20);
+  info=LensUI.text(this,"AMPHX",11,LensUI.MUTED);info.setMaxLines(2);info.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+  meta.addView(info,new LinearLayout.LayoutParams(0,-1,1));space(meta,8);
+  resolution=btn("MP",this::options);resolution.setTextSize(12);resolution.setTextColor(0xff92c1ff);
+  resolution.setContentDescription("RESOLUCIÓN E IMPORTACIÓN");meta.addView(resolution,dp(84),dp(38));
+  LinearLayout bottom=bar(root,104,6);
+  flash=new LensUI.Icon(this,"off","FLASH APAGADO",()->{
+   mode=(mode+1)%3;((LensUI.Icon)flash).key=new String[]{"off","flash","lamp"}[mode];
+   String label=new String[]{"FLASH APAGADO","DESTELLO","LUZ CONTINUA"}[mode];
+   flash.setContentDescription(label);flash.invalidate();status(label);repeat();
+  });
+  shot=new LensUI.Icon(this,"shutter","CAPTURAR",this::capture);shot.setEnabled(false);
+  LensUI.slot(bottom,flash,52);LensUI.slot(bottom,shot,84);
+  LensUI.slot(bottom,new LensUI.Icon(this,"import","IMPORTAR JPEG",this::pick),52);
+  TextView brand=LensUI.text(this,"A M P H X    /    II",10,0xff929ba9);brand.setPadding(0,0,0,dp(12));root.addView(brand,-1,dp(30));
+  setContentView(root);prefs.registerOnSharedPreferenceChangeListener(listener);
   view.setSurfaceTextureListener(new TextureView.SurfaceTextureListener(){
    public void onSurfaceTextureAvailable(SurfaceTexture t,int w,int h){open();}
    public void onSurfaceTextureSizeChanged(SurfaceTexture t,int w,int h){fit();}
@@ -102,20 +119,39 @@ public class MainActivity extends Activity {
  protected void onResume(){super.onResume();active=true;open();refresh();Sync.schedule(this);
   if(pendingImport!=null){Uri u=pendingImport;pendingImport=null;receive(u);}}
  protected void onPause(){active=false;closeCamera();super.onPause();}
- protected void onDestroy(){worker.shutdown();super.onDestroy();}
+ SharedPreferences.OnSharedPreferenceChangeListener listener=(p,k)->{if(k!=null&&(k.startsWith("q")||k.equals("account")))refresh();};
+ protected void onDestroy(){prefs.unregisterOnSharedPreferenceChangeListener(listener);worker.shutdown();super.onDestroy();}
  public void onRequestPermissionsResult(int r,String[] p,int[] g){if(g.length>0&&g[0]==0)open();else status("ACTIVÁ EL PERMISO DE CÁMARA EN AJUSTES");}
  static final String[] modes={"DESACTIVADA","AUTOMÁTICA","INTENSA"};
+ void sheet(String title,String[] items,java.util.function.IntConsumer action){
+  Dialog d=new Dialog(this,android.R.style.Theme_Material_Dialog_NoActionBar);
+  Window win=d.getWindow();win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+  win.setGravity(Gravity.BOTTOM);win.setDimAmount(.65f);
+  LinearLayout menu=new LinearLayout(this);menu.setOrientation(1);menu.setPadding(dp(16),dp(8),dp(16),dp(22));
+  menu.setBackground(LensUI.shape(0xff101318,0xff292f38,dp(26)));
+  menu.addView(LensUI.text(this,title,12,LensUI.MUTED),-1,dp(46));
+  for(int i=0;i<items.length;i++){
+   final int index=i;Button item=btn(items[i],()->{d.dismiss();action.accept(index);});
+   item.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);item.setPadding(dp(18),0,dp(12),0);
+   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(50));lp.bottomMargin=dp(6);
+   menu.addView(item,lp);
+  }
+  ScrollView scroll=new ScrollView(this);scroll.addView(menu);d.setContentView(scroll);d.setCanceledOnTouchOutside(true);d.show();
+  win.setLayout(Math.min(getResources().getDisplayMetrics().widthPixels-dp(20),dp(480)),-2);
+ }
  void shadows(){
-  new AlertDialog.Builder(this).setTitle("CORRECCIÓN DE SOMBRAS")
-   .setSingleChoiceItems(modes,prefs.getInt("shadows",1),(dialog,level)->{
-    prefs.edit().putInt("shadows",level).apply();dialog.dismiss();
-    status("SOMBRAS · "+modes[level]+" · TOCÁ ◐ PARA REVISAR");
-   }).setNegativeButton("CERRAR",null).show();
+  sheet("CORRECCIÓN DE SOMBRAS",modes,level->{
+   prefs.edit().putInt("shadows",level).apply();
+   status("SOMBRAS · "+modes[level]);
+  });
  }
  void settings(){
-  new AlertDialog.Builder(this).setTitle("CONFIGURACIÓN").setItems(new String[]{"EXPOSICIÓN NORMAL","REDUCIR BRILLO","DRIVE · VINCULAR Y VER COLA","REVISAR ÚLTIMA FOTO","SOMBRAS · "+modes[prefs.getInt("shadows",1)]},(d,i)->{
-   if(i==4)shadows();else if(i==2)driveMenu();else if(i==3)review();else{ev=-i;prefs.edit().putInt("ev",ev).apply();repeat();}
-  }).show();
+  sheet("AMPHX   /   AJUSTES",new String[]{
+   "SOMBRAS    ·    "+modes[prefs.getInt("shadows",1)],"RESOLUCIÓN","EXPOSICIÓN    ·    "+(ev==0?"NORMAL":"REDUCIDA"),
+   "GOOGLE DRIVE","ÚLTIMO RECIBO"},i->{
+   if(i==0)shadows();else if(i==1)options();else if(i==3)driveMenu();else if(i==4)review();
+   else{ev=ev==0?-1:0;prefs.edit().putInt("ev",ev).apply();repeat();status(ev==0?"EXPOSICIÓN NORMAL":"BRILLO REDUCIDO");}
+  });
  }
  long area(Size s){return (long)s.getWidth()*s.getHeight();}
  Size largest(StreamConfigurationMap m){
@@ -184,8 +220,8 @@ public class MainActivity extends Activity {
    preview=camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW);preview.addTarget(surface);
    CameraCaptureSession.StateCallback callback=new CameraCaptureSession.StateCallback(){
     public void onConfigured(CameraCaptureSession s){if(key!=epoch){s.close();return;}session=s;repeat();shot.setEnabled(!busy);
-      resolution.setText(Resolution.full(size.getWidth(),size.getHeight())?"108 MP · OPCIONES":"RESOLUCIÓN · IMPORTAR JPEG");
-      if(!busy)status("CAPTURA · "+Resolution.describe(size.getWidth(),size.getHeight()));}
+      resolution.setText((area(size)/1000000)+" MP");
+      if(!busy)status("DOCUMENTO   /   "+size.getWidth()+" × "+size.getHeight());}
     public void onConfigureFailed(CameraCaptureSession s){if(key==epoch)fail("RESOLUCIÓN NO COMPATIBLE");}
    };
    if(high&&Build.VERSION.SDK_INT>=31){
@@ -273,11 +309,18 @@ public class MainActivity extends Activity {
  void showPhoto(Document doc,String dimensions,Supplier guess){
   Dialog d=new Dialog(this,android.R.style.Theme_Material_NoActionBar);
   LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(0,dp(32),0,dp(32));
-  TextView label=new TextView(this);label.setGravity(17);box.addView(label);
+  box.setBackgroundColor(LensUI.INK);
+  box.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(0,Math.max(dp(8),i.getSystemWindowInsetTop()),0,Math.max(dp(12),i.getSystemWindowInsetBottom()));return i;});
+  LinearLayout tools=bar(box,68,16);
+  TextView label=LensUI.text(this,"",11,LensUI.MUTED);
+  tools.addView(new LensUI.Icon(this,"back","VOLVER",d::dismiss),dp(44),dp(44));
+  tools.addView(label,new LinearLayout.LayoutParams(0,-1,1));
   FrameLayout frame=new FrameLayout(this);box.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
   ImageView photo=new ImageView(this);photo.setScaleType(ImageView.ScaleType.FIT_CENTER);frame.addView(photo);
   corrected=true;
+  Button submit=btn("SUBIR A DRIVE",()->{});
   Runnable render=()->{
+   submit.setText(corrected?"SUBIR A DRIVE":"SUBIR ORIGINAL");
    Bitmap b=corrected?after:before;photo.setImageBitmap(b);
    label.setText((corrected?(doc.crop?"RECIBO · ":"REVISÁ LOS BORDES · ")+Resolution.describe(b.getWidth(),b.getHeight()):"ORIGINAL · "+dimensions)+"\n"+doc.warning);
   };
@@ -292,26 +335,30 @@ public class MainActivity extends Activity {
     }return true;
    }
   });
-  Button toggle=btn("◐",()->{corrected=!corrected;photo.setScaleX(1);photo.setScaleY(1);photo.setTranslationX(0);photo.setTranslationY(0);render.run();});toggle.setTextSize(25);toggle.setContentDescription("ALTERNAR ORIGINAL Y CORREGIDA");
-  frame.addView(toggle,new FrameLayout.LayoutParams(dp(52),dp(52),Gravity.CENTER_VERTICAL|Gravity.END));
-  Button turn=btn("↻",()->{
+  Button toggle=new LensUI.Icon(this,"compare","COMPARAR",()->{corrected=!corrected;photo.setScaleX(1);photo.setScaleY(1);photo.setTranslationX(0);photo.setTranslationY(0);render.run();});toggle.setTextSize(25);toggle.setContentDescription("ALTERNAR ORIGINAL Y CORREGIDA");
+  FrameLayout.LayoutParams split=new FrameLayout.LayoutParams(dp(46),dp(46),Gravity.END|Gravity.CENTER_VERTICAL);
+  split.rightMargin=dp(10);frame.addView(toggle,split);
+  Button turn=new LensUI.Icon(this,"rotate","GIRAR",()->{
    if(!corrected)return;
    try{after=InvoiceReader.rotate(after,90);photo.setScaleX(1);photo.setScaleY(1);photo.setTranslationX(0);photo.setTranslationY(0);render.run();}
    catch(OutOfMemoryError e){label.setText("MEMORIA INSUFICIENTE PARA GIRAR");}
   });turn.setTextSize(24);turn.setContentDescription("GIRAR RECIBO");
-  frame.addView(turn,new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.END|Gravity.BOTTOM));
+  tools.addView(turn,dp(44),dp(44));
   EditText supplier=new EditText(this);supplier.setHint("EMPRESA O DISTRIBUIDORA");supplier.setSingleLine(true);
   supplier.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.AllCaps(),new android.text.InputFilter.LengthFilter(90)});
-  supplier.setText(guess.name);supplier.setSelectAllOnFocus(true);supplier.setGravity(17);box.addView(supplier);
+  supplier.setText(guess.name);supplier.setSelectAllOnFocus(true);supplier.setGravity(17);
+  supplier.setTextSize(15);supplier.setTypeface(Typeface.create("sans-serif-medium",0));supplier.setTextColor(Color.WHITE);
+  supplier.setHintTextColor(LensUI.MUTED);supplier.setBackground(LensUI.shape(LensUI.PANEL,0xff303642,dp(18)));
+  supplier.setPadding(dp(14),0,dp(14),0);
+  LinearLayout field=bar(box,74,18);field.addView(supplier,-1,dp(50));
   if(!guess.nit.isEmpty())supplier.setOnLongClickListener(v->{
    String text=supplier.getText().toString().trim().toUpperCase(Locale.ROOT);
    if(text.isEmpty())return false;
    prefs.edit().putString("issuer."+guess.nit,text).apply();
    Toast.makeText(this,"EMPRESA RECORDADA · "+guess.nit,Toast.LENGTH_SHORT).show();return true;
   });
-  LinearLayout row=new LinearLayout(this);box.addView(row);
-  add(row,btn("VOLVER",d::dismiss),1);
-  add(row,btn("SUBIR A DRIVE ↑",()->{
+  LinearLayout row=bar(box,58,18);
+  submit.setOnClickListener(ignored->{
     String name=supplier.getText().toString().trim().toUpperCase(Locale.ROOT).replace('/','-');
     if(name.isEmpty()){supplier.setError("INDICÁ LA EMPRESA");supplier.requestFocus();return;}
     Uri u=original;Bitmap copy=corrected?after:null;
@@ -326,14 +373,17 @@ public class MainActivity extends Activity {
      });
     };
     queue.run();
-  }),2);
+  });LensUI.style(submit,LensUI.BLUE);submit.setTextSize(14);add(row,submit,1);
   box.setFocusableInTouchMode(true);box.requestFocus();
   d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
   d.setOnDismissListener(v->{before=after=null;});d.setContentView(box);d.show();
  }
  void refresh(){
   int count=0;for(String key:prefs.getAll().keySet())if(key.startsWith("q"))count++;
-  drive.setText((prefs.contains("account")?"DRIVE":"VINCULAR DRIVE")+" · "+count+" PEND.");
+  boolean linked=prefs.contains("account");
+  drive.setText((linked?"DRIVE":"VINCULAR DRIVE")+(count==0?"":" · "+count));
+  android.graphics.drawable.GradientDrawable dot=LensUI.shape(count>0?0xffffbe63:linked?0xff61e4b2:0xff8995a6,0,dp(5));
+  dot.setBounds(0,0,dp(8),dp(8));drive.setCompoundDrawablePadding(dp(8));drive.setCompoundDrawables(dot,null,null,null);
  }
  void driveMenu(){
   refresh();

@@ -67,7 +67,14 @@ final class PaperLight {
                     float f=Math.min(1,Math.max(0,(x+.5f)/cell-.5f-i));
                     float extra=left+(right-left)*f;
                     int factor=256+Math.round(256*extra*Math.min(1,(l-27)/64f));
-                    block[pos]=0xff000000|scale(c>>16,factor)<<16|scale(c>>8,factor)<<8|scale(c,factor);
+                    int r=scale(c>>16,factor),g=scale(c>>8,factor),b=scale(c,factor);
+                    int white=(r+2*g+b)/4, chroma=Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b));
+                    // Neutralize warm paper casts gradually without whitening saturated stamps.
+                    if(white>188 && chroma<50){
+                        int mix=Math.min(220,Math.min((white-188)*5,(50-chroma)*10));
+                        r+=(white-r)*mix/256;g+=(white-g)*mix/256;b+=(white-b)*mix/256;
+                    }
+                    block[pos]=0xff000000|r<<16|g<<8|b;
                 }
             }
         }

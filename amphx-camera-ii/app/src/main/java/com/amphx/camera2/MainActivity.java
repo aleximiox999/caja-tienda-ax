@@ -35,6 +35,32 @@ public class MainActivity extends Activity {
  Uri original;
  Bitmap before,after;
  boolean corrected;
+ boolean standard,processing;
+ String report="ABRIENDO LA CÁMARA";
+ Uri pendingImport;
+ Button resolution;
+ void options(){
+  String last=prefs.getString("dimensions","SIN FOTOS EN ESTA VERSIÓN");
+  new AlertDialog.Builder(this).setTitle("RESOLUCIÓN · HONOR").setMessage(report+"\nÚLTIMO JPEG · "+last+
+   "\n\n108 MP = 12000 × 9000. SI ANDROID LIMITA LA CÁMARA, TOMÁ LA FOTO EN CÁMARA HONOR → MÁS → ALTA RESOLUCIÓN. VOLVÉ Y ELEGÍ IMPORTAR JPEG. NO SE AMPLÍAN LOS PÍXELES.")
+   .setPositiveButton("IMPORTAR JPEG",(d,i)->pick())
+   .setNeutralButton(standard?"MÁXIMA":"NORMAL",(d,i)->{
+    if(busy)return;standard=!standard;fallback=false;prefs.edit().putBoolean("standard",standard).apply();closeCamera();open();
+   }).setNegativeButton("CERRAR",null).show();
+ }
+ void pick(){
+  if(busy)return;
+  Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/jpeg").addCategory(Intent.CATEGORY_OPENABLE)
+   .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+  try{startActivityForResult(pick,108);}catch(ActivityNotFoundException e){status("NO HAY SELECTOR DE ARCHIVOS");}
+ }
+ void receive(Uri uri){
+  if(uri==null||!"content".equals(uri.getScheme()))return;
+  try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}
+  catch(SecurityException e){status("ELEGÍ EL JPEG LOCAL DESDE ARCHIVOS");return;}
+  original=uri;review();
+ }
+
  Button btn(String label,Runnable r){
   Button b=new Button(this);b.setText(label);b.setTextSize(13);b.setTextColor(Color.WHITE);
   b.setMinWidth(0);b.setMinimumWidth(0);b.setBackgroundColor(0x99202b37);b.setOnClickListener(v->r.run());return b;
@@ -44,7 +70,7 @@ public class MainActivity extends Activity {
  public void onCreate(Bundle state){
   super.onCreate(state);
   prefs=getSharedPreferences("app",0);
-  ev=prefs.getInt("ev",0);
+  standard=prefs.getBoolean("standard",false);ev=prefs.getInt("ev",0);
   LinearLayout root=new LinearLayout(this);root.setOrientation(1);
   root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(0,i.getSystemWindowInsetTop(),0,i.getSystemWindowInsetBottom());return i;});
   LinearLayout top=new LinearLayout(this);root.addView(top);
@@ -56,6 +82,8 @@ public class MainActivity extends Activity {
   compare=btn("◐",this::review);compare.setTextSize(24);compare.setContentDescription("COMPARAR ÚLTIMA FOTO");
   frame.addView(compare,new FrameLayout.LayoutParams(dp(50),dp(50),Gravity.END|Gravity.CENTER_VERTICAL));
   info=new TextView(this);info.setGravity(17);info.setPadding(4,12,4,12);root.addView(info);
+  resolution=btn("RESOLUCIÓN · IMPORTAR JPEG",this::options);
+  root.addView(resolution,new LinearLayout.LayoutParams(-1,dp(44)));
   LinearLayout bottom=new LinearLayout(this);root.addView(bottom);
   flash=btn("FLASH · NO",()->{mode=(mode+1)%3;flash.setText(new String[]{"FLASH · NO","DESTELLO","LUZ FIJA"}[mode]);repeat();});
   add(bottom,flash,1);shot=btn("◉  CAPTURAR",this::capture);shot.setBackgroundColor(0xff135c93);add(bottom,shot,1.4f);shot.setEnabled(false);
@@ -71,7 +99,8 @@ public class MainActivity extends Activity {
   if(last!=null)original=Uri.parse(last);
  }
  void status(String t){runOnUiThread(()->info.setText(t));}
- protected void onResume(){super.onResume();active=true;open();refresh();Sync.schedule(this);}
+ protected void onResume(){super.onResume();active=true;open();refresh();Sync.schedule(this);
+  if(pendingImport!=null){Uri u=pendingImport;pendingImport=null;receive(u);}}
  protected void onPause(){active=false;closeCamera();super.onPause();}
  protected void onDestroy(){worker.shutdown();super.onDestroy();}
  public void onRequestPermissionsResult(int r,String[] p,int[] g){if(g.length>0&&g[0]==0)open();else status("ACTIVÁ EL PERMISO DE CÁMARA EN AJUSTES");}
@@ -91,29 +120,40 @@ public class MainActivity extends Activity {
   if(!active||opening||camera!=null||!view.isAvailable()||checkSelfPermission(Manifest.permission.CAMERA)!=0)return;
   opening=true;int key=++epoch;
   try{
-   CameraManager m=getSystemService(CameraManager.class);String id=null;size=null;
+   CameraManager m=getSystemService(CameraManager.class);String id=null;size=null;high=false;StringBuilder details=new StringBuilder();
    for(String c:m.getCameraIdList()){
     CameraCharacteristics x=m.getCameraCharacteristics(c);
     if(!Objects.equals(x.get(CameraCharacteristics.LENS_FACING),CameraCharacteristics.LENS_FACING_BACK))continue;
     Size s=largest(x.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP));boolean max=false;
-    if(Build.VERSION.SDK_INT>=31&&!fallback){
-     Size u=largest(x.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP_MAXIMUM_RESOLUTION));
-     if(u!=null&&(s==null||area(u)>area(s))){max=true;s=u;}
+    Size normal=s;
+    if(standard||fallback){
+     Size safe=null;
+     for(Size z:x.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP).getOutputSizes(ImageFormat.JPEG))
+      if(area(z)<=16000000&&(safe==null||area(z)>area(safe)))safe=z;
+     if(safe!=null)s=safe;
     }
+    details.append("CÁMARA ").append(c).append(" · ").append(normal);
+    if(Build.VERSION.SDK_INT>=31){
+     Size u=largest(x.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP_MAXIMUM_RESOLUTION));
+     if(u!=null)details.append(" · MÁX. SENSOR ").append(u);
+     if(!fallback&&!standard&&u!=null&&(s==null||area(u)>area(s))){max=true;s=u;}
+    }
+    details.append("\n");
     if(s!=null&&(size==null||area(s)>area(size))){k=x;size=s;id=c;high=max;}
    }
    if(id==null)throw new IOException("SIN CÁMARA TRASERA");
+   report=details.toString()+"SELECCIÓN · "+size+(fallback?" · COMPATIBILIDAD":standard?" · NORMAL":" · MÁXIMA");
    rotation=k.get(CameraCharacteristics.SENSOR_ORIENTATION);
    Size[] sizes=k.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP).getOutputSizes(SurfaceTexture.class);
    live=Collections.min(Arrays.asList(sizes),Comparator.comparingDouble(s->Math.abs(s.getWidth()-1280)+4000*Math.abs((double)s.getWidth()/s.getHeight()-(double)size.getWidth()/size.getHeight())));
    fit();flash.setEnabled(Boolean.TRUE.equals(k.get(CameraCharacteristics.FLASH_INFO_AVAILABLE)));
-   reader=ImageReader.newInstance(size.getWidth(),size.getHeight(),ImageFormat.JPEG,2);
+   reader=ImageReader.newInstance(size.getWidth(),size.getHeight(),ImageFormat.JPEG,1);
    reader.setOnImageAvailableListener(r->{
     if(key!=epoch)return;
     try(Image im=r.acquireNextImage()){
      if(im==null)return;
      java.nio.ByteBuffer buf=im.getPlanes()[0].getBuffer();byte[] bytes=new byte[buf.remaining()];buf.get(bytes);
-     worker.execute(()->save(bytes));
+     processing=true;worker.execute(()->save(bytes));
     }catch(Exception e){done(e.toString());}
    },ui);
    m.openCamera(id,new CameraDevice.StateCallback(){
@@ -128,16 +168,26 @@ public class MainActivity extends Activity {
   float ratio=(rotation%180==0?(float)live.getWidth()/live.getHeight():(float)live.getHeight()/live.getWidth())*view.getHeight()/view.getWidth();
   Matrix m=new Matrix();m.setScale(Math.min(1,ratio),Math.min(1,1/ratio),view.getWidth()/2f,view.getHeight()/2f);view.setTransform(m);
  }
- void fail(String msg){closeCamera();if(high&&!fallback){fallback=true;open();}else status(msg);}
+ void fail(String msg){closeCamera();if(!standard&&!fallback&&size!=null&&(high||area(size)>16000000)){fallback=true;open();}else status(msg);}
  Surface surface;
  void start(int key){
   try{
    SurfaceTexture t=view.getSurfaceTexture();t.setDefaultBufferSize(live.getWidth(),live.getHeight());surface=new Surface(t);
    preview=camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW);preview.addTarget(surface);
-   camera.createCaptureSession(Arrays.asList(surface,reader.getSurface()),new CameraCaptureSession.StateCallback(){
-    public void onConfigured(CameraCaptureSession s){if(key!=epoch){s.close();return;}session=s;repeat();shot.setEnabled(!busy);if(!busy)status("JPEG · "+size+" · "+Math.round(area(size)/1e6)+" MP");}
+   CameraCaptureSession.StateCallback callback=new CameraCaptureSession.StateCallback(){
+    public void onConfigured(CameraCaptureSession s){if(key!=epoch){s.close();return;}session=s;repeat();shot.setEnabled(!busy);
+      resolution.setText(Resolution.full(size.getWidth(),size.getHeight())?"108 MP · OPCIONES":"RESOLUCIÓN · IMPORTAR JPEG");
+      if(!busy)status("CAPTURA · "+Resolution.describe(size.getWidth(),size.getHeight()));}
     public void onConfigureFailed(CameraCaptureSession s){if(key==epoch)fail("RESOLUCIÓN NO COMPATIBLE");}
-   },ui);
+   };
+   if(high&&Build.VERSION.SDK_INT>=31){
+    OutputConfiguration jpeg=new OutputConfiguration(reader.getSurface());
+    jpeg.addSensorPixelModeUsed(CameraMetadata.SENSOR_PIXEL_MODE_MAXIMUM_RESOLUTION);
+    OutputConfiguration finder=new OutputConfiguration(surface);
+    finder.addSensorPixelModeUsed(CameraMetadata.SENSOR_PIXEL_MODE_DEFAULT);
+    camera.createCaptureSession(new SessionConfiguration(SessionConfiguration.SESSION_REGULAR,
+      Arrays.asList(finder,jpeg),getMainExecutor(),callback));
+   }else camera.createCaptureSession(Arrays.asList(surface,reader.getSurface()),callback,ui);
   }catch(Exception e){fail(e.toString());}
  }
  void configure(CaptureRequest.Builder b,boolean photo){
@@ -155,9 +205,9 @@ public class MainActivity extends Activity {
    if(high&&Build.VERSION.SDK_INT>=31)b.set(CaptureRequest.SENSOR_PIXEL_MODE,CameraMetadata.SENSOR_PIXEL_MODE_MAXIMUM_RESOLUTION);
    b.set(CaptureRequest.JPEG_QUALITY,(byte)100);b.set(CaptureRequest.JPEG_ORIENTATION,rotation);
    session.capture(b.build(),new CameraCaptureSession.CaptureCallback(){
-    public void onCaptureFailed(CameraCaptureSession s,CaptureRequest r,CaptureFailure f){if(session==s){done("REPETÍ LA FOTO");if(high)fail("ERROR");}}
+    public void onCaptureFailed(CameraCaptureSession s,CaptureRequest r,CaptureFailure f){if(session==s){done("REPETÍ LA FOTO");if(high||area(size)>16000000)fail("REPETÍ LA FOTO");}}
    },ui);
-  }catch(Exception e){done(e.toString());if(high)fail("ERROR");}
+  }catch(Exception e){done(e.toString());if(high||area(size)>16000000)fail("REPETÍ LA FOTO");}
  }
  void closeCamera(){
   epoch++;opening=false;shot.setEnabled(false);
@@ -165,7 +215,7 @@ public class MainActivity extends Activity {
   if(camera!=null){camera.close();camera=null;}
   if(reader!=null){reader.close();reader=null;}
   if(surface!=null){surface.release();surface=null;}
-  busy=false;
+  busy=processing;
  }
  Uri write(byte[] data,Bitmap bitmap,String name)throws Exception{
   ContentValues cv=new ContentValues();cv.put(Media.DISPLAY_NAME,name);cv.put(Media.MIME_TYPE,"image/jpeg");cv.put(Media.RELATIVE_PATH,"Pictures/AMPHX");cv.put(Media.IS_PENDING,1);
@@ -180,27 +230,37 @@ public class MainActivity extends Activity {
   try{
    Uri u=write(bytes,null,"AMPHX_"+System.currentTimeMillis()+".jpg");
    BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);
-   prefs.edit().putString("last",u.toString()).apply();
+   prefs.edit().putString("last",u.toString()).putString("dimensions",Resolution.describe(o.outWidth,o.outHeight)).apply();
    runOnUiThread(()->{original=u;before=after=null;done("ORIGINAL · "+o.outWidth+" × "+o.outHeight+" · "+Math.round(o.outWidth*(double)o.outHeight/1e6)+" MP");if(active)review();});
   }catch(Exception e){done(e.toString());}
  }
- void done(String t){runOnUiThread(()->{busy=false;shot.setEnabled(session!=null);status(t);});}
+ void done(String t){runOnUiThread(()->{processing=false;busy=false;shot.setEnabled(session!=null);status(t);});}
  void review(){
   if(original==null||busy){status("PRIMERO CAPTURÁ UNA FOTO");return;}
-  before=after=null;busy=true;shot.setEnabled(false);Uri u=original;
+  before=after=null;processing=busy=true;shot.setEnabled(false);Uri u=original;
+  status("LEYENDO EMPRESA Y RESOLUCIÓN…");
   worker.execute(()->{
    try{
+    BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;
+    try(InputStream in=getContentResolver().openInputStream(u)){BitmapFactory.decodeStream(in,null,bounds);}
+    if(!"image/jpeg".equals(bounds.outMimeType)||bounds.outWidth<32||bounds.outHeight<32)throw new IOException();
+    String dimensions=Resolution.describe(bounds.outWidth,bounds.outHeight);
+    prefs.edit().putString("last",u.toString()).putString("dimensions",dimensions).apply();
     Bitmap src=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),u),(d,i,s)->{
      d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
-     Size z=i.getSize();double factor=Math.min(1,Math.sqrt(Math.min(16000000,Runtime.getRuntime().maxMemory()/20)/((double)area(z))));
+     Size z=i.getSize();double factor=Math.min(1,Math.sqrt(Math.min(12000000,Runtime.getRuntime().maxMemory()/28)/((double)area(z))));
      d.setTargetSize((int)(factor*z.getWidth()),(int)(factor*z.getHeight()));
     });
+    Supplier supplier;
+    try{supplier=InvoiceReader.read(src,prefs);}
+    catch(Exception|OutOfMemoryError err){supplier=new Supplier(Collections.emptyList(),prefs.getAll());supplier.source="OCR NO DISPONIBLE";}
+    final Supplier guess=supplier;
     Document doc=new Document(src);
-    runOnUiThread(()->{done("ORIGINAL GUARDADO · "+doc.warning);if(active){before=src;after=doc.result;showPhoto(doc);}});
-   }catch(Exception|OutOfMemoryError e){done("ORIGINAL GUARDADO · NO SE PUDO PROCESAR");}
+    runOnUiThread(()->{done("JPEG · "+dimensions);if(active&&!isFinishing()){before=src;after=doc.result;showPhoto(doc,dimensions,guess);}});
+   }catch(Exception|OutOfMemoryError e){done("NO SE PUDO LEER LA IMAGEN · ELEGÍ UN JPEG");}
   });
  }
- void showPhoto(Document doc){
+ void showPhoto(Document doc,String dimensions,Supplier guess){
   Dialog d=new Dialog(this,android.R.style.Theme_Material_NoActionBar);
   LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(0,dp(32),0,dp(32));
   TextView label=new TextView(this);label.setGravity(17);box.addView(label);
@@ -209,7 +269,7 @@ public class MainActivity extends Activity {
   corrected=false;
   Runnable render=()->{
    Bitmap b=corrected?after:before;photo.setImageBitmap(b);
-   label.setText((corrected?(doc.crop?"RECORTE + LUZ":"LUZ CORREGIDA"):"ORIGINAL · VISTA PREVIA")+"  "+b.getWidth()+" × "+b.getHeight()+"\n"+doc.warning);
+   label.setText((corrected?"COPIA · "+Resolution.describe(b.getWidth(),b.getHeight()):"ORIGINAL · "+dimensions)+"\n"+doc.warning);
   };
   render.run();
   photo.setOnTouchListener(new View.OnTouchListener(){
@@ -224,23 +284,41 @@ public class MainActivity extends Activity {
   });
   Button toggle=btn("◐",()->{corrected=!corrected;render.run();});toggle.setTextSize(25);toggle.setContentDescription("ALTERNAR ORIGINAL Y CORREGIDA");
   frame.addView(toggle,new FrameLayout.LayoutParams(dp(52),dp(52),Gravity.CENTER_VERTICAL|Gravity.END));
+  TextView detected=new TextView(this);detected.setGravity(17);
+  detected.setText(guess.name.isEmpty()?(guess.source.isEmpty()?"CONFIRMÁ LA EMPRESA":guess.source):"EMPRESA SUGERIDA · "+guess.source);
+  box.addView(detected);
+  EditText supplier=new EditText(this);supplier.setHint("EMPRESA O DISTRIBUIDORA");supplier.setSingleLine(true);
+  supplier.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.AllCaps(),new android.text.InputFilter.LengthFilter(90)});
+  supplier.setText(guess.name);supplier.setSelectAllOnFocus(true);supplier.setGravity(17);box.addView(supplier);
+  CheckBox remember=new CheckBox(this);remember.setText("RECORDAR EMISOR · NIT "+guess.nit);
+  if(!guess.nit.isEmpty()){remember.setChecked(guess.source.equals("NIT GUARDADO"));box.addView(remember);}
   LinearLayout row=new LinearLayout(this);box.addView(row);
-  add(row,btn("VOLVER",d::dismiss),1);add(row,btn("GUARDAR Y ENCOLAR ↑",()->{
-   EditText supplier=new EditText(this);supplier.setHint("EMPRESA O DISTRIBUIDORA");supplier.setText(prefs.getString("provider",""));supplier.selectAll();
-   new AlertDialog.Builder(this).setTitle("RECIBOS AMPHX").setView(supplier).setPositiveButton("ACEPTAR",(a,i)->{
+  add(row,btn("VOLVER",d::dismiss),1);
+  add(row,btn("SUBIR A DRIVE ↑",()->{
     String name=supplier.getText().toString().trim().toUpperCase(Locale.ROOT).replace('/','-');
-    if(name.isEmpty()){status("FALTA EMPRESA");return;}
-    prefs.edit().putString("provider",name).apply();
-    Uri u=original;Bitmap copy=corrected?after:null;d.dismiss();busy=true;shot.setEnabled(false);
-    worker.execute(()->{
-     try{
-      Uri send=copy==null?u:write(null,copy,"AMPHX_LUZ_"+System.currentTimeMillis()+".jpg");
-      prefs.edit().putString("q"+send,name).commit();
-      Sync.schedule(this);done("GUARDADA · EN COLA PARA DRIVE");runOnUiThread(this::refresh);
-     }catch(Exception e){done(e.toString());}
-    });
-   }).setNegativeButton("CANCELAR",null).show();
+    if(name.isEmpty()){supplier.setError("INDICÁ LA EMPRESA");supplier.requestFocus();return;}
+    if(!guess.nit.isEmpty()){
+     if(remember.isChecked())prefs.edit().putString("issuer."+guess.nit,name).apply();
+     else if(guess.source.equals("NIT GUARDADO"))prefs.edit().remove("issuer."+guess.nit).apply();
+    }
+    Uri u=original;Bitmap copy=corrected?after:null;
+    Runnable queue=()->{
+     d.dismiss();processing=busy=true;shot.setEnabled(false);
+     worker.execute(()->{
+      try{
+       Uri send=copy==null?u:write(null,copy,"AMPHX_LUZ_"+System.currentTimeMillis()+".jpg");
+       if(!prefs.edit().putString("q"+send,name).commit())throw new IOException("SIN ESPACIO");
+       Sync.schedule(this);done("EN COLA · "+name);runOnUiThread(this::refresh);
+      }catch(Exception e){done(e.toString());}
+     });
+    };
+    if(copy==null)queue.run();
+    else new AlertDialog.Builder(this).setTitle("SUBIR COPIA CORREGIDA").setMessage(
+      "COPIA · "+Resolution.describe(copy.getWidth(),copy.getHeight())+"\nORIGINAL · "+dimensions+"\nPARA CONSERVAR TODA LA RESOLUCIÓN, VOLVÉ AL ORIGINAL CON ◐.")
+      .setNegativeButton("VOLVER",null).setPositiveButton("SUBIR COPIA",(a,i)->queue.run()).show();
   }),2);
+  box.setFocusableInTouchMode(true);box.requestFocus();
+  d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
   d.setOnDismissListener(v->{before=after=null;});d.setContentView(box);d.show();
  }
  void refresh(){
@@ -257,6 +335,7 @@ public class MainActivity extends Activity {
  }
  protected void onActivityResult(int code,int result,Intent data){
   super.onActivityResult(code,result,data);
+  if(code==108){if(result==RESULT_OK&&data!=null)pendingImport=data.getData();return;}
   if(code!=8||result!=RESULT_OK||data==null)return;
   String name=data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME);if(name==null)return;
   if(!name.equals(prefs.getString("account",name))){status("USÁ LA CUENTA YA VINCULADA");return;}

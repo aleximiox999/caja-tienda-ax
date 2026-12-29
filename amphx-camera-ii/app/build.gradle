@@ -1,0 +1,4 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.amphx.camera2'; compileSdk 35
+ defaultConfig { applicationId 'com.amphx.camera2'; minSdk 28; targetSdk 35; versionCode 1; versionName '1.0' }
+}

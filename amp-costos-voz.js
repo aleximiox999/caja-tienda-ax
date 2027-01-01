@@ -1,7 +1,9 @@
+import {normal,buscarContextual,frasesCatalogo} from './amp-costos-voz-busqueda.js?v=20270101-1';
+import {grabarChirp,audioBase64} from './amp-costos-chirp-cliente.js?v=20270101-1';
 /* TIENDA AMPHX - CONSULTAS DE COSTOS POR VOZ
    Solo lectura: usa los productos y la misma compra mas reciente que la ficha.
    No modifica inventario, costos ni precios. */
-export function iniciarBuscadorVozAMPHX({obtenerProductos, buscarProductos, obtenerUltimaCompra, obtenerStock, obtenerProveedor, mostrarProducto}) {
+export function iniciarBuscadorVozAMPHX({obtenerProductos, obtenerUltimaCompra, obtenerStock, obtenerProveedor, obtenerProveedores, mostrarProducto, mostrarGrupo, consultarChirp}) {
   const barra=document.querySelector('#listado .amp-busqueda-registro');
   const envoltorio=barra?.closest('.busqueda-wrap');
   if(!barra||!envoltorio||document.getElementById('ampVozCostosBtn'))return;
@@ -15,7 +17,7 @@ export function iniciarBuscadorVozAMPHX({obtenerProductos, buscarProductos, obte
     '#listado .amp-busqueda-registro #ampVozCostosBtn:focus-visible{outline:2px solid #84bbff!important;outline-offset:2px!important}',
     '#listado #ampVozCostosPanel{box-sizing:border-box;width:100%;max-width:100%;margin:7px 0 9px;padding:10px;border:1px solid #747b84;border-radius:11px;background:#171a1e;color:#fff;-webkit-text-fill-color:#fff;box-shadow:none}',
     '#listado #ampVozCostosPanel[hidden]{display:none!important}',
-    '#listado #ampVozCostosTexto{font-size:13px;font-weight:650;line-height:1.45;overflow-wrap:anywhere;white-space:normal}',
+    '#listado #ampVozCostosTexto{font-size:13px;font-weight:650;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}',
     '#listado #ampVozCostosOpciones{display:grid;gap:5px;margin-top:7px}',
     '#listado #ampVozCostosOpciones:empty{display:none}',
     '#listado #ampVozCostosOpciones button,#listado #ampVozCostosRepetir{box-sizing:border-box;width:100%!important;min-height:36px!important;height:auto!important;padding:7px 9px!important;border:1px solid #6b727c!important;border-radius:8px!important;background:#2d3138!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font:650 12px system-ui,Arial!important;text-align:left!important;white-space:normal!important}',
@@ -43,9 +45,9 @@ export function iniciarBuscadorVozAMPHX({obtenerProductos, buscarProductos, obte
 
   const motor=window.SpeechRecognition||window.webkitSpeechRecognition;
   const lector=typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance!=='undefined';
-  let reconocimiento=null,escuchando=false,ultimoMensaje='',pendiente=null,fallo=false,resultado=false,parado=false;
+  let reconocimiento=null,escuchando=false,ultimoMensaje='',pendiente=null,turno=0,control=null,finalizar=null,ocupado=false,preferirNavegador=false,estadoChirpCache=null;
+  const proveedores=p=>[...new Set([...(obtenerProveedores?.(p)||[]),obtenerProveedor(p)].filter(Boolean))];
 
-  function normal(v) {return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
   function decir(mensaje){
     if(!lector)return;
     try {
@@ -78,21 +80,6 @@ export function iniciarBuscadorVozAMPHX({obtenerProductos, buscarProductos, obte
       margen:calculable?Number(((vent-costo)/vent*100).toFixed(2)):null,
       unidad:p.unidad_medida==='kg'?'kilo':'unidad'};
   }
-  function interpretar(frase){
-    let t=normal(frase).replace(/\ba de ese\b/g,'ades');
-    const porcentaje=/\b(porcentaje|porcentual|margen|porciento|por ciento|rentabilidad)\b/.test(t);
-    const stock=/\b(stock|existencias?|inventario|quedan|disponibles?|cantidad en tienda)\b/.test(t);
-    const prov=/\b(proveedor|distribuidor|suministra)\b/.test(t);
-    const compra=/\b(precio de compra|costo de compra|costo total|costo unitario|cuanto me costo|cuanto costo comprar)\b/.test(t);
-    const venta=/\b(precio de venta|precio en tienda|precio al publico|cuanto vale|cuanto cuesta|a cuanto vendo|a cuanto vendemos)\b/.test(t);
-    const utilidad=/\b(utilidad|ganancia|beneficio|gano|ganamos)\b/.test(t);
-    const tipo=porcentaje?'margen':stock?'stock':prov?'proveedor':compra?'compra':venta?'venta':utilidad?'utilidad':'resumen';
-    const nombre=t
-      .replace(/\b(precio de compra|costo de compra|costo total|costo unitario|precio de venta|precio en tienda|precio al publico|por ciento|cantidad en tienda|cuanto me costo|cuanto costo comprar|cuanto vale|cuanto cuesta|a cuanto vendo|a cuanto vendemos)\b/g,' ')
-      .replace(/\b(encuentra|encuentrame|encontra|encontrame|busca|buscame|buscar|buscame|busco|muestra|mostrame|mostrar|dime|decime|dame|quiero|quisiera|saber|necesito|consulta|consultar|cual|cuanto|cuanta|cuantos|cuantas|que|es|son|tiene|tienen|hay|me|el|la|los|las|de|del|por|favor|y|un|una|producto|productos|ficha|fichas|el|stock|existencias|existencia|inventario|quedan|disponibles|disponible|proveedor|distribuidor|suministra|porcentaje|porcentual|margen|rentabilidad|utilidad|ganancia|beneficio|gano|ganamos|precio|costo|venta|compra|total|unitario|unidades|unidad)\b/g,' ')
-      .replace(/\s+/g,' ').trim();
-    return {nombre,tipo};
-  }
   function verFicha(p){
     try{mostrarProducto(p);}catch(e){console.warn('AMPHX voz: no se pudo enfocar la ficha',e);}
   }
@@ -124,72 +111,137 @@ export function iniciarBuscadorVozAMPHX({obtenerProductos, buscarProductos, obte
     }
     responder(respuesta);
   }
-  function elegir(listado,tipo,consulta){
+  function ejecutar(x){
     limpiarOpciones();
-    pendiente={listado,tipo};
-    const total=listado.length;
-    responder('Encontré '+total+' productos que coinciden con '+consulta+'. Elegí uno de la lista para consultar su '+(tipo==='margen'?'margen':tipo==='stock'?'inventario':tipo==='proveedor'?'proveedor':'información')+'.');
-    listado.slice(0,12).forEach((p,i)=>{
-      const opc=document.createElement('button');opc.type='button';
-      opc.textContent=(i+1)+'. '+String(p.detalles||'').toLocaleUpperCase('es');
-      opc.addEventListener('click',()=>responderProducto(p,tipo));
-      opciones.append(opc);
-    });
-    if(total>12){
-      const ayuda=document.createElement('div');ayuda.textContent='DECÍ EL NOMBRE MÁS COMPLETO PARA AFINAR LA BÚSQUEDA.';
-      ayuda.style.fontSize='11px';opciones.append(ayuda);
+    if(x.clase==='grupo'){
+      const {g}=x;
+      if(x.tipo!=='resumen'&&x.tipo!=='proveedor'){
+        const lista=g.productos.slice().sort((a,b)=>String(a.detalles).localeCompare(String(b.detalles),'es'));
+        mostrarGrupo?.(g.tipo,g.raw);
+        return elegir(lista.map(p=>({clase:'producto',p,tipo:x.tipo})),g.raw);
+      }
+      mostrarGrupo?.(g.tipo,g.raw);
+      return responder((g.tipo==='marca'?'Marca: ':'Proveedor: ')+g.raw+'. '+g.productos.length+' productos relacionados.');
     }
+    responderProducto(x.p,x.tipo);
   }
-  function procesar(frase){
-    const transcripcion=normal(frase);
+  function elegir(listado,consulta){
+    limpiarOpciones();pendiente=listado;
+    responder((listado.length===1?'¿Te referís a este resultado?':'Encontré '+listado.length+' coincidencias. Elegí una.')+' · '+consulta,false);
+    listado.slice(0,20).forEach((x,i)=>{
+      const opc=document.createElement('button');opc.type='button';
+      opc.textContent=(i+1)+'. '+(x.clase==='grupo'?x.g.tipo.toUpperCase()+': '+x.g.raw+' ('+x.g.productos.length+')':String(x.p.detalles||'')).toLocaleUpperCase('es');
+      opc.addEventListener('click',()=>ejecutar(x));opciones.append(opc);
+    });
+    if(listado.length>20){const ayuda=document.createElement('div');ayuda.textContent='DECÍ UN NOMBRE MÁS ESPECÍFICO O USÁ EL BUSCADOR PARA VER EL RESTO.';opciones.append(ayuda);}
+  }
+  function procesar(frases,motorUsado){
+    const limpias=frases.map(s=>String(s||'').trim()).filter(Boolean),primera=limpias[0]||'';
+    if(!primera){responder('No recibí una frase. Volvé a tocar el micrófono.',false);return;}
+    const dicho=normal(primera);
     if(pendiente){
       const numeros={primero:1,primera:1,segundo:2,segunda:2,tercero:3,tercera:3,cuarto:4,cuarta:4,quinto:5,quinta:5};
-      const opcionDicha=transcripcion.replace(/\b(?:el|la|opcion|numero|producto)\b/g,' ').trim();
-      const n=Number(transcripcion.match(/\b(?:numero|opcion)\s*(\d{1,2})\b/)?.[1]||opcionDicha.match(/^\d{1,2}$/)?.[0]||numeros[opcionDicha]);
-      if(n>=1&&n<=Math.min(pendiente.listado.length,12))return responderProducto(pendiente.listado[n-1],pendiente.tipo);
+      const seleccion=dicho.replace(/\b(?:el|la|opcion|numero|producto)\b/g,' ').trim();
+      const n=Number(seleccion.match(/^\d{1,2}$/)?.[0]||numeros[seleccion]);
+      if(n>=1&&n<=Math.min(pendiente.length,20))return ejecutar(pendiente[n-1]);
     }
-    const {nombre,tipo}=interpretar(frase);
-    if(nombre.length<2){limpiarOpciones();responder('Decime el nombre del producto y qué querés consultar. Por ejemplo: Ades, porcentaje de utilidad.');return;}
     const disponibles=obtenerProductos();
-    if(!Array.isArray(disponibles)||disponibles.length===0){limpiarOpciones();responder('Aún no hay fichas cargadas. Revisá la conexión y tocá actualizar COSTOS.');return;}
-    const resultados=buscarProductos(nombre).filter(p=>p&&p.activo!==false);
-    if(!resultados.length){limpiarOpciones();responder('No encontré '+nombre+' en las fichas de COSTOS. Probá con otro nombre o presentación.');return;}
-    const exactos=resultados.filter(p=>normal(p.detalles)===nombre);
-    if(exactos.length===1)return responderProducto(exactos[0],tipo);
-    if(resultados.length===1)return responderProducto(resultados[0],tipo);
-    elegir(resultados,tipo,nombre);
+    if(!Array.isArray(disponibles)||!disponibles.length){limpiarOpciones();responder('Aún no hay fichas cargadas. Actualizá COSTOS.',false);return;}
+    const match=buscarContextual(limpias,disponibles,proveedores);
+    if(!match){limpiarOpciones();responder('ESCUCHÉ: «'+primera+'». No encontré coincidencias. Probá otro nombre o presentación.',false);return;}
+    if(match.confirmar)return elegir(match.opciones,'ESCUCHÉ: «'+match.frase+'» · '+motorUsado);
+    ejecutar(match);
+    // La transcripción se muestra sin alterar la consulta ni lo que se dice en voz alta.
+    texto.textContent='ESCUCHÉ: «'+match.frase+'» · '+motorUsado+'\n'+texto.textContent;
   }
   function marcar(activo){
     escuchando=activo;boton.setAttribute('aria-pressed',String(activo));
-    boton.title=activo?'DETENER ESCUCHA':'CONSULTAR COSTOS POR VOZ';
+    boton.title=activo?'FINALIZAR DICTADO':'CONSULTAR COSTOS POR VOZ';
     boton.setAttribute('aria-label',boton.title);
   }
-  boton.addEventListener('click',()=>{
-    if(escuchando){parado=true;reconocimiento?.stop();marcar(false);responder('ESCUCHA DETENIDA.',false);return;}
-    if(!motor){limpiarOpciones();responder('El reconocimiento de voz no está disponible en este navegador. Abrí COSTOS directamente en Google Chrome y permití el micrófono.',false);return;}
-    if(document.getElementById('listado')?.classList.contains('hidden'))return;
+  function estado(mensaje){panel.hidden=false;texto.textContent=mensaje;repetir.hidden=true;}
+  function terminar(id){if(id!==turno)return false;marcar(false);ocupado=false;finalizar=null;control=null;reconocimiento=null;return true;}
+  function cancelar(){
+    turno++;control?.abort();try{reconocimiento?.abort();}catch{}
+    control=null;reconocimiento=null;finalizar=null;ocupado=false;marcar(false);
+  }
+  function navegador(id,{idioma='es-BO',adaptar=true}={}){
+    if(!motor){terminar(id);responder('El reconocimiento de voz no está disponible en este navegador. Abrí COSTOS en Chrome.',false);return;}
     try{
-      if(lector)window.speechSynthesis.cancel();
       const r=new motor();reconocimiento=r;
-      r.lang='es-BO';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
-      fallo=false;resultado=false;parado=false;
-      r.onresult=e=>{const dicho=Array.from(e.results).map(x=>x[0]?.transcript||'').join(' ').trim();if(!dicho)return;resultado=true;marcar(false);procesar(dicho);};
-      r.onerror=e=>{
-        fallo=true;marcar(false);
-        const err=e?.error;
-        const mensaje=err==='not-allowed'||err==='service-not-allowed'?'No tengo permiso para usar el micrófono. Permitilo en los ajustes de Chrome para esta página.':
-          err==='no-speech'?'No escuché ninguna frase. Tocá el micrófono e intentá otra vez.':
-          err==='audio-capture'?'No se pudo acceder al micrófono del celular.':
-          err==='network'?'El servicio de reconocimiento de voz necesita conexión a Internet en este navegador.':
-          'No se pudo reconocer la voz. Probá de nuevo o escribí el nombre en el buscador.';
-        responder(mensaje,false);
+      r.lang=idioma;r.continuous=false;r.interimResults=true;r.maxAlternatives=5;
+      // El soporte de adaptación de voz depende de la versión del navegador.
+      try{
+        if(adaptar&&'phrases' in r&&typeof window.SpeechRecognitionPhrase==='function')
+          r.phrases=frasesCatalogo(obtenerProductos(),proveedores).slice(0,100).map(s=>new window.SpeechRecognitionPhrase(s,4));
+      }catch{}
+      let procesado=false;
+      r.onresult=e=>{
+        if(id!==turno||procesado)return;
+        const rs=Array.from(e.results);
+        const parcial=rs.map(x=>x[0]?.transcript||'').join(' ').trim();
+        if(rs.some(x=>!x.isFinal)){estado('ESCUCHANDO · NAVEGADOR: '+parcial);return;}
+        const alternativas=Array.from({length:Math.min(5,Math.max(...rs.map(x=>x.length)))},(_,i)=>rs.map(x=>(x[i]||x[0])?.transcript||'').join(' ').trim());
+        procesado=true;
+        if(terminar(id))procesar(alternativas,'NAVEGADOR');
       };
-      r.onend=()=>{marcar(false);if(!resultado&&!fallo&&!parado)responder('No recibí ninguna frase. Tocá el micrófono e intentá nuevamente.',false);};
-      r.start();
-      marcar(true);panel.hidden=false;texto.textContent=pendiente?'ESCUCHANDO… PODÉS DECIR PRIMERO, SEGUNDO O EL NOMBRE DEL PRODUCTO.':'ESCUCHANDO… DECÍ, POR EJEMPLO: ADES, PORCENTAJE DE UTILIDAD.';repetir.hidden=true;
-    }catch(e){marcar(false);responder('No se pudo iniciar el micrófono. Abrí COSTOS en Chrome y verificá los permisos.',false);}
+      r.onerror=e=>{
+        if(procesado||id!==turno)return;
+        const err=e.error;
+        if((err==='phrases-not-supported'&&adaptar)||(err==='language-not-supported'&&idioma==='es-BO')){
+          procesado=true;
+          // Reintenta solamente tras el fin del motor anterior.
+          r.onend=()=>{if(id===turno)navegador(id,{idioma:err==='language-not-supported'?'es-US':idioma,adaptar:false});};
+          estado('AJUSTANDO EL MOTOR DE RECONOCIMIENTO…');return;
+        }
+        if(!terminar(id))return;procesado=true;
+        responder(err==='not-allowed'||err==='service-not-allowed'?'Permití el acceso al micrófono en los ajustes de Chrome.':err==='no-speech'?'No escuché ninguna frase. Volvé a tocar el micrófono.':err==='network'?'El reconocimiento del navegador necesita Internet.':'No se pudo reconocer la voz. Intentá otra vez.',false);
+      };
+      r.onend=()=>{if(!procesado&&terminar(id)){procesado=true;responder('No recibí una frase. Volvé a tocar el micrófono.',false);}};
+      finalizar=()=>{try{r.stop();estado('PROCESANDO VOZ…');}catch{cancelar();}};
+      marcar(true);estado('ESCUCHANDO · NAVEGADOR · DECÍ EL PRODUCTO O LA EMPRESA');
+      try{r.start();}catch(e){if('phrases' in r){r.phrases=[];r.start();}else throw e;}
+    }catch{if(terminar(id))responder('No se pudo iniciar el micrófono. Revisá los permisos de Chrome.',false);}
+  }
+  async function chirp(id){
+    const c=new AbortController();control=c;
+    try{
+      marcar(true);
+      const stop=await grabarChirp({
+        signal:c.signal,
+        alEstado:msg=>{if(id===turno)estado(msg);},
+        alCancelar:()=>{},
+        alError:()=>{if(terminar(id)){preferirNavegador=true;estadoChirpCache=null;responder('No se pudo grabar. Tocá el micrófono para probar el motor del navegador.',false);}},
+        alAudio:async blob=>{
+          if(id!==turno)return;marcar(false);estado('CHIRP 3 · INTERPRETANDO VOZ…');
+          try{
+            const r=await consultarChirp({accion:'transcribir',audio:await audioBase64(blob),pistas:frasesCatalogo(obtenerProductos(),proveedores).slice(0,80)});
+            if(id!==turno)return;
+            if(!r?.ok)throw new Error('Chirp no disponible');
+            if(terminar(id))procesar(r.frases||[],'CHIRP 3');
+          }catch{if(terminar(id)){preferirNavegador=true;estadoChirpCache=null;responder('Chirp 3 no respondió. Tocá el micrófono para repetir con el motor del navegador.',false);}}
+        }
+      });
+      if(id===turno)finalizar=stop||null;
+    }catch{if(terminar(id)){preferirNavegador=true;estadoChirpCache=null;responder('No se pudo iniciar Chirp 3. Verificá el permiso del micrófono y volvé a intentar.',false);}}
+  }
+  boton.addEventListener('click',async()=>{
+    if(ocupado){if(escuchando&&finalizar){finalizar();finalizar=null;}else{cancelar();estado('DICTADO CANCELADO.');}return;}
+    if(document.getElementById('listado')?.classList.contains('hidden'))return;
+    if(lector)window.speechSynthesis.cancel();
+    const id=++turno;ocupado=true;estado('PREPARANDO MICRÓFONO…');
+    let listo=false;
+    if(consultarChirp&&!preferirNavegador&&window.MediaRecorder&&navigator.mediaDevices?.getUserMedia){
+      if(estadoChirpCache&&estadoChirpCache.until>Date.now())listo=estadoChirpCache.listo;
+      else try{
+        const r=await Promise.race([consultarChirp({accion:'estado'}),new Promise(resolve=>setTimeout(()=>resolve(null),1800))]);
+        listo=r?.ok===true&&r?.disponible===true;
+        if(r?.ok===true)estadoChirpCache={listo,until:Date.now()+(listo?120000:30000)};
+      }catch{}
+    }
+    preferirNavegador=false;
+    if(id!==turno)return;
+    if(listo)void chirp(id);else navegador(id);
   });
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden&&escuchando){parado=true;reconocimiento?.stop();marcar(false);}
-  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ocupado){cancelar();estado('DICTADO CANCELADO.');}});
 }

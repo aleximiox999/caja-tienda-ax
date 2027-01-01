@@ -5409,13 +5409,30 @@ $('buscar').addEventListener('input',e=>{const campo=e.currentTarget;clearTimeou
 
 
 /* AMPHX: consultas habladas desde la ficha; carga opcional para no bloquear COSTOS. */
-void import('./amp-costos-voz.js?v=20261225-voz2')
+void import('./amp-costos-voz.js?v=20270101-voz3')
  .then(({iniciarBuscadorVozAMPHX})=>iniciarBuscadorVozAMPHX({
   obtenerProductos:()=>productos,
-  buscarProductos:nombre=>buscarCoincidencias(nombre),
   obtenerUltimaCompra:p=>ultimaCompraHoja(p),
   obtenerStock:p=>datosProducto(p).stock,
   obtenerProveedor:p=>datosProducto(p).proveedor,
+  obtenerProveedores:p=>proveedoresProducto(p),
+  consultarChirp:async cuerpo=>{
+   const {data,error}=await db.functions.invoke('amp-costos-chirp',{body:cuerpo});
+   if(error)throw error;return data;
+  },
+  mostrarGrupo:(tipo,nombre)=>{
+   $('buscar').value='';
+   $('ampVistaCostos').value='fichas';
+   for(const id of ['filtrarCategoriaCostos','filtrarMarcaCostos','filtrarProveedorCostos'])$(id).value='';
+   const id=tipo==='marca'?'filtrarMarcaCostos':'filtrarProveedorCostos';
+   $(id).value=normalizarFlexible(nombre);
+   if(!$(id).value&&tipo==='proveedor')$('buscar').value=String(nombre).toLocaleUpperCase('es');
+   letraActivaCostos='';
+   dibujar();
+   $('sugerencias').classList.add('hidden');
+   $('sugerencias').style.display='none';
+   $('buscar').setAttribute('aria-expanded','false');
+  },
   mostrarProducto:p=>{
    $('buscar').value=String(p.detalles||'').toLocaleUpperCase('es');
    $('ampVistaCostos').value='fichas';
